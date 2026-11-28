@@ -12,6 +12,18 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Added
+
+**`magi-2` (Sand.ai's Magi-2) joins `novoads-api`'s list of video ids, as a name only.** It makes
+a video from a prompt alone or from one start picture (`startImageAssetId`), any whole number of
+seconds from 4 to 30, at `1080p` only (the body has no `resolution` field), with sound on unless
+`audioEnabled: false`, at the same price either way; no `referenceAssetIds` and no end frame. The
+README's model table, `reference.md`'s `model` list and its `POST /videos`, `resolution` and
+timings tables get `magi-2` rows, and the router's "Kling, Wan, or Magi by name" row names it. The
+sentences that said only `seedance-2.5` and `kling-v4` render past 15 seconds now name `magi-2`
+too. No prompt file, recipe or eval comes with it: price it with `POST /v1/estimates`, and read its
+grid from `GET /v1/models`.
+
 ## v1.7.0 — 2026-11-27
 
 ### Added

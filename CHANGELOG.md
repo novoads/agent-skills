@@ -12,6 +12,8 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+## v1.8.0 — 2026-11-28
+
 ### Added
 
 **`magi-2` (Sand.ai's Magi-2) joins `novoads-api`'s list of video ids, as a name only.** It makes

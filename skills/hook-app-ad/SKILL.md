@@ -1,6 +1,6 @@
 ---
 name: hook-app-ad
-metadata: {packVersion: 1.8.0}
+metadata: {packVersion: 1.9.0}
 description: >-
   Makes a short vertical ad for an app or a site out of the user's own screen recording, on
   the Novoads REST API: one of Novoads' faces copies a hook move and says one line, then the

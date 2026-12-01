@@ -11,7 +11,7 @@ description: >-
   a video, "clone my competitors' VIDEO ads", or a video ad handed over with a product
   photo. **Among cloners the source's medium decides, not the wording**: "clone this ad" plus a
   video lands here; a still, or nothing attached, is clone-image-ad, and animating a still
-  as-is is image-to-motion. This pack has no hook-only skill: for the opening alone,
+  as-is is image-to-motion. For the opening of that ad alone,
   clone the whole ad and cut. If it does not move, wrong skill.
 ---
 

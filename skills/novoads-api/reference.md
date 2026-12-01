@@ -34,6 +34,7 @@ Companion to `SKILL.md`. Read that first for the call sequence. This file is the
   - [Pricing](#pricing-3) · [Failure modes](#failure-modes-5) · [What it does not do](#what-it-does-not-do-3)
 - [POST /background-removals](#post-background-removals)
 - [POST /videos/animate-actor](#post-videosanimate-actor)
+- [GET /hooks, POST /videos/hooks](#get-hooks-post-videoshooks)
 - [POST /assemblies](#post-assemblies)
 - [GET /generations](#get-generations)
 - [GET /generations/{jobId}](#get-generationsjobid)
@@ -91,6 +92,8 @@ Older copies of this file said analysis was deliberately absent here. That stopp
 | `POST` | `/uploads` | Mint a presigned PUT for a reference image or video. |
 | `POST` | `/estimates` | Price a generation. Spends nothing. The only source of a credit number. |
 | `POST` | `/videos` | Submit a video. `202`, charged, asynchronous. |
+| `GET` | `/hooks` | The faces and the hook clips an opening can use, each with its id. Reads only, spends nothing. Where the deployment offers it. |
+| `POST` | `/videos/hooks` | One opening: one of our faces copies one hook clip's moves and says one line. `202`, charged, asynchronous. Where the deployment offers it. |
 | `POST` | `/videos/animate-actor` | Motion control: a library actor moved by a clip you upload. `202`, charged, asynchronous (API 2.43.0). Where the deployment offers it. |
 | `POST` | `/assemblies` | Put one finished ad together from clips you already have. `202`, charged, asynchronous (API 2.56.0). Where the deployment offers it. |
 | `POST` | `/background-removals` | Remove the background of a video up to 30 s, by `jobId` or uploaded `assetId`. `202`, charged, asynchronous (API 2.41.0). |
@@ -105,7 +108,7 @@ Older copies of this file said analysis was deliberately absent here. That stopp
 | `POST` | `/voiceovers` | Render a line of text as speech. **`200`, charged, SYNCHRONOUS — the mp3 is in the response.** Behind a per-deployment flag. |
 | `POST` | `/voice-changes` | Re-perform the speech in a source in another voice. **Default `output: "audio"`: `200`, charged, SYNCHRONOUS — the mp3 is in the response.** `output: "video"` (a video source): `202` and a job to poll at `GET /generations/{jobId}`, whose `outputUrl` is the new mp4. Behind a per-deployment flag. |
 | `POST` | `/videos/{jobId}/captions` | Same operation, source in the path. Generated videos only. |
-| `GET` | `/caption-presets` | The 30 caption styles, with tier and per-minute rate. |
+| `GET` | `/caption-presets` | The caption styles, with tier and per-minute rate. |
 | `GET` | `/generations` | List jobs, filterable and paginated. |
 | `GET` | `/generations/{jobId}` | One job, with `outputUrl` once it has succeeded. |
 | `GET` | `/generations/{jobId}/watch` | `302` to a freshly signed download URL. |
@@ -517,7 +520,7 @@ Burns styled subtitles into a video and returns a `jobId`. **Asynchronous and ch
 
 | Field | `POST /captions` | `POST /videos/{jobId}/captions` |
 |---|---|---|
-| `preset` | **required**, one of 30 | **required**, one of 30 |
+| `preset` | **required**, one of the listed styles | **required**, one of the listed styles |
 | `jobId` | in the body — a video this API generated | **in the path** |
 | `assetId` | in the body — a video you uploaded | not expressible |
 
@@ -531,7 +534,7 @@ Response `202`: `jobId`, `status`, `creditsCharged`, `model`. `model` is always 
 
 ### Presets and pricing
 
-`GET /caption-presets` → `{ "presets": [{ "id", "tier", "credits" }] }`. **30 presets in two tiers** — `basic`, and the costlier `dynamic`. The `credits` field on each entry is that preset's per-billed-minute rate and is the only place to read it; this file deliberately does not restate the numbers, because a rate copied into a skill file goes stale without anything going red. The `dynamic` nine are `glass`, `whisper`, `glide`, `glide2`, `fusion`, `terminal`, `handwritten`, `backdrop`, `backdrop2`.
+`GET /caption-presets` → `{ "presets": [{ "id", "tier", "credits" }] }`. **Three tiers** — `basic`, the costlier `dynamic`, and `look` (TikTok's and Instagram's own type; not taken in `POST /assemblies`). The `credits` field on each entry is that preset's per-billed-minute rate and is the only place to read it; this file deliberately does not restate the numbers, because a rate copied into a skill file goes stale without anything going red. The `dynamic` nine are `glass`, `whisper`, `glide`, `glide2`, `fusion`, `terminal`, `handwritten`, `backdrop`, `backdrop2`.
 
 The meter is `rate x whole minutes, rounded up, minimum one`, **doubled again above the 1080p tier, measured on the SHORT edge** — a portrait `1080x1920` is 1080p held sideways and is *not* doubled; a true 4K source is. Duration and resolution are read from the file at request time, not declared. A clip from `POST /videos` is ≤30s (`seedance-2.5`, `kling-v4` and `magi-2` reach 30; every other model stops at 15), so it bills exactly one minute; a talking actor runs up to 180 seconds and bills once per started minute. An `omni-flash` render at `4k`, where `GET /models` lists that tier, is a true 4K source, so its captions bill doubled; the caption arm of `POST /estimates` prices it.
 
@@ -983,6 +986,22 @@ Motion control (API 2.43.0): a library actor performs the movement of a driving 
 
 - **The server measures the clip; a duration you send is never read.** Quote with `POST /estimates` and `kind: "motion-control"` with the same inputs, and the charge equals the quote.
 - Every refusal (an actor you cannot use, a clip that is not MP4 or MOV, size, the length bounds per orientation, aspect ratio, prompt length) happens before the charge. Send MP4 or MOV only: a WebM clip does not render, so convert it to MP4 before uploading it.
+
+## GET /hooks, POST /videos/hooks
+
+The opening of an app ad: one of our faces copies one of our hook clips' moves and says one line, in a short `9:16` video with sound. Both are absent from `GET /v1/openapi.json` where a deployment does not offer them, and answer `404`: read the live spec, never assume. The whole ad's recipe is [hook-app-ad](../hook-app-ad/SKILL.md).
+
+**`GET /hooks` answers** `faces` (`id`, `name`, `pictureUrl`), `hooks` (`id`, `description`, `previewUrl`, `seconds`), `defaults` (`faceId`, `hookId`), `lineLimits` (the most words and characters a line holds, by language), `resolutions` and `urlsExpireInSeconds`. The links are presigned when you read them: keep the ids and read it again for fresh links.
+
+**`POST /videos/hooks` takes** `line` and `language` (required, the languages in `lineLimits`), and optional `faceId`, `hookId`, `resolution` and `idempotencyKey`. It is strict: a prompt, a picture or a clip is an unknown key and answers `400`. It returns `202` with a `jobId`, the price charged and `line`, the words as the face will say them (emoji and double quotes are dropped). Poll `GET /generations/{jobId}`. Price it first with `POST /estimates` and `{ "kind": "hook" }`, with `resolution` when it is not the default, because it moves the price.
+
+| Code | Cause |
+|---|---|
+| `400` | `details.code`: `face`, `hook`, `language` or `resolution` (the accepted values are in `options`), `line_missing`, `line_too_long`, `line_marks` (words in brackets, parentheses, braces or asterisks) or `idempotency_key_mismatch` (the header and the body keys differ). Nothing was charged |
+| `422` | Moderation refused the line. Nothing was charged |
+| `503` | `details.reason: not_configured`: takes are not available right now, nothing was charged. `deadline` or `caller_gone`: the call stopped before the charge, send the same call with the same key |
+
+The other codes are the ones every charging call answers.
 
 ## POST /assemblies
 

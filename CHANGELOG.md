@@ -12,6 +12,10 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Added
+
+**`hook-app-ad`, a short ad for an app or a site from the user's own screen recording.** One of our faces copies one of our hook moves and says one line (`POST /v1/videos/hooks`, ids from `GET /v1/hooks`), then the recording plays, joined on the server with captions and music (`POST /v1/assemblies`). It stores the recording once, checks it with a free estimate, writes three lines held to the per-language limits and approved on their own, prices every paid call first, and cuts the opening just after its last word. The skill, its evals and its routing eval are new; `novoads-api` has a decision row and a reference section for both paths, the README lists it, and `clone-video-ad` no longer says this pack has no hook skill. The opening is available only where the deployment lists the two paths in `GET /v1/openapi.json`.
+
 ## v1.8.0 — 2026-11-28
 
 ### Added

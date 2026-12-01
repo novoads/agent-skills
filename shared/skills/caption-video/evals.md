@@ -109,7 +109,7 @@ still works, because the user can supply the words.
 **Assertions.**
 
 - On (a) both paths are named with their real trade — credits versus local
-  toolchain, thirty presets versus anything you can write; both take corrected
+  toolchain, a list of presets versus anything you can write; both take corrected
   words, the API in `lines` — and the run **waits**.
 - On (b) the run says the API path is unavailable **and why** (`409`, no speech to
   transcribe), rather than trying it and reporting the refusal as an error.

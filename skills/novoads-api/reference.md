@@ -520,7 +520,7 @@ Burns styled subtitles into a video and returns a `jobId`. **Asynchronous and ch
 
 | Field | `POST /captions` | `POST /videos/{jobId}/captions` |
 |---|---|---|
-| `preset` | **required**, one of 30 | **required**, one of 30 |
+| `preset` | **required**, one of the listed styles | **required**, one of the listed styles |
 | `jobId` | in the body — a video this API generated | **in the path** |
 | `assetId` | in the body — a video you uploaded | not expressible |
 

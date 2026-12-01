@@ -292,14 +292,15 @@ two tracks, both in `audio[]` with their links: give both to the user to pick on
 ```
 
 Send the same fields without `kind` to `POST /v1/assemblies`, plus a **new `idempotencyKey` for each
-put-together**. Leave `music` or `captions` out when they did not want them. It answers `202` and a
+put-together**. Leave `music` or `captions` out when they did not want them, and `captions` out when they chose a
+`look`. It answers `202` and a
 `jobId` to poll. What matters:
 
 - **`outSeconds` on the opening** never goes past the take's `durationSeconds`.
 - **`cutPauses: false`**: the move plays as one take from its first frame, and the recording keeps its
   own pauses.
 - **`aspectRatio` is `9:16`**, the opening's shape.
-- The recording carries the `outSeconds` and `inSeconds` settled in step 1.
+- The recording carries the `outSeconds`, `inSeconds` and `ownSound` settled in step 1.
 
 **Captions on a close face.** Some styles put their words in the middle, over the mouth, and a close
 move fills the frame with the face. Either choose a place in the put-together
@@ -307,21 +308,23 @@ move fills the frame with the face. Either choose a place in the put-together
 picture but under TikTok and Instagram's own text: say so), or put the ad together without captions and
 then run `POST /v1/captions` on the finished ad's `jobId`, with a style of the `look` tier from
 `GET /v1/caption-presets` where it lists one (TikTok's and Instagram's own type) and `placePercent`, 14
-to 80, set below the chin (from 65 down it is under Instagram's own text, from 75 down under TikTok's;
+to 80, set below the chin (at 65 or more it is under Instagram's own text, at 75 or more under TikTok's;
 a look takes a video of up to 2 minutes). Once the first copy of a look is finished, another place in the same look on
-the same video charges nothing. Price the captions with `{"kind":"caption","preset":"…","jobId":"…"}`.
-`lines` there fixes a misheard app name: send the whole list, from `POST /v1/transcripts`' `segments`,
-with the name corrected, because what you send is the whole caption.
+the same video charges nothing. Price the captions with `{"kind":"caption","preset":"…","jobId":"…"}`, and wait for a yes if the
+number moved.
+`lines` there fixes a misheard app name: send the whole list, from the `segments` of a
+`POST /v1/transcripts` on the finished ad (priced and asked for first: step 6's holds the opening's
+words alone), with the name corrected, because what you send is the whole caption.
 
-**Look before you hand over**, at one frame of the opening with a caption and one of the recording:
-`ffmpeg -ss 1 -i ad.mp4 -frames:v 1 frame.jpg`, or ask the user to look. Do the words sit on the mouth?
+**Look before you hand over.** Save the ad beside the take, as step 6 saved it, and look at one frame
+of the opening with a caption and one of the recording: `ffmpeg -ss 1 -i ad.mp4 -frames:v 1 frame.jpg`, or ask the user to look. Do the words sit on the mouth?
 Is the app's header cut? A different style or place in the put-together is a new one, priced and asked
 for.
 
 ### 8. Hand over
 
-Save the finished ad beside the take in `outputs/<name>/` (`GET /v1/generations/{jobId}/watch` needs the
-key, and `outputUrl` lasts an hour, so a link alone dies): give the user the paths, and:
+The take and the ad are both in `outputs/<name>/` (`outputUrl` lasts an hour, so a link alone dies):
+give the user the paths, and:
 
 - **The total, read from the API.** Add each job's `creditsCharged`, never worked out from a rate. A
   failed or blocked job gave its charge back: leave it out.
@@ -350,7 +353,7 @@ recording in their own editor.
 | `422` | The line was refused for its content. Rewrite it, or stop. Never send the same words again |
 | `429` | Wait `retryAfterSeconds`. Never loop |
 | `500` or a timeout | It may have run and charged. `GET /v1/generations` first; with the same `idempotencyKey` a retry never charges twice |
-| `502` | The provider failed and the charge came back by itself. Send once more; failed again: stop |
+| `502`, `error.code` `provider_failed` | The provider failed and the charge came back by itself. Send the same call once more, with the same key where the call takes one; failed again: stop. A `502` with no JSON is the row below |
 | `503`, `details.reason: not_configured` | Hook takes are not available right now. Nothing was charged. Say so and stop |
 | any other `503` | Read its message, wait, send the same call with the same key: it never charges twice |
 | A job that is `failed` or `blocked` | Its `error` says why and its credits are refunded. A `reasonCode` starting `vendor`, or none: send once more with a new key. A content reason: a new line, through Gate 1. Failed again: stop |

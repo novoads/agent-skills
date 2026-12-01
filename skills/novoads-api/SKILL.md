@@ -582,7 +582,7 @@ Say which check failed and show the evidence — the transcript line, the silenc
 
 **What it does not do: THIS endpoint never returns caption text, timings, or an SRT.** There is no transcript field anywhere on a caption job — `GET /v1/generations/{jobId}` carries `outputUrl` and nothing else about the words. That is still true and is not a bug to file.
 
-**But the API as a whole does return the words now.** `POST /v1/transcripts` gives you text, word-level timings and an SRT in one synchronous call, on the base video, with no local install — see *POST /v1/transcripts* in [reference.md](reference.md). So "the user wants an SRT" is no longer a reason to leave the API, and nor is wanting to **edit the wording before rendering** (below); wanting a style outside the 30 presets still is.
+**But the API as a whole does return the words now.** `POST /v1/transcripts` gives you text, word-level timings and an SRT in one synchronous call, on the base video, with no local install — see *POST /v1/transcripts* in [reference.md](reference.md). So "the user wants an SRT" is no longer a reason to leave the API, and nor is wanting to **edit the wording before rendering** (below); wanting a style outside the listed presets still is.
 
 The words are heard from the audio unless you send your own: `lines`, a list of `{ start, end, text }` in seconds (correct a brand name from `POST /v1/transcripts` and send it back). `position` (`top`, `center`, `bottom`), `language` and `translateTo` are optional; `translateTo` moves the price. With `lines`, write them in the language to show: `translateTo` beside `lines` is a `400` `invalid_input` with nothing charged, and `language` changes nothing.
 
@@ -611,7 +611,7 @@ Response is `202` with `jobId`, `status`, `creditsCharged`, and `model` (always 
 
 `GET /v1/caption-presets` lists every style, each carrying its own `tier` and its own rate. There are three tiers: `basic`, the costlier `dynamic` (context-aware and animated), and `look` (TikTok's and Instagram's own type; not taken in `POST /v1/assemblies`). **Read the rate off that endpoint and confirm it with the caption arm of `POST /v1/estimates`** — a rate written into this file is a rate that rots, and the one you quote the user must be the one the API just gave you. Its own endpoint rather than a `kind` on `GET /v1/models`, because a caption style generates nothing.
 
-**Billing is per minute of source, rounded up, one-minute minimum** — so a clip from `POST /v1/videos` (≤30s on `seedance-2.5`, `kling-v4` and `magi-2`, ≤15s everywhere else) bills exactly one minute at the tier rate, and a longer source, such as a talking actor (up to 180 seconds), bills once per started minute. Above the 1080p tier it doubles again, **measured on the short edge**: an ordinary portrait `1080x1920` is 1080p held sideways and is **not** doubled; a true 4K source is, and an `omni-flash` render at `4k` (where `GET /v1/models` lists it) is one, so captioning it bills doubled. Quote it from the caption arm of the estimate, never from this line.
+**Billing is per minute of source, rounded up, one-minute minimum** — so a clip from `POST /v1/videos` (≤30s on `seedance-2.5`, `kling-v4` and `magi-2`, ≤15s everywhere else) bills exactly one minute at the tier rate, and a longer source, such as a talking actor (up to 180 seconds), bills once per started minute. Above the 1080p tier it doubles again (a `look` never does), **measured on the short edge**: an ordinary portrait `1080x1920` is 1080p held sideways and is **not** doubled; a true 4K source is, and an `omni-flash` render at `4k` (where `GET /v1/models` lists it) is one, so captioning it bills doubled. Quote it from the caption arm of the estimate, never from this line.
 
 Duration and resolution are read from the file itself at request time, not from anything you declare. **Gate 2 still applies** — price it with the caption arm of the estimate, which charges nothing:
 
@@ -646,7 +646,7 @@ Both exist. Present both and let the user pick; do not silently default.
 | Control over wording | Full: send `lines` | Full — edit the transcript before rendering |
 | Source | An API `jobId`, or any video you upload | Any local file |
 
-**Rules of thumb.** One finished clip, a standard look, no local toolchain → the API. Hand-corrected wording (invented brand names are the usual reason): the API takes corrected words in `lines`. A caption style outside the 30, or a batch big enough that per-minute credits add up → the local skill. An SRT comes from `POST /v1/transcripts`. If the video was rendered with `audioEnabled: false`, the API cannot caption it at all.
+**Rules of thumb.** One finished clip, a standard look, no local toolchain → the API. Hand-corrected wording (invented brand names are the usual reason): the API takes corrected words in `lines`. A caption style outside the list, or a batch big enough that per-minute credits add up → the local skill. An SRT comes from `POST /v1/transcripts`. If the video was rendered with `audioEnabled: false`, the API cannot caption it at all.
 
 ## Images come back in the response, or answer `running`
 

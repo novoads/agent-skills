@@ -125,7 +125,7 @@ first ad needs nothing from the optional table.
 | **`ffmpeg`** | Only the steps that assemble or edit video on your machine: the storyboard ads (`pixar-ad`, `claymation-ad`, both of which assemble locally at every length), the local post steps (`music-mix`, `broll-overlay`), and frame extraction in `analyze-video`. Every core API workflow needs nothing | `brew install ffmpeg` |
 
 Captions, transcripts and music are generated server-side and need **no local
-tools**: `POST /v1/captions` burns captions in (30 presets), `POST /v1/transcripts`
+tools**: `POST /v1/captions` burns captions in (a list of presets), `POST /v1/transcripts`
 returns text, word timings and an SRT, and `POST /v1/music` generates the
 soundtrack. Laying that soundtrack under a finished cut is `POST /v1/assemblies` with `cutPauses: false`
 where the deployment offers it, or the local `music-mix` step in the `ffmpeg` row above.
@@ -136,7 +136,7 @@ here blocks your first ad:
 | Tool | Only if you | Install |
 |---|---|---|
 | **Meta publishing deps** | publish finished creatives to the Meta Marketing API (`meta-ad-builder`) | `pip install -r shared/skills/meta-ad-builder/scripts/requirements.txt` |
-| **Node.js + `whisper`** | use the manual caption path instead of `POST /v1/captions`: a style outside the 30 presets, or a source rendered without sound (the API takes corrected words in `lines`) | `brew install node`; `pip install openai-whisper` plus a model download (the binary alone returns an EMPTY transcript, not an error) |
+| **Node.js + `whisper`** | use the manual caption path instead of `POST /v1/captions`: a style outside the listed presets, or a source rendered without sound (the API takes corrected words in `lines`) | `brew install node`; `pip install openai-whisper` plus a model download (the binary alone returns an EMPTY transcript, not an error) |
 
 Linux: `apt install curl jq ffmpeg python3`. Windows: **WSL2** or **Git Bash**;
 the skills here are shell scripts and `curl` calls, so they need a POSIX shell.
@@ -405,7 +405,7 @@ skill.
 | **Still → motion graphic** | One `seedance-2.5` call off `startImageAssetId`, where the image you hand over is the shot rather than a reference: motion vocabulary for seven image classes (UI, hero, flat-lay, key art, collage, product, character), a timed-beat prompt template, and the clauses that hold text pixel-identical and pin regions still. The judgement is what moves, in what order, and what is absent at 0.0s | [image-to-motion](skills/image-to-motion/SKILL.md) |
 | **App ad from a screen recording** | One of our faces copies a hook move and says one line, then the user's own recording plays: the line approved on its own, every step priced first, joined on the server with captions and music. Only where the deployment offers `POST /v1/videos/hooks` | [hook-app-ad](skills/hook-app-ad/SKILL.md) |
 | **YouTube thumbnails** | 5 CTR formulas (peace-sign branding, real-vs-AI, terminal flow, reaction shock, before/after split) on `nano-banana-pro`, likeness locked with face references | [generate-youtube-thumbnail](skills/generate-youtube-thumbnail/SKILL.md) |
-| **Burn captions onto an MP4** | Whisper transcript → reading phrases → captions-only HTML on a transparent background → ffmpeg alpha overlay. The manual caption path, for a style outside the 30 presets or a source with no sound (the API takes corrected words in `lines`). **Out of band: no API call, no credits** | [caption-video](shared/skills/caption-video/SKILL.md) |
+| **Burn captions onto an MP4** | Whisper transcript → reading phrases → captions-only HTML on a transparent background → ffmpeg alpha overlay. The manual caption path, for a style outside the listed presets or a source with no sound (the API takes corrected words in `lines`). **Out of band: no API call, no credits** | [caption-video](shared/skills/caption-video/SKILL.md) |
 | **Overlay b-roll cutaways on a finished MP4** | Whisper transcript → EDL of overlay windows (`file`, `start`, `end`, `covers`) → validate → ffmpeg overlay → verify duration, audio and every window. Base audio runs untouched, duration never changes. **Local ffmpeg, no credits** (the cutaway clips themselves are generated first, and those are charged) | [broll-overlay](shared/skills/broll-overlay/SKILL.md) |
 | **Lay a music bed under a finished MP4** | Track trimmed and faded to the exact cut length, ducked under the voice, picture stream-copied so burned captions survive bit-exact. **Mixing is local ffmpeg and free; generating a track is one priced API call on the same key** (two tracks per request), or bring your own file | [music-mix](shared/skills/music-mix/SKILL.md) |
 

@@ -1,0 +1,22 @@
+// hook-app-ad is the app ad: one line from one of our faces, then the user's own
+// screen recording. Two things separate it from its siblings: the user HAS a
+// recording of their app, and the opening comes from a fixed list of faces and moves.
+{"intent":"I have a screen recording of our budgeting app, make it into a short vertical ad with somebody reacting at the start","expected_skill":"hook-app-ad"}
+{"intent":"our iOS app needs a paid social creative and here is a capture of it working","expected_skill":"hook-app-ad"}
+// Indirect: names neither a hook nor a recording, but the shape is exactly this ad.
+{"intent":"I want a face to say one sentence and then cut straight to our web app doing it","expected_skill":"hook-app-ad"}
+{"intent":"15 seconds for my SaaS: someone talking first, then the dashboard video I recorded on my laptop","expected_skill":"hook-app-ad"}
+{"intent":"put an opening in front of the walkthrough I filmed on my phone","expected_skill":"hook-app-ad"}
+// Not English: the same request in Spanish and German.
+{"intent":"tengo la grabación de pantalla de mi app y quiero que alguien diga una frase antes de que se vea","expected_skill":"hook-app-ad"}
+{"intent":"aus der Bildschirmaufnahme unserer App soll eine kurze Anzeige werden, mit einem Gesicht am Anfang","expected_skill":"hook-app-ad"}
+// The user has a recording AND asks for a talking person. The recording decides it, but a longer
+// spoken script for that person would be novoads-api.
+{"intent":"a creator who talks about our app, and I have a screen capture to show at the end","expected_skill":"hook-app-ad","ambiguous_with":["novoads-api"]}
+// "Like this ad" plus their own capture: the clone is the source's ad, this is the user's app.
+{"intent":"we like how their app ads open, we have our own capture, what can you make","expected_skill":"hook-app-ad","ambiguous_with":["clone-video-ad"]}
+// Near-misses: neither the recording nor the ad is here.
+{"intent":"add subtitles to a tutorial I already edited","expected_skill":null}
+{"intent":"cut my 40 minute product webinar down to the good parts","expected_skill":null}
+// No recording, and no footage to be had: nothing to put the opening in front of.
+{"intent":"explain in writing what our app's onboarding should say","expected_skill":null}

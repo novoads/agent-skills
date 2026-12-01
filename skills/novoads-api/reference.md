@@ -34,6 +34,7 @@ Companion to `SKILL.md`. Read that first for the call sequence. This file is the
   - [Pricing](#pricing-3) · [Failure modes](#failure-modes-5) · [What it does not do](#what-it-does-not-do-3)
 - [POST /background-removals](#post-background-removals)
 - [POST /videos/animate-actor](#post-videosanimate-actor)
+- [GET /hooks, POST /videos/hooks](#get-hooks-post-videoshooks)
 - [POST /assemblies](#post-assemblies)
 - [GET /generations](#get-generations)
 - [GET /generations/{jobId}](#get-generationsjobid)
@@ -91,6 +92,8 @@ Older copies of this file said analysis was deliberately absent here. That stopp
 | `POST` | `/uploads` | Mint a presigned PUT for a reference image or video. |
 | `POST` | `/estimates` | Price a generation. Spends nothing. The only source of a credit number. |
 | `POST` | `/videos` | Submit a video. `202`, charged, asynchronous. |
+| `GET` | `/hooks` | The faces and the hook clips an opening can use, each with its id. Reads only, spends nothing. Where the deployment offers it. |
+| `POST` | `/videos/hooks` | One opening: one of our faces copies one hook clip's moves and says one line. `202`, charged, asynchronous. Where the deployment offers it. |
 | `POST` | `/videos/animate-actor` | Motion control: a library actor moved by a clip you upload. `202`, charged, asynchronous (API 2.43.0). Where the deployment offers it. |
 | `POST` | `/assemblies` | Put one finished ad together from clips you already have. `202`, charged, asynchronous (API 2.56.0). Where the deployment offers it. |
 | `POST` | `/background-removals` | Remove the background of a video up to 30 s, by `jobId` or uploaded `assetId`. `202`, charged, asynchronous (API 2.41.0). |
@@ -983,6 +986,22 @@ Motion control (API 2.43.0): a library actor performs the movement of a driving 
 
 - **The server measures the clip; a duration you send is never read.** Quote with `POST /estimates` and `kind: "motion-control"` with the same inputs, and the charge equals the quote.
 - Every refusal (an actor you cannot use, a clip that is not MP4 or MOV, size, the length bounds per orientation, aspect ratio, prompt length) happens before the charge. Send MP4 or MOV only: a WebM clip does not render, so convert it to MP4 before uploading it.
+
+## GET /hooks, POST /videos/hooks
+
+The opening of an app ad: one of our faces copies one of our hook clips' moves and says one line, in a short `9:16` video with sound. Both are absent from `GET /v1/openapi.json` where a deployment does not offer them, and answer `404`: read the live spec, never assume. The whole ad's recipe is [hook-app-ad](../hook-app-ad/SKILL.md).
+
+**`GET /hooks` answers** `faces` (`id`, `name`, `pictureUrl`), `hooks` (`id`, `description`, `previewUrl`, `seconds`), `defaults` (`faceId`, `hookId`), `lineLimits` (the most words and characters a line holds, by language), `resolutions` and `urlsExpireInSeconds`. The links are presigned when you read them: keep the ids and read it again for fresh links.
+
+**`POST /videos/hooks` takes** `line` and `language` (required, the languages in `lineLimits`), and optional `faceId`, `hookId`, `resolution` and `idempotencyKey`. It is strict: a prompt, a picture or a clip is an unknown key and answers `400`. It returns `202` with a `jobId`, the price charged and `line`, the words as the face will say them (emoji and double quotes are dropped). Poll `GET /generations/{jobId}`. Price it first with `POST /estimates` and `{ "kind": "hook" }`.
+
+| Code | Cause |
+|---|---|
+| `400` | `details.code`: `face`, `hook`, `language` or `resolution` (the accepted values are in `options`), `line_missing`, `line_too_long` or `line_marks` (words in brackets, parentheses, braces or asterisks). Nothing was charged |
+| `422` | Moderation refused the line. Nothing was charged |
+| `503` | `details.reason: not_configured`: takes are not available right now. Nothing was charged |
+
+The other codes are the ones every charging call answers.
 
 ## POST /assemblies
 

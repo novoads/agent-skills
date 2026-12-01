@@ -84,7 +84,7 @@ one.
 
 | | |
 |---|---|
-| **Their screen recording** | MP4 or MOV, up to 100 MB, of their own app or site, or of a product whose owner agreed. Vertical fills the ad. With the opening it must stay under 180 seconds, so keep it under 175. Another format: store it, and step 1's check says whether it can be read |
+| **Their screen recording** | MP4 or MOV, up to 100 MB, of their own app or site, or of a product whose owner agreed. Vertical fills the ad. With the opening it must stay under 180 seconds, so keep it under 175. A WebM can be stored too, and step 1's check says whether it can be read. Any other format is refused at the upload: ask for an MP4 or a MOV |
 | **One promise** | What the app really does, in the user's words. A number only if they gave it |
 | **Never a real person** | The face is one of Novoads' own, by id from `GET /v1/hooks`. A photo, a clip, a celebrity or a "make it look like" ask is not possible here. Say so in one line and offer the faces |
 | **Never a file for the opening** | The opening is made from a line and ids. It takes no picture, style, logo or background |
@@ -101,8 +101,8 @@ one.
 8. [Hand over](#8-hand-over).
 
 Log each `202` and each charged `200`: one line in `logs/novoads-api.jsonl` with its `jobId` and
-`creditsCharged` (the format is in [`logs/README.md`](../../logs/README.md)). The hand-over's total
-is read from there after a crash. Poll every job with `GET /v1/generations/{jobId}` every 15 seconds
+`creditsCharged` (the format is in [`logs/README.md`](../../logs/README.md)). The job
+ids are read from there after a crash, and the charges from the jobs. Poll every job with `GET /v1/generations/{jobId}` every 15 seconds
 until `succeeded`, `failed`, `blocked` or `canceled`.
 
 ### 1. The recording
@@ -119,7 +119,7 @@ Store it once and check it, both before any price:
 ```bash
 # the exact size in bytes, and the type
 F=path/to/recording.mp4
-BYTES=$(stat -f %z "$F" 2>/dev/null || stat -c %s "$F")
+BYTES=$(wc -c < "$F" | tr -d ' ')
 TYPE=video/mp4   # video/quicktime for a .mov, video/webm for a .webm
 
 curl -sS -X POST https://api.novoads.ai/v1/uploads \
@@ -147,15 +147,15 @@ A price back means the recording can be read. Settle these while it is free:
   at full width over a blurred copy of itself.
 - **Its end.** A recording in a phone's own tall shape (narrower than `9:16` by more than 8%) loses its
   last 1.5 seconds, where the phone shows what stopped it, and keeps a last word said there. It goes
-  by the shape, so one already cut in Photos loses that moment of the app too. Any other shape keeps
+  by the shape, so one whose end was already cut in Photos loses that moment of the app too. Any other shape keeps
   its end: an export at `9:16`, a computer, a tablet, a phone held sideways or with a home button. Ask
-  two things: does the app's part run until the recording was stopped, and was it cut already? If it
-  ends sooner, if it was cut already, or if one that keeps its end stops on a menu, send `outSeconds`:
-  the second the app's part ends (for one already cut, its length rounded down to a tenth, because
+  two things: does the app's part run until the recording was stopped, and was its end cut already? If it
+  ends sooner, if its end was cut already, or if one that keeps its end stops on a menu, send `outSeconds`:
+  the second the app's part ends (for one whose end was cut, its length rounded down to a tenth, because
   past the end of the file is refused).
 - **Its start.** Trim with `inSeconds` only when they ask.
 - **Its own sound stays in the ad,** turned down to the opening's level when it is louder, and a voice
-  on it is read by the captions. Say so.
+  on it is read by the captions. Say so. Not wanted: `"ownSound":0` on the recording's clip.
 
 ### 2. The face, the move and the line
 
@@ -216,7 +216,10 @@ never an approval of the line, and the other way round.
 ### 4. Gate 2: the price
 
 Ask once whether they want captions (and the style, from `GET /v1/caption-presets`, or none) and music
-under the ad. Pick the style here: it is what the price is for. Then price everything the plan needs,
+under the ad. Pick the style here: it is what the price is for. A style of the `look` tier is not taken
+in the put-together: price the put-together without captions, and
+`{"kind":"caption","preset":…,"assetId":…}` on the recording beside it, priced again on the finished
+ad before it is spent (step 7). Then price everything the plan needs,
 in one go:
 
 | Estimate | Body |
@@ -263,8 +266,9 @@ curl -sS -X POST https://api.novoads.ai/v1/transcripts \
 
 Show where the words differ from the approved line, the app's name and any number first. Keep the end
 of the last word and the take's `durationSeconds`, in seconds: the opening is cut **0.1 to 0.2 seconds**
-after that word, so the word is whole and no silent face waits before the app. Have the user watch the
-take: the face, the mouth, the move.
+after that word, so the word is whole and no silent face waits before the app. Save the take in
+`outputs/<name>/` (`GET /v1/generations/{jobId}/watch` needs the key) and have the user watch it: the
+face, the mouth, the move.
 
 **A take that missed is a new paid take.** Price it, ask, and change one thing only: the line, the face
 or the move. Spelling a name as it sounds is one change. A new line goes through Gate 1 again. Never
@@ -303,9 +307,11 @@ move fills the frame with the face. Either choose a place in the put-together
 picture but under TikTok and Instagram's own text: say so), or put the ad together without captions and
 then run `POST /v1/captions` on the finished ad's `jobId`, with a style of the `look` tier from
 `GET /v1/caption-presets` where it lists one (TikTok's and Instagram's own type) and `placePercent`, 14
-to 80, set below the chin. Once the first copy of a look is finished, another place in the same look on
+to 80, set below the chin (from 65 down it is under Instagram's own text, from 75 down under TikTok's;
+a look takes a video of up to 2 minutes). Once the first copy of a look is finished, another place in the same look on
 the same video charges nothing. Price the captions with `{"kind":"caption","preset":"…","jobId":"…"}`.
-`lines` there fixes a misheard app name.
+`lines` there fixes a misheard app name: send the whole list, from `POST /v1/transcripts`' `segments`,
+with the name corrected, because what you send is the whole caption.
 
 **Look before you hand over**, at one frame of the opening with a caption and one of the recording:
 `ffmpeg -ss 1 -i ad.mp4 -frames:v 1 frame.jpg`, or ask the user to look. Do the words sit on the mouth?
@@ -314,7 +320,7 @@ for.
 
 ### 8. Hand over
 
-Save the take and the finished ad in `outputs/<name>/` (`GET /v1/generations/{jobId}/watch` needs the
+Save the finished ad beside the take in `outputs/<name>/` (`GET /v1/generations/{jobId}/watch` needs the
 key, and `outputUrl` lasts an hour, so a link alone dies): give the user the paths, and:
 
 - **The total, read from the API.** Add each job's `creditsCharged`, never worked out from a rate. A
@@ -340,10 +346,11 @@ recording in their own editor.
 | `400`, `idempotency_key_mismatch` | The header key and the body key differ. Use one |
 | `401`, `403` | The key, or the plan: the section *Before anything* |
 | `402` | Not enough credits. Show the gap and the link. Do not retry |
-| `409` | The job is still running, its file is not stored yet, or the key is being accepted. Wait, then send the same call with the same key: it never charges twice |
+| `409` | Read its message. The job is still running, its file is not stored yet, or the key is being accepted: wait, then send the same call again (with the same key where the call takes one). From `/transcripts`, a take with no speech in it: a missed take, step 6 |
 | `422` | The line was refused for its content. Rewrite it, or stop. Never send the same words again |
 | `429` | Wait `retryAfterSeconds`. Never loop |
 | `500` or a timeout | It may have run and charged. `GET /v1/generations` first; with the same `idempotencyKey` a retry never charges twice |
+| `502` | The provider failed and the charge came back by itself. Send once more; failed again: stop |
 | `503`, `details.reason: not_configured` | Hook takes are not available right now. Nothing was charged. Say so and stop |
 | any other `503` | Read its message, wait, send the same call with the same key: it never charges twice |
 | A job that is `failed` or `blocked` | Its `error` says why and its credits are refunded. A `reasonCode` starting `vendor`, or none: send once more with a new key. A content reason: a new line, through Gate 1. Failed again: stop |

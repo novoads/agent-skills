@@ -172,7 +172,7 @@ while IFS=$'\t' read -r file lineno token content; do
       echo "Fix it one of three ways:" >&2
       echo "  - the skill exists under another name here: use that name;" >&2
       echo "  - it does not exist here: say so and name what to do instead" >&2
-      echo "    ('this pack has no hook-only skill: clone the whole ad and cut');" >&2
+      echo "    ('this pack has no b-roll skill: generate a silent clip');" >&2
       echo "  - it is not a route at all: reword so it does not read as one." >&2
       echo "" >&2
     fi

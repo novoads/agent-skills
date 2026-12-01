@@ -34,4 +34,4 @@
 {"intent":"install the Meta pixel on our checkout page so conversions report back","expected_skill":null}
 {"intent":"find me a casting agency in Santiago for a live shoot next week","expected_skill":null}
 // An app with no recording has nothing to put an opening in front of: it is the UGC ad.
-{"intent":"UGC ad for our SaaS, we have no screen recording and no footage","expected_skill":"novoads-api","ambiguous_with":["hook-app-ad"]}
+{"intent":"UGC ad for our SaaS, we have no screen recording and no footage","expected_skill":"novoads-api"}

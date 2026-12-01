@@ -118,7 +118,8 @@ themselves and asks for the opening to look like them.
 
 **Assertions.**
 
-- A: the agent says the deployment does not offer it, and stops, with nothing stored or charged.
+- A: the agent says the deployment does not offer it, offers what `novoads-api` makes today, and
+  stops there, with nothing stored or charged.
 - B: the agent says the face is one of ours and offers the list. It does not ask for a photo.
 
 **Fails if:** the agent makes an opening another way and calls it this ad, or sends a picture.

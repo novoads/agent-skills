@@ -96,7 +96,7 @@ Offer, do not choose. A first render fired on a guess is a charge the user did n
 | An ad picture from a product photo (the retired Image to Product Ad or Image Product to Ad Pro tool by name included), or a still upscaled to 4K | **The ad picture is a model body, not a `preset`:** `POST /v1/images` with a `prompt` you write and the photo in `referenceAssetIds`, on the model the rows above pick, quoted like any image. For an ad creative, start from the image-ad skills of the "Meta image-ad creatives" row below (`shared/skills/image-ad-prompting/OVERVIEW.md`, then `chatgpt-image-ad` or `nano-banana-image-ad`): their templates write the prompt, and their scripts send the photo with `--image-ref`, poll and resend safely. **The upscale is `preset: "upscale"`** on one photo in `imageAssetId`, with no `model` or `prompt`: the server writes the prompt. Quote it with the same `preset` on `POST /v1/estimates`; it can answer `running` like any image. `upscale` is the only `preset` since API 3.0.0: `image-to-ad` and `product-to-ad` were retired and answer `400` `invalid_input` before any charge. Fields: [reference.md](reference.md#preset-upscale-only-api-300) |
 | A Pixar-style 3D animated ad, at ANY length | read `skills/pixar-ad/SKILL.md`: storyboard on `gpt-image-2`, animate each beat on `seedance-2.0` + `startImageAssetId`, narration into the gaps from `POST /v1/voiceovers`, stitch with ffmpeg. Every animated ask routes there, including "a quick 15 second one" — there is no single-call tier. Nothing on the API rejects a stylized prompt, and the estimate's `warnings` read it as UGC, so that skill is the only thing that will tell you whether the beat works |
 | A claymation / stop-motion clay ad | read `skills/claymation-ad/SKILL.md`, same shape over 8 beats |
-| Captions burned onto a finished MP4 | **Two real paths — offer both.** `POST /v1/captions`: one call, 30 preset styles, no local dependencies, **costs credits** and returns only a new MP4 (never an SRT or the caption text). Or the `caption-video` skill (`shared/skills/caption-video/SKILL.md`): **free**, any style you can write, and it gives you a Whisper transcript you can hand-correct — but needs Whisper, HyperFrames and an ffmpeg alpha composite locally. See *Burned-in captions* below. A clip rendered with `audioEnabled: false` can only go the local route |
+| Captions burned onto a finished MP4 | **Two real paths — offer both.** `POST /v1/captions`: one call, a list of preset styles, no local dependencies, **costs credits** and returns only a new MP4 (never an SRT or the caption text). Or the `caption-video` skill (`shared/skills/caption-video/SKILL.md`): **free**, any style you can write, and it gives you a Whisper transcript you can hand-correct — but needs Whisper, HyperFrames and an ffmpeg alpha composite locally. See *Burned-in captions* below. A clip rendered with `audioEnabled: false` can only go the local route |
 | Meta image-ad creatives from a brief or a template | read `shared/skills/image-ad-prompting/OVERVIEW.md` first, then `chatgpt-image-ad` or `nano-banana-image-ad` |
 | An image ad turned into a reusable template: the `clone-image-ad` skill. A YouTube thumbnail: the `generate-youtube-thumbnail` skill | the skill named on the left |
 | B-roll, an ambient product clip, a scene | There is no b-roll endpoint. Generate a silent clip: `omni-flash`, or `seedance-2.0` with the word `silent` or `b-roll` in the prompt |
@@ -599,7 +599,7 @@ curl -sS -X POST https://api.novoads.ai/v1/captions \
 |---|---|
 | `jobId` | A video **this API generated**, via `POST /v1/videos`. |
 | `assetId` | A video **you uploaded**, via `POST /v1/uploads`. Must be a video, not a still. |
-| `preset` | **Required, no default.** One of 30 styles — the tiers are priced differently, so nothing could be a safe default. |
+| `preset` | **Required, no default.** One of the styles `GET /v1/caption-presets` lists — the tiers are priced differently, so nothing could be a safe default. |
 
 **Exactly one of `jobId` and `assetId`.** Sending both is a `400`, not a guess — captioning the wrong one of two sources still bills you.
 
@@ -609,7 +609,7 @@ Response is `202` with `jobId`, `status`, `creditsCharged`, and `model` (always 
 
 ### Presets and price
 
-`GET /v1/caption-presets` lists all **30** styles, each carrying its own `tier` and its own rate. There are two tiers: `basic`, and the costlier `dynamic` (context-aware and animated). **Read the rate off that endpoint and confirm it with the caption arm of `POST /v1/estimates`** — a rate written into this file is a rate that rots, and the one you quote the user must be the one the API just gave you. Its own endpoint rather than a `kind` on `GET /v1/models`, because a caption style generates nothing.
+`GET /v1/caption-presets` lists every style, each carrying its own `tier` and its own rate. There are three tiers: `basic`, the costlier `dynamic` (context-aware and animated), and `look` (TikTok's and Instagram's own type; not taken in `POST /v1/assemblies`). **Read the rate off that endpoint and confirm it with the caption arm of `POST /v1/estimates`** — a rate written into this file is a rate that rots, and the one you quote the user must be the one the API just gave you. Its own endpoint rather than a `kind` on `GET /v1/models`, because a caption style generates nothing.
 
 **Billing is per minute of source, rounded up, one-minute minimum** — so a clip from `POST /v1/videos` (≤30s on `seedance-2.5`, `kling-v4` and `magi-2`, ≤15s everywhere else) bills exactly one minute at the tier rate, and a longer source, such as a talking actor (up to 180 seconds), bills once per started minute. Above the 1080p tier it doubles again, **measured on the short edge**: an ordinary portrait `1080x1920` is 1080p held sideways and is **not** doubled; a true 4K source is, and an `omni-flash` render at `4k` (where `GET /v1/models` lists it) is one, so captioning it bills doubled. Quote it from the caption arm of the estimate, never from this line.
 
@@ -640,7 +640,7 @@ Both exist. Present both and let the user pick; do not silently default.
 |---|---|---|
 | Cost | **Costs credits** (gate 2 applies) | **Free** |
 | Setup | None — one API call | **Heavy**: Whisper, HyperFrames, a working Node/npm project, and an ffmpeg alpha composite. Homebrew ffmpeg ships without `libass`, which is the trap the local guide exists to route around |
-| Styles | **30 presets**, fixed | Anything you can write in HTML/CSS/GSAP |
+| Styles | **A fixed list of presets** | Anything you can write in HTML/CSS/GSAP |
 | Output | A new MP4, subtitles burned in | A new MP4, subtitles burned in |
 | Transcript / SRT | **Not from this endpoint** — but `POST /v1/transcripts` returns text, word timings and an SRT, billed per minute of source and priced through `POST /v1/estimates`, no install | **Yes** — Whisper gives word-level timings you keep and can re-use |
 | Control over wording | Full: send `lines` | Full — edit the transcript before rendering |

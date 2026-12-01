@@ -108,7 +108,7 @@ Older copies of this file said analysis was deliberately absent here. That stopp
 | `POST` | `/voiceovers` | Render a line of text as speech. **`200`, charged, SYNCHRONOUS — the mp3 is in the response.** Behind a per-deployment flag. |
 | `POST` | `/voice-changes` | Re-perform the speech in a source in another voice. **Default `output: "audio"`: `200`, charged, SYNCHRONOUS — the mp3 is in the response.** `output: "video"` (a video source): `202` and a job to poll at `GET /generations/{jobId}`, whose `outputUrl` is the new mp4. Behind a per-deployment flag. |
 | `POST` | `/videos/{jobId}/captions` | Same operation, source in the path. Generated videos only. |
-| `GET` | `/caption-presets` | The 30 caption styles, with tier and per-minute rate. |
+| `GET` | `/caption-presets` | The caption styles, with tier and per-minute rate. |
 | `GET` | `/generations` | List jobs, filterable and paginated. |
 | `GET` | `/generations/{jobId}` | One job, with `outputUrl` once it has succeeded. |
 | `GET` | `/generations/{jobId}/watch` | `302` to a freshly signed download URL. |
@@ -534,7 +534,7 @@ Response `202`: `jobId`, `status`, `creditsCharged`, `model`. `model` is always 
 
 ### Presets and pricing
 
-`GET /caption-presets` → `{ "presets": [{ "id", "tier", "credits" }] }`. **30 presets in two tiers** — `basic`, and the costlier `dynamic`. The `credits` field on each entry is that preset's per-billed-minute rate and is the only place to read it; this file deliberately does not restate the numbers, because a rate copied into a skill file goes stale without anything going red. The `dynamic` nine are `glass`, `whisper`, `glide`, `glide2`, `fusion`, `terminal`, `handwritten`, `backdrop`, `backdrop2`.
+`GET /caption-presets` → `{ "presets": [{ "id", "tier", "credits" }] }`. **Three tiers** — `basic`, the costlier `dynamic`, and `look` (TikTok's and Instagram's own type; not taken in `POST /assemblies`). The `credits` field on each entry is that preset's per-billed-minute rate and is the only place to read it; this file deliberately does not restate the numbers, because a rate copied into a skill file goes stale without anything going red. The `dynamic` nine are `glass`, `whisper`, `glide`, `glide2`, `fusion`, `terminal`, `handwritten`, `backdrop`, `backdrop2`.
 
 The meter is `rate x whole minutes, rounded up, minimum one`, **doubled again above the 1080p tier, measured on the SHORT edge** — a portrait `1080x1920` is 1080p held sideways and is *not* doubled; a true 4K source is. Duration and resolution are read from the file at request time, not declared. A clip from `POST /videos` is ≤30s (`seedance-2.5`, `kling-v4` and `magi-2` reach 30; every other model stops at 15), so it bills exactly one minute; a talking actor runs up to 180 seconds and bills once per started minute. An `omni-flash` render at `4k`, where `GET /models` lists that tier, is a true 4K source, so its captions bill doubled; the caption arm of `POST /estimates` prices it.
 
@@ -997,7 +997,7 @@ The opening of an app ad: one of our faces copies one of our hook clips' moves a
 
 | Code | Cause |
 |---|---|
-| `400` | `details.code`: `face`, `hook`, `language` or `resolution` (the accepted values are in `options`), `line_missing`, `line_too_long` `line_marks` (words in brackets, parentheses, braces or asterisks) or `idempotency_key_mismatch` (the header and the body keys differ). Nothing was charged |
+| `400` | `details.code`: `face`, `hook`, `language` or `resolution` (the accepted values are in `options`), `line_missing`, `line_too_long`, `line_marks` (words in brackets, parentheses, braces or asterisks) or `idempotency_key_mismatch` (the header and the body keys differ). Nothing was charged |
 | `422` | Moderation refused the line. Nothing was charged |
 | `503` | `details.reason: not_configured`: takes are not available right now, nothing was charged. `deadline` or `caller_gone`: the call stopped before the charge, send the same call with the same key |
 

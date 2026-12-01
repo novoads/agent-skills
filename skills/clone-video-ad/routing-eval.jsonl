@@ -8,8 +8,8 @@
 {"intent":"copy this competitor's video ad end to end, we sell a coffee subscription","expected_skill":"clone-video-ad"}
 // Indirect: names no clone verb at all, but hands over a video and a product.
 {"intent":"outputs/reference.mp4 is what good looks like, make ours look like that","expected_skill":"clone-video-ad"}
-// This pack has no hook-only skill. The opening alone is the whole ad cloned and
-// then cut, so a hook ask lands here rather than falling through to nothing.
+// An opening taken FROM an ad the user shows is the whole ad cloned and then cut.
+// An opening for the user's own screen recording is hook-app-ad's.
 {"intent":"I only want the first three seconds of this video ad, rebuilt for us","expected_skill":"clone-video-ad"}
 // The medium rule in its hardest form: identical wording to the image cloner's
 // trigger, and only the attachment separates them.

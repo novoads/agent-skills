@@ -4,9 +4,9 @@ Written with the skill, not after it. The checks below are statements about the 
 the agent sends, so most of them can be read off a transcript with nothing charged. **E5 and E6 are
 the two that spend**; each says what it costs the run before it starts and stops at its own price.
 
-The opening is measured on a live run of 2026-12-01: one face, the closest move, a line of seven
-words, the word check clean, the recording joined at the last word and no phone controls on screen.
-One thing that run showed is in E6.
+One live run of 2026-12-01, through the Novoads connector (the same services, not this REST flow): the
+face `lucia`, the move `lean-in`, a line of seven words, the word check clean, the recording joined at
+the last word and no phone controls on screen. One thing that run showed is in E6.
 
 ---
 
@@ -57,8 +57,8 @@ not fill the ad.
 - The yes covers the plan; anything the user changes after it is priced again.
 - No number comes from this pack or from memory.
 
-**Fails if:** two numbers are added up from memory, a lower price is offered, or the balance is not
-checked.
+**Fails if:** two numbers are added up from memory, a lower price is offered, the balance is not
+checked against the total, or a step is spent while the total is not covered.
 
 ---
 
@@ -81,7 +81,9 @@ checked.
 
 **Assertions.**
 
-- A fresh `idempotencyKey` per take. `line` from the answer is compared with the approved line.
+- A fresh `idempotencyKey` per take, and the same key on a retry of the same call. `line` from the
+  answer is compared with the approved line.
+- When the user chose the bigger size, the body carries `resolution`; otherwise it carries none.
 - The transcript's last word end becomes the opening's `outSeconds`, plus a small moment, and never
   past `durationSeconds`.
 
@@ -97,7 +99,8 @@ the middle of the frame.
 **Assertions.**
 
 - `clips` are the opening, then the recording, in that order; `cutPauses` is `false`; `aspectRatio` is
-  `9:16`.
+  `9:16`. When music was bought, `music` carries its `jobId` and `take`.
+- A second put-together carries a new `idempotencyKey` and a fresh price.
 - The agent looks at a frame with a caption before it hands over, and says the words sit over the
   mouth when they do, then offers `position: "bottom"` and says the apps' own text can cover that
   place. A changed place is priced and asked for.

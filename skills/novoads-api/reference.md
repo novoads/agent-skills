@@ -993,13 +993,13 @@ The opening of an app ad: one of our faces copies one of our hook clips' moves a
 
 **`GET /hooks` answers** `faces` (`id`, `name`, `pictureUrl`), `hooks` (`id`, `description`, `previewUrl`, `seconds`), `defaults` (`faceId`, `hookId`), `lineLimits` (the most words and characters a line holds, by language), `resolutions` and `urlsExpireInSeconds`. The links are presigned when you read them: keep the ids and read it again for fresh links.
 
-**`POST /videos/hooks` takes** `line` and `language` (required, the languages in `lineLimits`), and optional `faceId`, `hookId`, `resolution` and `idempotencyKey`. It is strict: a prompt, a picture or a clip is an unknown key and answers `400`. It returns `202` with a `jobId`, the price charged and `line`, the words as the face will say them (emoji and double quotes are dropped). Poll `GET /generations/{jobId}`. Price it first with `POST /estimates` and `{ "kind": "hook" }`.
+**`POST /videos/hooks` takes** `line` and `language` (required, the languages in `lineLimits`), and optional `faceId`, `hookId`, `resolution` and `idempotencyKey`. It is strict: a prompt, a picture or a clip is an unknown key and answers `400`. It returns `202` with a `jobId`, the price charged and `line`, the words as the face will say them (emoji and double quotes are dropped). Poll `GET /generations/{jobId}`. Price it first with `POST /estimates` and `{ "kind": "hook" }`, with `resolution` when it is not the default, because it moves the price.
 
 | Code | Cause |
 |---|---|
-| `400` | `details.code`: `face`, `hook`, `language` or `resolution` (the accepted values are in `options`), `line_missing`, `line_too_long` or `line_marks` (words in brackets, parentheses, braces or asterisks). Nothing was charged |
+| `400` | `details.code`: `face`, `hook`, `language` or `resolution` (the accepted values are in `options`), `line_missing`, `line_too_long` `line_marks` (words in brackets, parentheses, braces or asterisks) or `idempotency_key_mismatch` (the header and the body keys differ). Nothing was charged |
 | `422` | Moderation refused the line. Nothing was charged |
-| `503` | `details.reason: not_configured`: takes are not available right now. Nothing was charged |
+| `503` | `details.reason: not_configured`: takes are not available right now, nothing was charged. `deadline` or `caller_gone`: the call stopped before the charge, send the same call with the same key |
 
 The other codes are the ones every charging call answers.
 

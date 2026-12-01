@@ -82,7 +82,7 @@ REQUIREMENTS = {
                      "brand.tone", "brand.vocab_dont", "brand.sample_phrasings"],
     },
     # There is deliberately no "clone-hook" entry. This pack ships no hook-cloner
-    # (the house repo does; it is not one of the twelve skills here), and the keys
+    # (the house repo does; it is not one of the skills here), and the keys
     # of this dict are the CLI's `choices` for both `check` and `require` — so the
     # entry was a menu option no shipped skill could ever select, and a
     # requirements table nothing on earth read. Removed rather than left as

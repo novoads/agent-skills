@@ -28,6 +28,7 @@ template below are mirrors — change them together. One or two status lines, th
 > - "Clone this ad for my product" plus an image — three ready-to-run ads, and the layout
 >   saved as a reusable template
 > - "Clone this video ad" plus a competitor's clip — beat map, adapted script, your product
+> - "An ad for my app" plus a screen recording — a face says one line, then your app plays
 > - "Make a Pixar-style ad" or "a claymation ad" — storyboard, voice-over, music, captions
 > - "Find my competitor's live ads" — pulls their real creatives from the Meta Ad Library
 > - "Publish this to Meta Ads" — needs Meta credentials; I'll open `.env` and walk you through

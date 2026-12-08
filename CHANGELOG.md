@@ -31,6 +31,31 @@ minutes for 2 to 8 seconds, 10 to 21 for the long clips) sit with the other mode
 file, recipe or eval comes with it: price it with `POST /v1/estimates` at the size you will send,
 and read its grid, with each size's longest in `longestSecondsByResolution`, from `GET /v1/models`.
 
+**`happywan` also takes a video in: up to 3 reference clips, or a finished video made longer at one
+end or changed with words.** Where the OpenAPI document lists the fields, `referenceVideoAssetIds`
+carries up to 3 clips (MP4 or MOV from `POST /v1/uploads`, each 2 to 45 seconds and at most 45 in
+all, `@Video1` onward) beside up to 9 pictures, never beside a start or end picture; and
+`sourceJobId` (a finished video job of the workspace, its own file) or `sourceVideoAssetId` (an
+uploaded video), 2 to 45 seconds, goes with `sourceTask` `extend` (`durationSeconds` the new
+seconds, the whole at most 45, `extendDirection` `after` by default or `before`: one end a job) or
+`edit` (the words in `prompt`, the source's own length), in the source's own shape. It takes no
+sound yet. A new `reference.md` section, "`happywan`: a video in", holds the fields, every refusal
+before any charge with its `details.code` (`reference_mode`, `source_mode`, `reference_duration`,
+`source_length`, `reference_shape`, `source_shape`, `reference_unreadable`, `source_unreadable`,
+`source_too_long_to_extend`, `source_not_found`, `source_running`, `unsupported_source`,
+`invalid_duration`), and the meter: the price counts every second of video sent in beside every
+second made, so the estimate takes the same video fields and measures the same files. The by-name
+row grows to "Kling, Wan, Magi, or HappyWan by name, a clip longer than 30 seconds in one take, a
+video made longer at one end or changed with words, or a clip built from reference clips". The
+sentences that said `happywan` takes no reference video and makes no edit or extend, that only
+Seedance takes `referenceVideoAssetIds`, that the estimate never takes an asset field, that there
+is no in-place restyle and no video-to-video on this API, that an existing MP4 gets only captions
+and a join, and that `aspectRatio` and `durationSeconds` are always sent now name it;
+`GET /v1/models`'s field list names `sourceVideoTasks` and `inputVideoSecondsBilled`; the QA step
+knows an extend comes back as the source and the new seconds joined; and the `503` rows say a
+request that sends a video in answers `unavailable` while HappyWan's video in is off. No prompt
+file, recipe, eval or price figure: quote it with `POST /v1/estimates`.
+
 ### Fixed
 
 **The model lists HappyWan's arrival made short, and a few that already were.** `audioEnabled` now names

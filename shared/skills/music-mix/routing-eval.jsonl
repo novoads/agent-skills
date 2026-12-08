@@ -14,8 +14,10 @@
 // "A version" can read as a new render. It is not: the video stream is copied
 // untouched and only the bed changes.
 {"intent":"give me a lofi version of this ad","expected_skill":"music-mix","ambiguous_with":["novoads-api"]}
-// Near-misses: licensing, a standalone track with no video to sit under, and a
-// length change this skill refuses by design.
+// Near-misses: licensing, a standalone track with no video to sit under, and naming
+// a song, which nothing here does. A length change, which this skill refuses by design,
+// is no longer one: HappyWan makes a finished video longer at one end, so that row is
+// in novoads-api's file.
 {"intent":"can we legally use this song in a paid ad","expected_skill":null}
 {"intent":"make me a thirty second jingle with our brand name sung in it","expected_skill":null}
-{"intent":"stretch the ad to forty seconds so the music can breathe","expected_skill":null}
+{"intent":"find out the name of the song playing in this ad","expected_skill":null}

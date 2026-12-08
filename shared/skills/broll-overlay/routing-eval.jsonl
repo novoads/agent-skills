@@ -15,8 +15,10 @@
 // Two passes in one sentence. Picture first; the bed is a separate skill and runs
 // last, after the captions.
 {"intent":"drop the app footage over her voice and put a track underneath","expected_skill":"broll-overlay","ambiguous_with":["music-mix"]}
-// Near-misses: joining clips end to end is not overlaying them, extending a video
-// is refused by construction, and a webcam corner is compositing rather than a cut.
+// Near-misses: joining clips end to end is not overlaying them, a webcam corner is
+// compositing rather than a cut, and buying stock footage is sourcing, not the overlay.
+// Making the ad longer, which this skill refuses by construction, is no longer one:
+// HappyWan makes a finished video longer at one end, so that row is in novoads-api's file.
 {"intent":"stitch these five clips together one after another","expected_skill":null}
-{"intent":"make the ad forty five seconds instead of thirty","expected_skill":null}
 {"intent":"add a picture in picture webcam corner to my screen recording","expected_skill":null}
+{"intent":"find licensed stock b-roll of people running that we can buy","expected_skill":null}

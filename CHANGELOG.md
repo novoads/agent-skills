@@ -57,9 +57,10 @@ request that sends a video in answers `unavailable` while HappyWan's video in is
 file, recipe, eval or price figure: quote it with `POST /v1/estimates`.
 
 **Routing follows HappyWan's video in.** `novoads-api`'s description takes a video of 2 to 45 seconds
-made longer at one end or changed as a prompt describes, and its routing eval holds those asks; a restyle
-of the user's own footage, a near-miss in `image-to-motion` and `clone-video-ad` until now, is pointed to
-that edit with no new look promised; `shared/references/README.md` names `happywan`'s clips, MP4 or MOV.
+made longer at one end or changed in what it shows as a prompt describes, and its routing eval holds those
+asks, four of them near-misses until now in `broll-overlay`, `music-mix`, `novoads-update` and
+`clone-video-ad`; `image-to-motion` points a restyle of footage to that edit, promising no new look,
+instead of stopping; `shared/references/README.md` names `happywan`'s clips, MP4 or MOV.
 
 ### Fixed
 

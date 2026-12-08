@@ -10,7 +10,7 @@ description: >-
   cost confirmation, generation, polling, QA, and download. A product photo lands here when
   it SEEDS a new scene; when the picture itself should move, unchanged, that is
   image-to-motion. Not for editing an existing video file, except making it longer at one end or
-  changing it as a prompt describes on HappyWan (2 to 45 seconds), and not for publishing to an ad platform.
+  changing what it shows as a prompt describes on HappyWan (2 to 45 seconds), and not for publishing to an ad platform.
 ---
 
 # Novoads REST API

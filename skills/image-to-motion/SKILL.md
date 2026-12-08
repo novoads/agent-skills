@@ -268,9 +268,13 @@ passing `--allow-chrome` or `--no-safe-zone`** to turn one off. A start frame wi
 running off the edge animates into a video with a headline running off the edge.
 
 **This skill takes no video input.** Since API 2.30.0 `omni-flash` accepts one reference
-video (`referenceVideoAssetId`, see novoads-api) that guides a new render, but there is
-no in-place restyle of existing footage and no multi-turn edit: `omni-flash` here is one stateless call, not the conversational editor its
-vendor documentation describes. If the ask is to restyle a clip, say so and stop. A **timed
+video (`referenceVideoAssetId`, see novoads-api) that guides a new render, but it does not
+restyle existing footage in place and has no multi-turn edit: `omni-flash` here is one stateless call, not the conversational editor its
+vendor documentation describes. The one place the API changes a finished video as a prompt
+describes is `happywan`, in [novoads-api](../novoads-api/SKILL.md), which also makes one longer at one end: a video of
+2 to 45 seconds (its fields and refusals: [`happywan`: a video in](../novoads-api/reference.md#happywan-a-video-in)).
+If the ask is to restyle a clip, say this skill does not and point there; no paid check of ours
+has shown a whole new look (hand drawn, anime) come out of that edit, so promise none. A **timed
 multi-scene switch** is different and is still reachable — it needs no video input, only a
 prompt that describes each scene and when it changes. `omni-flash` is the model for it, and
 its guide is [gemini-omni-flash](../../shared/skills/gemini-omni-flash/prompting/guide.md).

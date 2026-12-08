@@ -28,10 +28,27 @@
 // costs credits). The local skill is the fallback, reached for when the presets
 // or the wording will not do.
 {"intent":"burn subtitles into this finished mp4 for me","expected_skill":"novoads-api","ambiguous_with":["caption-video"]}
+// A finished video of the user's own, made longer at one end or changed as a prompt
+// describes, is the one edit of footage HappyWan makes here (2 to 45 seconds). The
+// old "not for editing an existing video file" sent both asks nowhere, and neither
+// names a model.
+{"intent":"the clip ends too soon, can you add about five more seconds after the last shot","expected_skill":"novoads-api"}
+// An ask to change one thing in the user's OWN finished clip and keep the rest is that
+// edit. Remaking the whole ad for another product is the cloner's, and "keep everything
+// else" is what tells them apart; the cloner's file holds the other side of the pair.
+{"intent":"swap the bottle in our finished video for the new label and keep everything else","expected_skill":"novoads-api","ambiguous_with":["clone-video-ad"]}
+// A new look for footage the user already has was a near-miss in the image-to-motion
+// and clone-video-ad files while nothing here changed footage. HappyWan's edit now
+// does, so the ask lands here; no paid check of ours has shown a whole new look come
+// out of it, so the skill quotes it and promises none.
+{"intent":"restyle our existing footage so it looks hand drawn","expected_skill":"novoads-api"}
 // Near-misses. Measurement, tracking and live production each sit one step from
 // "make me an ad", and none of them is anywhere in this pack.
 {"intent":"what was our cost per acquisition on last month's TikTok spend","expected_skill":null}
 {"intent":"install the Meta pixel on our checkout page so conversions report back","expected_skill":null}
 {"intent":"find me a casting agency in Santiago for a live shoot next week","expected_skill":null}
+// The exception is two jobs on one model, not every edit of a file: making an mp4
+// smaller to send it is an edit no skill in this pack makes.
+{"intent":"shrink this mp4 under 10 MB so it fits in an email","expected_skill":null}
 // An app with no recording has nothing to put an opening in front of: it is the UGC ad.
 {"intent":"UGC ad for our SaaS, we have no screen recording and no footage","expected_skill":"novoads-api"}

@@ -20,7 +20,7 @@ Which field the `assetId` goes into depends on what you are generating:
 | **Video** — composite these references | `referenceAssetIds` | up to **9** | Addressed positionally: `@Image1`, `@Image2`… The Seedance variants, since API 2.30.0 `omni-flash` (up to its own limit), and since API 2.53.0 `wan-3.0`; `veo-3.1`, `kling-v3-pro` and `kling-v4` reject it. |
 | **Image** | `referenceAssetIds` | per model: **4** on each of the five GPT models / **14** `nano-banana-pro` / **10** on each Seedream 5 model / **4** `seedream-5.5` | Addressed positionally. No `startImageAssetId` — a still has no first frame. |
 
-The two video modes are **mutually exclusive**: sending `startImageAssetId` and `referenceAssetIds` in the same request is a 400, not a merge. `referenceAssetIds` takes **images only**: a video `assetId` there is an error. Video references go in Omni Flash's `referenceVideoAssetId` or, on the three Seedance models, `referenceVideoAssetIds` (mp4); audio references go in the Seedance models' `referenceAudioAssetIds` (mp3), from API 2.35.0.
+The two video modes are **mutually exclusive**: sending `startImageAssetId` and `referenceAssetIds` in the same request is a 400, not a merge. `referenceAssetIds` takes **images only**: a video `assetId` there is an error. Video references go in Omni Flash's `referenceVideoAssetId` or, on the three Seedance models, `referenceVideoAssetIds` (mp4), and on `happywan`, where the OpenAPI document lists it, `referenceVideoAssetIds` too (up to 3 clips, MP4 or MOV); audio references go in the Seedance models' `referenceAudioAssetIds` (mp3), from API 2.35.0, and `happywan` takes none yet.
 
 There is no `referenceImages` field on this API, and no base64 field anywhere: upload first, pass ids. `skills/novoads-api/reference.md` is the authority for every HTTP detail.
 
@@ -87,7 +87,7 @@ Create a new subfolder (e.g., `aesthetics/cinematic/`, `aesthetics/studio/`) and
 
 ## Supported formats
 
-JPEG, PNG and WebP — `POST /v1/uploads` takes `image/jpeg`, `image/png` and `image/webp` for images (plus `video/mp4`, `video/quicktime` and `video/webm`, which are not usable as references). Anything else has to be converted before it can be uploaded at all. Maximum 100 MB per file, and `sizeBytes` must be the exact byte count — measure it, do not estimate it.
+JPEG, PNG and WebP — `POST /v1/uploads` takes `image/jpeg`, `image/png` and `image/webp` for images (plus `video/mp4`, `video/quicktime` and `video/webm`, which are never image references: a video reference goes only in the video fields above). Anything else has to be converted before it can be uploaded at all. Maximum 100 MB per file, and `sizeBytes` must be the exact byte count — measure it, do not estimate it.
 
 Shipped images are JPEG 85% for smaller repo size. Nothing here converts or upscales an input on your behalf; the 1024px floor the image scripts check is on generated *output*, and they warn rather than upscale.
 

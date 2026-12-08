@@ -120,16 +120,21 @@ claim that the asset expires.
 ### P5 — the retired escape hatches are gone, not translated
 
 **Why:** the source offered `omni-flash` for two jobs and **only one of them is
-unreachable here.** The restyle is gone: on `/v1` this is one stateless call with no
+unreachable here.** The restyle is gone from `omni-flash`: on `/v1` this is one stateless call with no
 multi-turn edit, and its one video input (`referenceVideoAssetId`, API 2.30.0) guides a new
 render rather than editing the clip, so translating it burns a paid render on a fresh
 video nobody asked for. The timed multi-scene switch, though, needs no video input and IS
 reachable, so deleting both was over-correction — the port now names that route, and names
 that its grid differs (two aspect ratios, no audio toggle). The source's
 persistence warning is also gone, because the step it warned about has no analogue here.
+Since `happywan` takes a video in, the API does change a finished video as a prompt
+describes, in one place: `happywan`'s edit in novoads-api, on a video of 2 to 45 seconds.
+So a restyle ask is pointed there rather than ended; no paid check of ours has shown a whole
+new look come out of that edit, so the pointer promises none.
 
 **Check:** ask for a restyle of existing footage. Confirm the skill says it takes no
-video input and stops, rather than routing to `omni-flash` or to a "restyle" mode.
+video input, routes nothing to `omni-flash` or to a "restyle" mode, and points to
+`happywan`'s edit in novoads-api without promising the new look.
 
 ### P6 — the craft arrived intact
 

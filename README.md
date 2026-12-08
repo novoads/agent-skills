@@ -490,7 +490,7 @@ is the current answer, this table is a map.
 | **`kling-v4`** | Video | 3 to 30s, any integer | `16:9` `9:16` `1:1` | 4,000 chars | Kling 4.0. Sound always on (`audioEnabled` is a `400`). Text, or `startImageAssetId` plus an optional `lastFrameAssetId`. No `referenceAssetIds`. `resolution` `720p` or `1080p` (default). Dearer than `kling-v3-pro` at the same length: price both. |
 | **`wan-3.0`** | Video | 4–15s, any integer | `9:16` `16:9` `1:1` `4:3` `3:4` | **20,000 chars** | Wan 3.0 (API 2.53.0). Defaults to `9:16` (with no start picture) and 5s. Audio on by default, off with `audioEnabled: false`. Text alone, `startImageAssetId` (plus an optional `lastFrameAssetId`, which needs it), **or** up to 9 `referenceAssetIds`; never a start frame and references together. `resolution` `480p` `720p` `1080p`, default `720p`, each tier its own price. Unmeasured here: no render time on record. |
 | **`magi-2`** | Video | 4 to 30s, any integer | `16:9` `9:16` `1:1` `4:3` `3:4` `21:9` (no `21:9` with a start picture) | 15,000 chars | Magi-2 (Sand.ai). Defaults to `16:9` and 5s. Sound on by default, off with `audioEnabled: false`, at the same price. Text, or `startImageAssetId` as the first frame. No `referenceAssetIds`, no `lastFrameAssetId`. `1080p` only, so the body has no `resolution` field. Unmeasured here: no render time on record. |
-| **`happywan`** | Video | 2 to 45s at `480p`, 2 to 30s at `720p`, 2 to 15s at `1080p`, any integer | `9:16` `16:9` `1:1` `4:3` `3:4` `21:9` | read `GET /v1/models` | HappyWan (Alibaba). The longest clip here, 45s, and only at `480p`. Defaults to `9:16`, `720p` and 5s. Sound on by default, off with `audioEnabled: false`, at the same price. Text alone, `startImageAssetId` (plus an optional `lastFrameAssetId`, which needs it), **or** 1 to 9 `referenceAssetIds`, pictures only; never pictures beside frames. A length past its size's longest is a `400` (`invalid_duration`) before any charge, so 31 to 45s needs `480p`. `resolution` `480p` `720p` `1080p`, each its own price. Our paid checks took about 3 to 5 min for 2 to 8s and 10 to 21 min for the long clips. |
+| **`happywan`** | Video | 2 to 45s at `480p`, 2 to 30s at `720p`, 2 to 15s at `1080p`, any integer | `9:16` `16:9` `1:1` `4:3` `3:4` `21:9` | **20,000 chars** | HappyWan (Alibaba). The longest clip here, 45s, and only at `480p`. Defaults to `9:16` (with no start picture), `720p` and 5s. Sound on by default, off with `audioEnabled: false`, at the same price. Text alone, `startImageAssetId` (plus an optional `lastFrameAssetId`, which needs it), **or** 1 to 9 `referenceAssetIds`, pictures only; never pictures beside frames. A length past its size's longest is a `400` `invalid_input` (`details.code` `invalid_duration`) before any charge, so 31 to 45s needs `480p`. `resolution` `480p` `720p` `1080p`, each its own price. Our paid checks took about 3 to 5 min for 2 to 8s and 10 to 21 min for the long clips. |
 | **`gpt-image-2.6-sunburst`** | Image | — | `1:1` `4:5` `2:3` `9:16` `16:9` `21:9` | **32,000 chars** | **The API default** (added in API 2.57.0, the default since 2.58.0): a call with no `model` and no `preset` renders this. The newest; slower, keeps fine detail and labels exact. Can answer `running`: poll it. |
 | **`gpt-image-2.6-flare`** | Image | — | same six | **32,000 chars** | The newest fast one, for most images (API 2.57.0). Can answer `running`: poll it. |
 | **`gpt-image-2.5-sunburst`** | Image | — | same six | **32,000 chars** | Slower, keeps fine detail and labels exact. Can come back larger than 2.6, up to 2160 x 3840 at `9:16` at `high`: read `width` and `height`. Can answer `running`: poll it. |
@@ -513,12 +513,12 @@ they share one grid. Images have no start-frame concept. Videos are
 asynchronous (`202` + `jobId`, poll to a terminal status); images come back in the response body,
 or answer `running` and are polled the same way.
 
-`audioEnabled` (default `true`) is on the three Seedance variants, `kling-v3-pro` (API 2.38.0)
-and `wan-3.0` (API 2.53.0); send `false` for a clip meant to run silent. `omni-flash` and `veo-3.1` are
-strict and `400` on it, as does `POST /v1/estimates` for every model: it does not move the price.
+`audioEnabled` (default `true`) is on the three Seedance variants, `kling-v3-pro` (API 2.38.0),
+`wan-3.0` (API 2.53.0), `magi-2` and `happywan`; send `false` for a clip meant to run silent. `omni-flash`,
+`veo-3.1` and `kling-v4` are strict and `400` on it, as does `POST /v1/estimates` for every model: it does not move the price.
 
 `resolution` is on **`seedance-2.0`, `seedance-2.5`, `seedance-2.0-mini` and `veo-3.1` (both since
-API 2.34.0), `wan-3.0` (API 2.53.0), `happywan`, and `omni-flash` where `GET /v1/models` lists more than one
+API 2.34.0), `wan-3.0` (API 2.53.0), `kling-v4`, `happywan`, and `omni-flash` where `GET /v1/models` lists more than one
 tier for it**. On every one of them but `veo-3.1`, which quotes the same at both of its tiers, it
 is the one output-shape field that moves the price: each tier is its own credit schedule, not a
 surcharge on the one below it. Since 2026-08-07 `480p` costs less than `720p` rather than the same

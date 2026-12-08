@@ -19,7 +19,7 @@ the longest clip here: 45 seconds, at `480p`.** It makes a video from a prompt a
 picture (`startImageAssetId`), from a start and an end picture (`lastFrameAssetId` beside it), or from
 1 to 9 reference pictures (`referenceAssetIds`, `@Image1` onward), never pictures beside frames. It
 takes every whole second from 2 to 45 at `480p`, 2 to 30 at `720p` (its default) and 2 to 15 at
-`1080p`, and a longer length at a bigger size is a `400` (`invalid_duration`) before any charge; it
+`1080p`, and a longer length at a bigger size is a `400` `invalid_input` (`details.code` `invalid_duration`) before any charge; it
 renders `9:16` (its default), `16:9`, `1:1`, `4:3`, `3:4` or `21:9`, with sound on unless
 `audioEnabled: false`, at the same price either way. The README's model table, `reference.md`'s
 `model` list and its `POST /videos`, `resolution` and timings tables get `happywan` rows, and the
@@ -29,7 +29,17 @@ in one take", names it. The sentences that said three models render past 15 seco
 take `referenceAssetIds` now name `happywan`, and its waits from our paid checks (about 3 to 5
 minutes for 2 to 8 seconds, 10 to 21 for the long clips) sit with the other models'. No prompt
 file, recipe or eval comes with it: price it with `POST /v1/estimates` at the size you will send,
-and read its grid from `GET /v1/models`.
+and read its grid, with each size's longest in `longestSecondsByResolution`, from `GET /v1/models`.
+
+### Fixed
+
+**The model lists HappyWan's arrival made short, and a few that already were.** `audioEnabled` now names
+`magi-2` and `happywan` in each of the six places that list it, and `kling-v4` among the models that refuse
+it; the 20,000-character prompt lists name `happywan`, with `magi-2` at 15,000; the shortest length is 2
+seconds (`happywan`), and the models that take 3 are `kling-v3-pro`, `kling-v4` and `happywan`; the `503`
+rows name `model_unavailable`; HappyWan's two picture refusals (`picture_too_large`, `picture_not_own`) are
+listed; the `resolution` and `aspectRatio` lists name `kling-v4`; a length refusal reads `invalid_input`
+with `details.code` `invalid_duration`; and the long waits say they were timed on one clip each.
 
 ## v1.9.0 — 2026-12-02
 

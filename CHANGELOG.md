@@ -12,6 +12,25 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Added
+
+**`happywan` (Alibaba's HappyWan) joins `novoads-api`'s list of video ids, as a name only, and makes
+the longest clip here: 45 seconds, at `480p`.** It makes a video from a prompt alone, from one start
+picture (`startImageAssetId`), from a start and an end picture (`lastFrameAssetId` beside it), or from
+1 to 9 reference pictures (`referenceAssetIds`, `@Image1` onward), never pictures beside frames. It
+takes every whole second from 2 to 45 at `480p`, 2 to 30 at `720p` (its default) and 2 to 15 at
+`1080p`, and a longer length at a bigger size is a `400` (`invalid_duration`) before any charge; it
+renders `9:16` (its default), `16:9`, `1:1`, `4:3`, `3:4` or `21:9`, with sound on unless
+`audioEnabled: false`, at the same price either way. The README's model table, `reference.md`'s
+`model` list and its `POST /videos`, `resolution` and timings tables get `happywan` rows, and the
+router's by-name row, now "Kling, Wan, Magi, or HappyWan by name, or a clip longer than 30 seconds
+in one take", names it. The sentences that said three models render past 15 seconds, that
+`seedance-2.5` is the longest single clip, that the estimate's span is 3 to 30 and that five models
+take `referenceAssetIds` now name `happywan`, and its waits from our paid checks (about 3 to 5
+minutes for 2 to 8 seconds, 10 to 21 for the long clips) sit with the other models'. No prompt
+file, recipe or eval comes with it: price it with `POST /v1/estimates` at the size you will send,
+and read its grid from `GET /v1/models`.
+
 ## v1.9.0 — 2026-12-02
 
 ### Added

@@ -328,7 +328,7 @@ takes it, priced first. Square ads, animated characters and product swaps stay o
 > "Give me a fast 8-second vertical clip of the product on a kitchen counter, no dialogue"
 
 `omni-flash` carries a **20,000-character** prompt ceiling, the roomiest of any video model here,
-shared only with `wan-3.0` (`kling-v3-pro` takes 2,500, the rest 4,000), which is what makes long
+shared only with `wan-3.0` and `happywan` (`magi-2` takes 15,000, `kling-v3-pro` 2,500, the rest 4,000), which is what makes long
 structured briefs possible. Its grids are narrower than Seedance's — durations `4/6/8/10`, and
 `12` and `15` from text, 1 to 3 reference images or a first frame alone (read `durationsSeconds`
 on `GET /v1/models`), aspect ratios `9:16` or `16:9` only — and since API 2.30.0 it also takes reference images.

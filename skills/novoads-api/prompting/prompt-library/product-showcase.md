@@ -17,7 +17,7 @@ POST /v1/uploads  ->  reusable assetId
         |
         v
 POST /v1/images  (poll it if it answers `running`)
-model nano-banana-pro
+model nano-banana-pro (or nano-banana-3 by name)
 referenceAssetIds [product assetId]
         |
         v

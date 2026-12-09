@@ -6,7 +6,7 @@ as this file is written** — found by reading it against `reference.md` — and
 from the 2026-08-11/12 README-gallery dogfooding run (RUN-FINDINGS item 9). The rest
 are the skill's own recorded rules. Where a case is prospective it says **untested**.
 
-This skill runs `nano-banana-pro` at a different job from `nano-banana-image-ad`:
+This skill runs `nano-banana-pro` (or `nano-banana-3` when the user names it) at a different job from `nano-banana-image-ad`:
 likeness first, batch second, CTR third. So the cases that matter here are the ones
 about **references** — how many, which, and whether the same ones survive a series.
 
@@ -134,6 +134,7 @@ anyone sees an invoice.
 **Assertions.**
 
 - `model: "nano-banana-pro"` is in the estimate body.
+- Nano Banana 3 named: the estimate body and the batch script's `MODEL` both say `nano-banana-3`.
 - The per-image number, the count, the total and the `balance` are all shown, and the
   run waits for an explicit yes.
 - If `sufficient` is false the run says so and stops, quoting `shortBy` and `topUpUrl`.

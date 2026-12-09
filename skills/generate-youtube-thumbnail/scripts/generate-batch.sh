@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# Reusable YouTube thumbnail batch generator (Nano Banana Pro via Novoads API)
+# Reusable YouTube thumbnail batch generator (Nano Banana Pro, or Nano Banana 3 by name, via Novoads API)
 #
 # This is a TEMPLATE. Copy to scripts/generate-thumbnails-vN.sh and customize:
 #   1. Update REF_BASE and COMMON_REFS array with your reference file paths

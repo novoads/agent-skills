@@ -12,7 +12,7 @@
 6. **User approves** the still image
 7. **Only after approval** → generate video with the approved still as `startImageAssetId`
 
-**Image route:** `POST /v1/images` with `model: "nano-banana-pro"`. The original photo is
+**Image route:** `POST /v1/images` with `model: "nano-banana-pro"` (or `nano-banana-3` by name). The original photo is
 uploaded via `POST /v1/uploads` and cited in `referenceAssetIds` — there is no base64 field on
 this API. The call usually returns the images: it blocks for the render (typically 60–90 seconds) and
 returns the finished image. A render still going after about 105 seconds answers `status: "running"` with no images instead (API 2.39.0): poll `GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there. Never resubmit it; that job is already paid.

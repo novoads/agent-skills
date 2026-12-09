@@ -193,7 +193,7 @@ Write the hero's `assetId` into the character folder — an `assets.json` alongs
 enough:
 
 ```json
-{ "hero_asset_id": "<assetId from POST /v1/uploads>", "model": "nano-banana-pro" }
+{ "hero_asset_id": "<assetId from POST /v1/uploads>", "model": "<the model the sheet was drawn on>" }
 ```
 
 Because the id can be reused across calls, a later workflow can cite it directly. If a call cannot

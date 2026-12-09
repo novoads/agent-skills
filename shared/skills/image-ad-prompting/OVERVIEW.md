@@ -1,8 +1,8 @@
 # Image-ad ecosystem — overview for AI coding agents
 
-**One-line summary:** three skills + one shared prompt library let you generate standalone Meta image-ad creatives on two of the Novoads image models — ChatGPT Image 2 and Nano Banana Pro — and reverse-engineer existing ads into reusable templates. Output is image files. Meta-side uploading is handled by a *separate* `meta-ad-builder` skill, not by these.
+**One-line summary:** three skills + one shared prompt library let you generate standalone Meta image-ad creatives on two of the Novoads image model families — ChatGPT Image 2 and Nano Banana (Pro, or Nano Banana 3 when the user names it) — and reverse-engineer existing ads into reusable templates. Output is image files. Meta-side uploading is handled by a *separate* `meta-ad-builder` skill, not by these.
 
-**Read this whole file** at the start of any session where the user mentions: making an ad, image creative, ad library, gpt-image-2, ChatGPT Image 2, Nano Banana, Nano Banana Pro, Reve, cloning an ad, reverse-engineering an ad, or anything in the `T1–T42` template namespace.
+**Read this whole file** at the start of any session where the user mentions: making an ad, image creative, ad library, gpt-image-2, ChatGPT Image 2, Nano Banana, Nano Banana Pro, Nano Banana 3, Reve, cloning an ad, reverse-engineering an ad, or anything in the `T1–T42` template namespace.
 
 ---
 
@@ -22,6 +22,7 @@
 │ GENERATOR SKILLS (produce image files)                          │
 │ skills/chatgpt-image-ad/         → gpt-image-2                  │
 │ skills/nano-banana-image-ad/     → nano-banana-pro              │
+│                                    nano-banana-3, by name       │
 ├─────────────────────────────────────────────────────────────────┤
 │ TEMPLATE-CREATION SKILL (reverse-engineer an ad → library)      │
 │ skills/clone-image-ad/   asks which model to validate against,  │
@@ -101,7 +102,7 @@ place the engine reaches the user, and it arrives already chosen:
 
 ```
 1) GPT Image 2 (recommended): your concept is text-forward and this engine nails typography.
-2) Nano Banana Pro: pick this instead for photoreal (product in hand, lifestyle, multi-reference scenes).
+2) Nano Banana Pro: pick this instead for photoreal (product in hand, lifestyle, multi-reference scenes). Nano Banana 3 when the user names it: the same skill, `--model nano-banana-3`.
 ```
 
 The one-line reason is **derived from the actual concept**, not pasted. Swap which one is

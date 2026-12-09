@@ -341,7 +341,7 @@ which is Google DeepMind's own guide with the parts this API cannot reach marked
 `POST /v1/images` usually hands the finished images back in the response body. A render still
 going after about 105 seconds answers `running` with no images instead (API 2.39.0): the skills
 poll `GET /v1/generations/{jobId}` for it and never resubmit. Up to 4 images per call; reference
-images are capped per model: 4 on each of the five GPT models, 14 on `nano-banana-pro`, 10 on each
+images are capped per model: 4 on each of the five GPT models, 14 on `nano-banana-pro` and on `nano-banana-3`, 10 on each
 Seedream 5 model (`seedream-5-lite`, `seedream-5-pro`, API 2.39.0). `reve-2.1` is retired (API
 2.48.0): a call naming it is refused with `400` `invalid_input`, `details.reason: "model_retired"`, before any charge.
 
@@ -355,6 +355,8 @@ Seedream 5 model (`seedream-5-lite`, `seedream-5-pro`, API 2.39.0). `reve-2.1` i
 - **`gpt-image-2`**: heavy typography and mimicked UI. Still live, still offered, unchanged.
 - **`nano-banana-pro`** — photoreal people and products in a scene; holds a character's identity
   tightest across a reference batch.
+- **`nano-banana-3`** — Google's newest Nano Banana, the same request as `nano-banana-pro`; the
+  skills send it when you name Nano Banana 3.
 - **`reve-2.1`**: retired in API 2.48.0 and refused before any charge (`model_retired`). For a second
   opinion on a still, render it on one of the models above.
 
@@ -388,7 +390,7 @@ ChatGPT-conversation ads, iMessage screenshots, magazine covers, billboards, mus
 weather UI, scratch-off tickets, founder letters, dating-app cards, and more.
 
 - **[`chatgpt-image-ad`](skills/chatgpt-image-ad/SKILL.md)** — typography / UI mimicry, on `gpt-image-2`
-- **[`nano-banana-image-ad`](skills/nano-banana-image-ad/SKILL.md)** — photoreal / lifestyle / multi-reference, on `nano-banana-pro`
+- **[`nano-banana-image-ad`](skills/nano-banana-image-ad/SKILL.md)** — photoreal / lifestyle / multi-reference, on `nano-banana-pro`, or `nano-banana-3` when you name it
 - **[`clone-image-ad`](skills/clone-image-ad/SKILL.md)** — reverse-engineer an existing ad into a new library entry; asks which backend to validate against at Phase 1 (`gpt-image-2` or `nano-banana-pro`) and can cross-validate against the other at Phase 8
 
 **Read [shared/skills/image-ad-prompting/OVERVIEW.md](shared/skills/image-ad-prompting/OVERVIEW.md)
@@ -495,6 +497,7 @@ is the current answer, this table is a map.
 | **`gpt-image-2.5-sunburst`** | Image | — | same six | **32,000 chars** | Slower, keeps fine detail and labels exact. Can come back larger than 2.6, up to 2160 x 3840 at `9:16` at `high`: read `width` and `height`. Can answer `running`: poll it. |
 | **`gpt-image-2.5-flare`** | Image | — | same six | **32,000 chars** | Fast, for most images. Can answer `running`: poll it. |
 | **`gpt-image-2`** | Image | — | same six | **32,000 chars** | Typography and UI mimicry. Unchanged by the 2.5 and 2.6 arrivals. Can answer `running`: poll it. |
+| **`nano-banana-3`** | Image | — | the same 10 as `nano-banana-pro` | **50,000 chars** | Nano Banana 3, Google's newest Nano Banana. The same request as `nano-banana-pro`: up to 14 references, `resolution` `1K` `2K` `4K` (default `2K`), no `sourceAssetId`. The skills send it only when you name it. |
 | **`nano-banana-pro`** | Image | — | 10 ratios incl. `3:2` `4:3` `5:4` | **50,000 chars** | Photoreal people and products; strongest identity lock across references. The most prompt room on the API. |
 | **`reve-2.1`** | Image | — | n/a | n/a | **Retired (API 2.48.0).** `POST /v1/images` and `POST /v1/estimates` refuse it with `400` `invalid_input`, `details.reason: "model_retired"`, before any charge; `GET /v1/models` no longer lists it. |
 | **`seedream-5.5`** | Image | n/a | the seven Seedream ratios, read `GET /v1/models` | **5,000 chars** | Seedream 5.5. Up to 4 `referenceAssetIds`. `resolution` `1.5K` or `2K` (default), each its own price. |
@@ -502,7 +505,7 @@ is the current answer, this table is a map.
 | **`seedream-5-pro`** | Image | n/a | read `GET /v1/models` | read `GET /v1/models` | Seedream 5 Pro (API 2.39.0). Up to 10 `referenceAssetIds`. Can answer `running`: poll it. |
 
 Image calls take `numImages` 1–4. Two of their limits are **per model** and neither is one
-number across the set. The `referenceAssetIds` cap is 14 on `nano-banana-pro`, 4 on
+number across the set. The `referenceAssetIds` cap is 14 on `nano-banana-pro` and `nano-banana-3`, 4 on
 each of the five GPT models, 10 on each Seedream 5 model (4 on `seedream-5.5`). The prompt ceiling is 50,000, 32,000 and
 10,000 in that same order (5,000 on `seedream-5.5`; deployed spec 2.16.0 split it from what used to be 4,000 everywhere;
 Seedream 5 arrived at 10,000 in API 2.39.0). So a prompt written for one image model may be too long
@@ -549,7 +552,7 @@ Each is quoted by `POST /v1/estimates` before anything is spent.
 |---|---|
 | [`skills/novoads-api/`](skills/novoads-api/) | **The spine.** [`SKILL.md`](skills/novoads-api/SKILL.md) is the router: decision tree, the two gates, the full call sequence, error branching. [`reference.md`](skills/novoads-api/reference.md) is every endpoint, field, limit and status code, plus the dated discrepancy list. Carries the Seedance formulas, the image/character libraries, and the `analyze-video` + `clone-video-ad` sub-workflows. |
 | [`skills/chatgpt-image-ad/`](skills/chatgpt-image-ad/) | Static Meta image-ad creatives on `gpt-image-2` (typography / UI mimicry). |
-| [`skills/nano-banana-image-ad/`](skills/nano-banana-image-ad/) | Static Meta image-ad creatives on `nano-banana-pro` (photoreal / lifestyle). |
+| [`skills/nano-banana-image-ad/`](skills/nano-banana-image-ad/) | Static Meta image-ad creatives on `nano-banana-pro`, or `nano-banana-3` by name (photoreal / lifestyle). |
 | [`skills/clone-image-ad/`](skills/clone-image-ad/) | Turn an existing ad image into a reusable library entry. Backend chosen at Phase 1. |
 | [`skills/generate-youtube-thumbnail/`](skills/generate-youtube-thumbnail/) | 5 CTR-tested thumbnail formulas with bounded batch generation. |
 | [`skills/spy-competitor-ads/`](skills/spy-competitor-ads/) | Sweep a competitor's live Meta ads into a local swipe folder, one priced sweep per competitor, ranked by how long each creative has run and how many audiences it runs against. [`scripts/sweep.py`](scripts/sweep.py) fans the sweeps out and downloads the media before the CDN links die; [`scripts/rank-ads.py`](scripts/rank-ads.py) and [`scripts/make-picker.py`](scripts/make-picker.py) write the delivery and the contact sheet. It files ads rather than rebuilding them. |

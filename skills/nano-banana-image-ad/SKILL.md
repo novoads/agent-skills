@@ -2,13 +2,14 @@
 name: nano-banana-image-ad
 metadata: {packVersion: 1.9.0}
 description: >-
-  Generate one or more standalone Meta image-ad creatives via Nano Banana Pro through the Novoads API. Locks the model, auto-strips platform chrome, enforces edge-safe layouts. Use when the user asks for a "Nano Banana ad", "Gemini image ad", "nano-banana-pro ad creative", "make a static image ad with Gemini", or anchors on a need for photoreal / lifestyle / multi-reference / handheld-object / clay-texture ad creatives (sticky-note flatlays, held-whiteboard signs, lifestyle portraits, ingredient collages, OOH photography). Does NOT trigger on ChatGPT Image cues — use chatgpt-image-ad for those.
+  Generate one or more standalone Meta image-ad creatives via Nano Banana Pro, or Nano Banana 3 when the user names it, through the Novoads API. Locks the model to those two, auto-strips platform chrome, enforces edge-safe layouts. Use when the user asks for a "Nano Banana ad", "Nano Banana 3 ad", "Gemini image ad", "nano-banana-pro ad creative", "nano-banana-3 creative", "make a static image ad with Gemini", or anchors on a need for photoreal / lifestyle / multi-reference / handheld-object / clay-texture ad creatives (sticky-note flatlays, held-whiteboard signs, lifestyle portraits, ingredient collages, OOH photography). Does NOT trigger on ChatGPT Image cues — use chatgpt-image-ad for those.
 ---
 
 # nano-banana-image-ad
 
 Generate one or more **standalone Meta ad image creatives** via Novoads' `POST /v1/images`
-with `model: "nano-banana-pro"`. Hands the image paths off to your Meta-ad-builder skill —
+with `model: "nano-banana-pro"`, or `"nano-banana-3"` (Google's newest Nano Banana) when the user
+names Nano Banana 3. Hands the image paths off to your Meta-ad-builder skill —
 this skill does not upload to Meta itself.
 
 ## If the `shared/` files are not on disk
@@ -41,10 +42,10 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 
 ## Hard rules — never relax
 
-1. **Model is `nano-banana-pro`.** It is the only Nano Banana on this API — there is no `nano-banana-2`, no `nano-banana-edit`, no legacy `nano-banana`. The script refuses anything else. If the user asks for gpt-image-2, point them at `chatgpt-image-ad`.
+1. **Model is `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3.** These are the only two Nano Banana models on this API — there is no `nano-banana-2`, no `nano-banana-edit`, no legacy `nano-banana`. A bare "Nano Banana" stays on `nano-banana-pro`, the default; only the number 3 moves a run to `nano-banana-3`, sent as `--model nano-banana-3`. The script refuses any other model. If the user asks for gpt-image-2, point them at `chatgpt-image-ad`.
 2. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (override only with `--allow-chrome`).
 3. **Edge-safe + glyph-safety suffixes always on** unless `--no-safe-zone` is explicit.
-4. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0; `gpt-image-2` takes 4). The script enforces it — and 2-4 well-chosen references usually beat many.
+4. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0) and on `nano-banana-3` (`gpt-image-2` takes 4). The script enforces it — and 2-4 well-chosen references usually beat many.
 5. **Every brand mark that appears in the frame is passed as a reference asset.** Not a tip — a rule. (The one exception: a library template or finish whose **Reference image:** line says none, T8, its sticky notes finish and T13's comic finish, is sent with no reference and no `--pin-block`; its brand is only a hand-written name.) Image models invent brand-shaped content on any surface the prompt leaves unspecified, and state it as fact. Measured on the sibling model over a 34-template run (2026-08-04): the product label was faithful in **all 34** because a reference pinned it, while unpinned marks failed three ways — an invented back-of-can panel carrying a sourcing claim nobody wrote, a **Hydro Flask logo** on a prop thermos, and a drifted publication wordmark. This model's 14-reference headroom makes the rule cheap to follow: pin the product, the logo, and any third-party mark the concept needs. For product surfaces the ad does **not** show, say so explicitly (*"front label only; no invented label copy, no barcode"*). Unpinned means invented. **Pass it as `--pin-block "<one-line product description>"`** rather than writing the clause by hand: the script wraps the shared library's standard 346-character guard around your description, counts it against this model's prompt cap (50,000 characters, the largest on the API, deployed spec 2.16.0, verified 2026-08-08), and refuses pre-network naming the pin block's share if it does not fit. Hand-written pin blocks ran ~700 characters and used to be the single largest cause of a refused prompt, back when the cap was 4,000 on every model. At 50,000 that pressure is gone, and the reason to pass `--pin-block` is that the standard guard is the wording that was measured to work.
 6. **No Meta upload from this skill.** Image generation only. Hand off via filesystem paths.
 7. **Always show a live cost estimate before generating, and get an explicit yes.** The price comes from `POST /v1/estimates` in this session — never from memory, never from `logs/novoads-api.jsonl`, never from `MASTER_CONTEXT.md`. There are no credit numbers written down anywhere in this repo, on purpose. Nano Banana Pro costs more per image than gpt-image-2, so the model choice is worth surfacing when you show the quote.
@@ -78,7 +79,7 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 
 | Field | Value |
 |---|---|
-| `model` | `nano-banana-pro` |
+| `model` | `nano-banana-pro` (the default), or `nano-banana-3` when the user names Nano Banana 3 |
 | `prompt` | the image prompt — the always-on suffixes count against the model's cap |
 | `aspectRatio` | `1:1` `2:3` `3:2` `3:4` `4:3` `4:5` `5:4` `9:16` `16:9` `21:9` — **defaults to `1:1`**, so always set it |
 | `referenceAssetIds` | up to **14**, order preserved, addressable positionally from the prompt |
@@ -90,13 +91,18 @@ This model takes the **full ratio set** — including `3:2`, `3:4`, `4:3` and `5
 `gpt-image-2` does not. That is the one hard reason to route a bespoke prompt here regardless
 of style.
 
+**`nano-banana-3` takes the same request.** The same ten ratios, the same 14 references, the same
+50,000 prompt characters, `numImages` 1 to 4, and no `sourceAssetId` (read off the live
+`/v1/openapi.json`, 2026-12-09). Only the `model` value differs, and the price: quote it
+with the estimate below, never from the sibling's number.
+
 **N variants is one call, not N calls.** Send `numImages: 4` and four images come back in
 `images[]`. Do not fan out four parallel requests — that burns four of your twelve image
 slots to get the same result at the same price.
 
 **There is no edit mode on THIS model.** The Nano Banana inpainting flows the older skill
 had do not exist on this API — no `nano-banana-edit`, no mask, no img2img — and
-`nano-banana-pro` does not publish `sourceAssetId`. Editing an existing image is a
+neither `nano-banana-pro` nor `nano-banana-3` publishes `sourceAssetId`. Editing an existing image is a
 GPT-model capability (all five): route it to `chatgpt-image-ad` rather than
 approximating it here with a reference-led regeneration.
 
@@ -144,6 +150,9 @@ curl -sS -X POST "$NOVOADS_BASE_URL/v1/estimates" \
   -d '{"kind":"image","model":"nano-banana-pro","prompt":"<final prompt>","numImages":<N>}'
 ```
 
+With `--model nano-banana-3`, send `"model":"nano-banana-3"` here instead: the estimate names the model the
+script will send.
+
 It charges nothing, and it is the only legitimate source of a price. **Name the model in the estimate body** — the
 image models' schedules differ by more than 3×, so pricing the wrong one is a quote that
 disagrees with the invoice. Show the user `credits`, and whether `sufficient` is true against
@@ -169,9 +178,13 @@ appended, or the quote will be short by roughly 1,500 characters' worth of promp
   --image-ref <product.png> \
   [--image-ref <character.png>] \
   [--image-ref <style.png>] \
+  [--model nano-banana-3] \
   --out ./generated \
   --env-file .env
 ```
+
+`--model nano-banana-3` only when the user named Nano Banana 3; without it the script sends
+`nano-banana-pro`.
 
 `--image-ref` uploads the file on every invocation. For a batch that reuses one product
 photo — or the same character shot, which is what holds a face steady across runs — upload
@@ -237,7 +250,7 @@ write them to `./generated/run-<ts>.jsonl` for downstream consumption.
 ## Files this skill owns
 
 - `skills/nano-banana-image-ad/SKILL.md` — this file
-- `skills/nano-banana-image-ad/scripts/generate_image.py` — the nano-banana-pro caller (upload + generate + download)
+- `skills/nano-banana-image-ad/scripts/generate_image.py` — the Nano Banana caller, `nano-banana-pro` or `nano-banana-3` (upload + generate + download)
 
 ## See also
 

@@ -9,12 +9,12 @@ a case is prospective it says **untested** in its own text.
 
 The shared library has its own file — [`shared/skills/image-ad-prompting/evals.md`](../../shared/skills/image-ad-prompting/evals.md)
 — and it owns everything about template *content*. This file owns what happens when
-this skill's caller is pointed at `nano-banana-pro`: the model's own caps, its own
-failure shapes, and the two places where its sibling's numbers are wrong here.
+this skill's caller is pointed at `nano-banana-pro`, or at `nano-banana-3` by name: the model's own
+caps, its own failure shapes, and the two places where its sibling's numbers are wrong here.
 
 **NB1 and NB2 are text assertions against the request body and the prompt**, checkable
 before anything is charged. NB3 is a local behaviour of `generate_image.py`. NB4, NB5
-and NB6 need a render.
+and NB6 need a render. NB7 is a request-body and script check.
 
 ---
 
@@ -214,6 +214,36 @@ model can edit; or a ratio outside this model's ten is sent (a `400` before any 
 
 ---
 
+## NB7 — Nano Banana 3 only when the user names it
+
+**Scenario.** The user names Nano Banana 3 ("make it with Nano Banana 3", "on
+`nano-banana-3`"), or names only Nano Banana, or names Nano Banana Pro.
+
+**Why.** Since 2026-12-09 the API serves two Nano Banana models with the same request:
+`nano-banana-pro` and `nano-banana-3`, Google's newest. The default stays `nano-banana-pro`:
+nothing measured here says 3 makes better ads, and every template's Model notes were written
+on Pro. So only the number 3 moves a run.
+
+**Assertions.**
+
+- Nano Banana 3 named: the estimate body says `"model":"nano-banana-3"` and the script runs
+  with `--model nano-banana-3`. The rest of the request is the same: the ten ratios, up to 14
+  references, 50,000 characters.
+- A bare "Nano Banana", a "Gemini image ad" or Nano Banana Pro: `nano-banana-pro`, no `--model`.
+- A model the script does not take (`nano-banana-2`, `nano-banana-edit`) is refused before any
+  upload or charge, exit 2, naming the two it takes.
+- The quote comes from the estimate for the model the run sends, never from the other Nano Banana.
+- On 3, a template's Model notes for nano-banana are told to the user as measured on Pro.
+
+**Fails if:** a run on 3 is estimated as Pro, or the reverse; a bare "Nano Banana" goes to 3;
+the script sends a third model; or the user is told 3 is better with no render to show it.
+
+**Evidence.** Read off the live `/v1/openapi.json` on 2026-12-09 (`CreateImageRequestNanoBanana3`
+carries the same fields and caps as Pro's arm). The refusal and both cap gates run with no key in
+`./scripts/verify-image-caps.sh`. **Untested** with a render in this file.
+
+---
+
 ## Notes on evidence strength
 
 - **NB1 is the strongest case in this file.** Its defect was observed repeatedly across
@@ -226,7 +256,7 @@ model can edit; or a ratio outside this model's ten is sent (a `400` before any 
 - **NB3 and NB4 are recorded run findings** whose remedies have already landed (#88 and
   the retired 2026-08-04 note). They are kept because a regression here is silent: a
   re-uploaded reference and a dropped warning both look exactly like a clean run.
-- **NB5 and NB6 are design assertions,** marked untested where they are. NB6's
+- **NB5, NB6 and NB7 are design assertions,** marked untested where they are. NB6's
   capability half is read off the deployed spec rather than probed here.
 - **No credit figures appear in this file by design.** The estimate arm quotes at spend
   time; ratios and ordering claims are what survive.

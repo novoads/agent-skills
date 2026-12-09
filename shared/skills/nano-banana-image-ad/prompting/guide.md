@@ -8,10 +8,16 @@ For the shared template library and entry format, see:
 - [safety-suffixes.md](../../image-ad-prompting/prompting/safety-suffixes.md) — the 3 always-on prompt guards
 - [OVERVIEW.md](../../image-ad-prompting/OVERVIEW.md) — the ecosystem hub
 
-**One model, no variants.** Novoads serves exactly one Nano Banana: `nano-banana-pro`. The
-`nano-banana-2` / `nano-banana-edit` / legacy `nano-banana` split the older skill carried does
-not exist here. Every "use the Pro variant for this" instruction has collapsed into "you are
-already on it" — the levers that remain are references and prompt craft.
+**Two models, one request.** Novoads serves two Nano Bananas: `nano-banana-pro`, the default, and
+`nano-banana-3`, Google's newest, which a run sends only when the user names Nano Banana 3
+(`--model nano-banana-3`). They take the same request: the same ten ratios, 14 references and
+50,000 prompt characters. The `nano-banana-2` / `nano-banana-edit` / legacy `nano-banana` split
+the older skill carried does not exist here. Every "use the Pro variant for this" instruction has
+collapsed into "you are already on it" — the levers that remain are references and prompt craft.
+
+**Everything below was learned on `nano-banana-pro`.** On `nano-banana-3` it is untested: a
+template's Model notes for nano-banana describe Pro, so a run on 3 tells the user that, and never
+promises a better or the same result on 3 without a render to show it.
 
 ## What Nano Banana Pro is good at
 

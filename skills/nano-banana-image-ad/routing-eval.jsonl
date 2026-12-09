@@ -5,6 +5,9 @@
 {"intent":"the ingredients laid out around the jar, shot like a magazine spread","expected_skill":"nano-banana-image-ad"}
 {"intent":"give it the look of a real billboard photographed on a street","expected_skill":"nano-banana-image-ad"}
 {"intent":"use nano-banana-pro for this creative","expected_skill":"nano-banana-image-ad"}
+// The newest Nano Banana, named: the same skill, sent with --model nano-banana-3.
+{"intent":"render this one on google's new nano banana 3 please","expected_skill":"nano-banana-image-ad"}
+{"intent":"same lifestyle shot, but on Nano Banana 3 this time","expected_skill":"nano-banana-image-ad"}
 // Indirect: multi-reference is the anchor, stated as a consistency problem.
 {"intent":"three lifestyle stills with the same model and the same product in hand","expected_skill":"nano-banana-image-ad"}
 // Both anchors again, the other way round: a short line of type over a real

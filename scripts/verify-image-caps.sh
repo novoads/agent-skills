@@ -62,7 +62,11 @@ BASE="${NOVOADS_BASE_URL:-https://api.novoads.ai}"
 # named `model_retired` refusal, so section 1 skips any schema whose `model`
 # description says `model_retired`, with a printed line, and fails if this table
 # still names a retired id.
-EXPECTED='gpt-image-2=4:32000 gpt-image-2.5-flare=4:32000 gpt-image-2.5-sunburst=4:32000 gpt-image-2.6-flare=4:32000 gpt-image-2.6-sunburst=4:32000 nano-banana-pro=14:50000 seedream-5-lite=10:10000 seedream-5-pro=10:10000'
+#
+# nano-banana-3 (Nano Banana 3) joins with the same caps as nano-banana-pro, and
+# seedream-5.5, live since before it, had been left out of this table: both read off
+# deployed spec 3.15.6 on 2026-12-09 (14 references and 50,000 characters; 4 and 5,000).
+EXPECTED='gpt-image-2=4:32000 gpt-image-2.5-flare=4:32000 gpt-image-2.5-sunburst=4:32000 gpt-image-2.6-flare=4:32000 gpt-image-2.6-sunburst=4:32000 nano-banana-3=14:50000 nano-banana-pro=14:50000 seedream-5-lite=10:10000 seedream-5-pro=10:10000 seedream-5.5=4:5000'
 
 STATUS=0
 problem() {
@@ -150,6 +154,7 @@ check_script() { # <script> <cap> [extra args...]
 }
 check_script "skills/chatgpt-image-ad/scripts/generate_image.py" 4
 check_script "skills/nano-banana-image-ad/scripts/generate_image.py" 14
+check_script "skills/nano-banana-image-ad/scripts/generate_image.py" 14 --model nano-banana-3
 check_script "skills/clone-image-ad/scripts/validate_image.py" 4 --model gpt-image-2
 check_script "skills/clone-image-ad/scripts/validate_image.py" 14 --model nano-banana-pro
 
@@ -235,6 +240,7 @@ check_prompt_cap() { # <script> <cap> [extra args...]
 }
 check_prompt_cap "skills/chatgpt-image-ad/scripts/generate_image.py" 32000
 check_prompt_cap "skills/nano-banana-image-ad/scripts/generate_image.py" 50000
+check_prompt_cap "skills/nano-banana-image-ad/scripts/generate_image.py" 50000 --model nano-banana-3
 check_prompt_cap "skills/clone-image-ad/scripts/validate_image.py" 32000 --model gpt-image-2
 check_prompt_cap "skills/clone-image-ad/scripts/validate_image.py" 50000 --model nano-banana-pro
 

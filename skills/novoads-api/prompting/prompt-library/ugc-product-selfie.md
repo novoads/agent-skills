@@ -146,12 +146,12 @@ Reuse ids you already have. The character hero and product photo probably have
 ### Step 4: Generate
 
 **Price it first.** `POST /v1/estimates` with
-`{"kind":"image","model":"nano-banana-pro","prompt":"…","numImages":3}`. It charges nothing, and it is the only
+`{"kind":"image","model":"nano-banana-pro","prompt":"…","numImages":3}`, or `"model":"nano-banana-3"` when the user named Nano Banana 3. It charges nothing, and it is the only
 legitimate source of a price. Show `credits` against the user's `balance` and get an explicit
 yes. Every variation is charged.
 
 Then call `POST /v1/images` with:
-- `model`: `nano-banana-pro`
+- `model`: `nano-banana-pro`, or `nano-banana-3` when the user named it (the model the estimate named)
 - `prompt`: the composed prompt
 - `aspectRatio`: `9:16` (it defaults to `1:1` — always set it)
 - `referenceAssetIds`: the 4 ids from Step 2

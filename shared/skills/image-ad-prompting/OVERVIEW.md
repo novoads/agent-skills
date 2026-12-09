@@ -34,7 +34,7 @@
 `reve-2.1` was retired in API 2.48.0; `clone-image-ad`'s Phase-1 chooser used to offer it as
 a third opinion. The API refuses it before any charge (`400` `invalid_input`,
 `details.reason: "model_retired"`). A second opinion on a template now goes to the other
-family: `nano-banana-pro` if a GPT model drew it, a GPT model if `nano-banana-pro` did.
+family: a Nano Banana (`nano-banana-pro`, or `nano-banana-3` by name) if a GPT model drew it, a GPT model if a Nano Banana did.
 
 ---
 
@@ -230,7 +230,7 @@ gives above. The table itself is never shown.
 |---|---|
 | Apple Notes lists, fake search results, chat threads, ChatGPT-style conversations, iOS dialogs, Slack snapshots, comparison tables, Hinge cards, iMessage, calendar UI, weather forecast UI, magazine cover, anything **typography-heavy or UI-mimicry** | **`chatgpt-image-ad`** |
 | Handheld whiteboard signs, napkin handwritten testimonials, sticky-note + product flatlays, letter-board signs, lifestyle scenes, OOH/transit photography, scratch-off tickets, **photoreal / material-rich / multi-reference** ads | **`nano-banana-image-ad`** |
-| A second opinion on one family's render of a template, or a deliberately different look on a concept that already works | the other family on the same template: `nano-banana-pro` if a GPT model drew it, a GPT model if `nano-banana-pro` did (`reve-2.1` was retired in API 2.48.0 and is refused before any charge). When both families have drawn the same template wrong, the template is the problem: fix its prompt before paying for a third render. |
+| A second opinion on one family's render of a template, or a deliberately different look on a concept that already works | the other family on the same template: a Nano Banana (`nano-banana-pro`, or `nano-banana-3` by name) if a GPT model drew it, a GPT model if a Nano Banana did (`reve-2.1` was retired in API 2.48.0 and is refused before any charge). When both families have drawn the same template wrong, the template is the problem: fix its prompt before paying for a third render. |
 | Ambiguous? | Look up the matching template in `prompting/prompt-library.md` and read its `Model notes:` block — every entry recommends one. |
 | No template applies **and** the concept carries no format signal either way | **`chatgpt-image-ad`** is the tiebreak. Its script sends `gpt-image-2` by name; a call that names no model renders `gpt-image-2.6-sunburst` (API 2.58.0), so never drop `model` to reach `gpt-image-2`. |
 
@@ -385,7 +385,7 @@ Surface these limits clearly when the user asks for anything outside scope:
 - **Ad copy writing.** Different skill (the user's `meta-ad-builder` or equivalent handles body/headline).
 - **Video, carousel, DCO ads.** Image only. For video, the `novoads-api` skill owns the video models.
 - **Masked or region editing.** No model on this API has a mask, a region select or an inpainting path. An edit described in words is on the five GPT models and routes to `chatgpt-image-ad`; any other model can only redraw from the original as a reference, which is a fresh generation: say that, don't imply an edit.
-- **Cross-model in one run.** If the user wants gpt-image-2 AND nano-banana-pro variants of the same prompt, run the generators sequentially. Each generator skill is locked to one model.
+- **Cross-model in one run.** If the user wants gpt-image-2 AND nano-banana-pro variants of the same prompt, run the generators sequentially. Each generator skill is locked to its own models: `chatgpt-image-ad` to `gpt-image-2`, `nano-banana-image-ad` to `nano-banana-pro` (or `nano-banana-3` by name).
 
 ---
 

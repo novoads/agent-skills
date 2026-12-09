@@ -2,7 +2,7 @@
 
 **Use when:** The user wants to create a new AI influencer from scratch by describing them in plain English. Generates a 10-image character sheet (multiple angles, white background) that becomes the reference set for later generations with that character.
 
-**Model:** `nano-banana-pro`. It is the only Nano Banana on this API — there is no `nano-banana-2` and no Pro/standard choice to make. **This is the default character-sheet workflow** — start here for pure photoreal AI-influencer use.
+**Model:** `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3 (the same request; then the estimate and all ten calls name it, so the sheet is drawn by one model). There is no `nano-banana-2` and no Pro/standard choice to make. **This is the default character-sheet workflow** — start here for pure photoreal AI-influencer use.
 
 **See also:** [character-sheet-gpt-image-2.md](character-sheet-gpt-image-2.md) — the same workflow on **ChatGPT Image 2** (`gpt-image-2`). Stylized-photoreal aesthetic and a narrower aspect-ratio grid; pick that one for editorial / stylized brand looks or A/B comparison runs.
 
@@ -77,7 +77,7 @@ curl -sS -X POST "$NOVOADS_BASE_URL/v1/estimates" \
   -d '{"kind":"image","model":"nano-banana-pro","prompt":"<the hero prompt>","numImages":1}'
 ```
 
-Multiply by 10 and present the total against the user's `balance`. Get one explicit yes covering
+On Nano Banana 3, named by the user, the body says `"model":"nano-banana-3"`. Multiply by 10 and present the total against the user's `balance`. Get one explicit yes covering
 the run. The estimate charges nothing and is the **only** legitimate source of a price — never quote
 credits from memory, from `logs/novoads-api.jsonl`, or from `MASTER_CONTEXT.md`.
 
@@ -91,7 +91,7 @@ This is the anchor image that defines the character. All other angles will refer
 
 1. Compose the hero prompt: prepend `"Full body front view, head to toe."` to the base prompt, add `"She/He looks directly at camera with a warm, confident expression. Relaxed stance, weight on one hip. Camera at eye level, soft even studio lighting from both sides."` Include the full outfit (e.g., jeans + white sneakers) in the hero prompt since this is the full-body reference.
 2. Call `POST /v1/images` with:
-   - `model`: `nano-banana-pro`
+   - `model`: `nano-banana-pro`, or `nano-banana-3` when the user named it (the model the estimate named)
    - `prompt`: the hero prompt
    - `aspectRatio`: `9:16`
    - `productId` (optional — organizational only; omit to use the default product)

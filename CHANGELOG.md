@@ -14,16 +14,21 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ### Added
 
-**`nano-banana-3` (Nano Banana 3, Google's newest Nano Banana) in `nano-banana-image-ad`, by name.**
-The skill sends it when the user names Nano Banana 3: `generate_image.py --model nano-banana-3`, and
-the estimate names it too. A bare "Nano Banana" stays on `nano-banana-pro`, the default, and the
-script still refuses any other model. Both take the same request: the same ten ratios, up to 14
-references, 50,000 prompt characters, `resolution` `1K` `2K` `4K`, and no `sourceAssetId`. The
-prompting guide says its notes were learned on Pro and are untested on 3. `novoads-api`'s model
-lists, `reference.md`'s tables, the README's model table, the overview and the shared references
-name it; two routing cases and eval NB7 cover it. `verify-image-caps.sh` checks it against the live
-spec and runs the generator's two cap gates with `--model nano-banana-3`. It now checks
-`seedream-5.5` (4 references, 5,000 characters) too, which its table had left out.
+**`nano-banana-3` (Google's Nano Banana 3) in `nano-banana-image-ad` and `generate-youtube-thumbnail`, by name.**
+`nano-banana-image-ad` sends it when the user names Nano Banana 3: `generate_image.py --model
+nano-banana-3`, and the estimate names it too. A bare "Nano Banana" stays on `nano-banana-pro`, the
+default, and the script still refuses any other model. Both take the same request: the same ten
+ratios, up to 14 references, 50,000 prompt characters, `resolution` `1K` `2K` `4K`, and no
+`sourceAssetId`. The prompting guide says its notes were learned on Pro and are untested on 3.
+`generate-youtube-thumbnail` sends it with `MODEL="nano-banana-3"` in its batch script, priced on the
+same model. `clone-image-ad` still validates on Pro or `gpt-image-2`, and says so when 3 is named.
+`novoads-api`'s model lists, `reference.md`'s tables and its prompt-library pages (Nano Banana,
+character sheet, product showcase, influencer recreation, UGC product selfie) name it beside Pro in
+every estimate and request; so do the README's model table, the overview and the shared references.
+Two routing cases and eval NB7 cover it, and `test-image-resend.sh` checks in CI that the body names
+the model sent and that a third model is refused before any call. `verify-image-caps.sh` checks it
+against the live spec and runs the generator's two cap gates with `--model nano-banana-3`. It now
+checks `seedream-5.5` (4 references, 5,000 characters) too, which its table had left out.
 
 ## v1.9.0 — 2026-12-02
 

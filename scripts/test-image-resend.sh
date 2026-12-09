@@ -562,6 +562,19 @@ try:
                 check("%s:key-%s" % (name, label), run[0] == 0 and one_call(run[2], want),
                       "a key %s is sent as %d characters (exit %s)" % (label, len(want), run[0]))
 
+    # nano-banana-image-ad sends the Nano Banana it was told to: nano-banana-pro with no --model,
+    # nano-banana-3 with --model nano-banana-3, and it refuses any other id before any call.
+    nano = ROOT / "skills/nano-banana-image-ad/scripts/generate_image.py"
+    for label, extra, want in (("default", [], "nano-banana-pro"),
+                               ("nb3", ["--model", "nano-banana-3"], "nano-banana-3")):
+        run = py_run(nano, [], [OK], extra=extra)
+        sent = [b.get("model") if isinstance(b, dict) else None for b in bodies(run[2])]
+        check("nano:model-%s" % label, run[0] == 0 and sent == [want],
+              "%s sends model %s (sent %s, exit %s)" % (label, want, sent, run[0]))
+    run = py_run(nano, [], [OK], extra=["--model", "nano-banana-2"])
+    check("nano:model-refused", run[0] == 2 and not run[2] and "brand contract" in run[1],
+          "--model nano-banana-2 is refused before any call (exit %s, %d POSTs)" % (run[0], len(run[2])))
+
     # --- generate-batch.sh: its own functions, under its own shell options ---------------
     runner = WORK / "run_batch.sh"
     runner.write_text(r'''#!/usr/bin/env bash

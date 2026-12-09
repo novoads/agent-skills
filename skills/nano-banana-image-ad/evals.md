@@ -220,7 +220,7 @@ model can edit; or a ratio outside this model's ten is sent (a `400` before any 
 `nano-banana-3`"), or names only Nano Banana, or names Nano Banana Pro.
 
 **Why.** Since 2026-12-09 the API serves two Nano Banana models with the same request:
-`nano-banana-pro` and `nano-banana-3`, Google's newest. The default stays `nano-banana-pro`:
+`nano-banana-pro` and `nano-banana-3`, Google's Nano Banana 3. The default stays `nano-banana-pro`:
 nothing measured here says 3 makes better ads, and every template's Model notes were written
 on Pro. So only the number 3 moves a run.
 
@@ -239,8 +239,10 @@ on Pro. So only the number 3 moves a run.
 the script sends a third model; or the user is told 3 is better with no render to show it.
 
 **Evidence.** Read off the live `/v1/openapi.json` on 2026-12-09 (`CreateImageRequestNanoBanana3`
-carries the same fields and caps as Pro's arm). The refusal and both cap gates run with no key in
-`./scripts/verify-image-caps.sh`. **Untested** with a render in this file.
+carries the same fields and caps as Pro's arm). Both cap gates run with `--model nano-banana-3` in
+`./scripts/verify-image-caps.sh`. The body's `model` (Pro with no flag, 3 with it) and the refusal of
+`nano-banana-2` before any call run in CI, in `./scripts/test-image-resend.sh` (`nano:model-*`).
+**Untested** with a render in this file.
 
 ---
 

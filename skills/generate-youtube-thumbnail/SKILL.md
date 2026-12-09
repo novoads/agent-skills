@@ -2,13 +2,13 @@
 name: generate-youtube-thumbnail
 metadata: {packVersion: 1.9.0}
 description: >-
-  Generate high-CTR YouTube thumbnails using Nano Banana Pro via the Novoads API. Handles reference image upload, character likeness alignment, proven CTR-tested prompt formulas, and bounded batch generation. Use when the user asks to create a YouTube thumbnail, video thumbnail, A/B test thumbnail variations, or refers to thumbnail design with their face, brand assets, or product photos.
+  Generate high-CTR YouTube thumbnails using Nano Banana Pro, or Nano Banana 3 when the user names it, via the Novoads API. Handles reference image upload, character likeness alignment, proven CTR-tested prompt formulas, and bounded batch generation. Use when the user asks to create a YouTube thumbnail, video thumbnail, A/B test thumbnail variations, or refers to thumbnail design with their face, brand assets, or product photos.
 ---
 
 # Generate YouTube Thumbnail
 
 A reusable workflow for creating YouTube thumbnails via Novoads' `POST /v1/images` with
-`nano-banana-pro`, with proper character likeness and proven CTR formulas.
+`nano-banana-pro` (or `nano-banana-3` when the user names Nano Banana 3), with proper character likeness and proven CTR formulas.
 
 ## When to use this skill
 
@@ -65,7 +65,7 @@ Chat paste ≠ file on disk.
 
 **`nano-banana-pro` accepts up to 14 `referenceAssetIds` per generation**, which is fal's own
 published ceiling for the `/edit` arm this workflow calls, confirmed by probe on 2026-08-03. This
-skill runs on `nano-banana-pro`, so the fork's original advice applies here unchanged.
+skill runs on `nano-banana-pro`, so the fork's original advice applies here unchanged; `nano-banana-3` takes 14 as well (the live spec, 2026-12-09).
 
 For a while this pack said the cap was 4 on every image model and that "always use 5+ face
 references" was void. That was our own held number, carried from a shared constant and never tested
@@ -128,6 +128,9 @@ curl -sS -X POST "$NOVOADS_BASE_URL/v1/estimates" \
   -d '{"kind":"image","model":"nano-banana-pro","prompt":"<one composed prompt>","numImages":1}'
 ```
 
+On Nano Banana 3, named by the user, send `"model":"nano-banana-3"` here and set `MODEL="nano-banana-3"`
+in the batch script (step 6), so the quote and the charge are for the same model.
+
 It charges nothing, and it is the **only** legitimate source of a price. Multiply by the number of variations and
 show the user the total against their `balance` before firing anything. Wait for an explicit
 yes.
@@ -185,8 +188,9 @@ and modify:
 
 1. Update `REF_BASE` and `COMMON_REFS` (max 14 — the script's `REF_CAP`) with your reference file paths
 2. Replace the `PROMPTS` array entries with your composed prompts
-3. Run with `bash scripts/generate-thumbnails-vN.sh > output/run.log 2>&1 &`
-4. Monitor with `tail -F output/run.log | grep --line-buffered -E "DONE|FAIL|ERROR|MISSING|resubmit|charged"`
+3. Set `MODEL="nano-banana-3"` only when the user named Nano Banana 3 (the model the estimate named); leave `nano-banana-pro` otherwise
+4. Run with `bash scripts/generate-thumbnails-vN.sh > output/run.log 2>&1 &`
+5. Monitor with `tail -F output/run.log | grep --line-buffered -E "DONE|FAIL|ERROR|MISSING|resubmit|charged"`
 
 The script handles:
 - Image preprocessing (Lanczos to 1080px longest side, RGB JPEG)
@@ -234,7 +238,7 @@ the 422 claim to a user as an API rule.
 ### `referenceAssetIds` is an array of plain strings
 
 Not objects, and not file paths — the `assetId` values returned by `POST /v1/uploads`.
-Maximum 14 on `nano-banana-pro`, which is the model this skill runs on. The other image
+Maximum 14 on `nano-banana-pro` and on `nano-banana-3`, the two models this skill runs on. The other image
 models are lower and the number does not travel: each Seedream 5 model takes 10, `gpt-image-2` takes 4.
 
 ### Chat-pasted images are NOT files
@@ -323,4 +327,4 @@ concept doesn't depend on photoreal likeness, pricing both is worth the two esti
 - `prompting/formulas.md` — 5 proven CTR formulas with prompt templates
 - `scripts/generate-batch.sh` — the batch generator
 - the **`novoads-api`** skill — endpoint, upload flow, error codes, rate limits
-- the **`nano-banana-image-ad`** skill — the same model, pointed at Meta ad creatives
+- the **`nano-banana-image-ad`** skill — the same two models, pointed at Meta ad creatives

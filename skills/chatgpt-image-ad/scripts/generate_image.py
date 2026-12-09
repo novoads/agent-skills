@@ -782,8 +782,8 @@ def main() -> int:
     if args.model != LOCKED_MODEL:
         log(
             f"error: brand contract violation — model must be '{LOCKED_MODEL}', got '{args.model}'. "
-            f"This skill is locked to ChatGPT Image 2. For Nano Banana Pro, use the "
-            f"nano-banana-image-ad skill instead."
+            f"This skill is locked to ChatGPT Image 2. For Nano Banana Pro or Nano Banana 3, use "
+            f"the nano-banana-image-ad skill instead."
         )
         return 2
 

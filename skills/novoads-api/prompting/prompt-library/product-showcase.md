@@ -48,7 +48,7 @@ Ask the user for:
 - **Video intent** — UGC selfie-style? Polished ad? Unboxing?
 - **Person description** — what should the AI person look like? (Or reuse an existing influencer prompt from `MASTER_CONTEXT.md`, or an existing character sheet's hero `assetId` — see [character-sheet.md](character-sheet.md))
 
-There is no engine question to ask: `nano-banana-pro` is the only Nano Banana on this API.
+There is no engine question to ask: `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3 (the same request).
 
 ### 2. Compose the Nano Banana image prompt
 
@@ -57,15 +57,15 @@ Follow the template below. The prompt should describe:
 1. **The person** — age, gender, appearance, wardrobe, expression, pose
 2. **The product interaction** — how they hold it, where it sits in frame, what angle, how prominent
 3. **Match the video intent** — if the final video is UGC selfie-style, the still should already look like a selfie. If it's a polished product ad, frame accordingly
-4. **Cite the product image** in `referenceAssetIds` so the model can composite it. Up to **14** references on `nano-banana-pro` (spec 2.7.0), though the product plus the character's hero shot is usually all this format needs. Name each one's role in the prompt ("the product in the first reference image"); order is preserved.
+4. **Cite the product image** in `referenceAssetIds` so the model can composite it. Up to **14** references on `nano-banana-pro` (spec 2.7.0) and on `nano-banana-3`, though the product plus the character's hero shot is usually all this format needs. Name each one's role in the prompt ("the product in the first reference image"); order is preserved.
 
 ### 3. Generate the still image
 
-1. **Price it** with `POST /v1/estimates` (`{"kind":"image","model":"nano-banana-pro","prompt":"…","numImages":1}`), show `credits` against the user's `balance`, and get an explicit yes. It charges nothing, and it is the only legitimate source of a price. Budget for up to 2 QA retries, each charged.
+1. **Price it** with `POST /v1/estimates` (`{"kind":"image","model":"nano-banana-pro","prompt":"…","numImages":1}`, or `"model":"nano-banana-3"` when the user named Nano Banana 3), show `credits` against the user's `balance`, and get an explicit yes. It charges nothing, and it is the only legitimate source of a price. Budget for up to 2 QA retries, each charged.
 2. Upload the product photo via `POST /v1/uploads` → `PUT` the bytes to the returned `uploadUrl`, echoing the returned `headers` byte for byte → keep the `assetId`. It can be reused across calls, so one upload of the product photo can serve later shoots too. Keep the file, and upload it again if a call cannot find or read the file behind the id, or a job built on it fails and its `reasonCode` names no other cause.
 3. Optionally upscale a small product image first (good practice for fidelity; the "too small → 422" rule was specific to the previous backend and is **unverified** here).
 4. Call `POST /v1/images` with:
-   - `model` — **`nano-banana-pro`**
+   - `model` — **`nano-banana-pro`**, or `nano-banana-3` when the user named it (the model the estimate named)
    - `prompt` — the product showcase prompt
    - `aspectRatio` — match the video intent (`9:16` for reels, `16:9` for landscape, `1:1` for square). **It defaults to `1:1`**, so set it explicitly.
    - `referenceAssetIds` — `[product_assetId]` (+ the character hero if you have one), max **14** on `nano-banana-pro`

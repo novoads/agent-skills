@@ -355,7 +355,7 @@ Seedream 5 model (`seedream-5-lite`, `seedream-5-pro`, API 2.39.0). `reve-2.1` i
 - **`gpt-image-2`**: heavy typography and mimicked UI. Still live, still offered, unchanged.
 - **`nano-banana-pro`** — photoreal people and products in a scene; holds a character's identity
   tightest across a reference batch.
-- **`nano-banana-3`** — Google's newest Nano Banana, the same request as `nano-banana-pro`; the
+- **`nano-banana-3`** — Google's Nano Banana 3, the same request as `nano-banana-pro`; the
   skills send it when you name Nano Banana 3.
 - **`reve-2.1`**: retired in API 2.48.0 and refused before any charge (`model_retired`). For a second
   opinion on a still, render it on one of the models above.
@@ -497,7 +497,7 @@ is the current answer, this table is a map.
 | **`gpt-image-2.5-sunburst`** | Image | — | same six | **32,000 chars** | Slower, keeps fine detail and labels exact. Can come back larger than 2.6, up to 2160 x 3840 at `9:16` at `high`: read `width` and `height`. Can answer `running`: poll it. |
 | **`gpt-image-2.5-flare`** | Image | — | same six | **32,000 chars** | Fast, for most images. Can answer `running`: poll it. |
 | **`gpt-image-2`** | Image | — | same six | **32,000 chars** | Typography and UI mimicry. Unchanged by the 2.5 and 2.6 arrivals. Can answer `running`: poll it. |
-| **`nano-banana-3`** | Image | — | the same 10 as `nano-banana-pro` | **50,000 chars** | Nano Banana 3, Google's newest Nano Banana. The same request as `nano-banana-pro`: up to 14 references, `resolution` `1K` `2K` `4K` (default `2K`), no `sourceAssetId`. The skills send it only when you name it. |
+| **`nano-banana-3`** | Image | — | the same 10 as `nano-banana-pro` | **50,000 chars** | Google's Nano Banana 3. The same request as `nano-banana-pro`: up to 14 references, `resolution` `1K` `2K` `4K` (default `2K`), no `sourceAssetId`. The skills send it only when you name it. |
 | **`nano-banana-pro`** | Image | — | 10 ratios incl. `3:2` `4:3` `5:4` | **50,000 chars** | Photoreal people and products; strongest identity lock across references. The most prompt room on the API. |
 | **`reve-2.1`** | Image | — | n/a | n/a | **Retired (API 2.48.0).** `POST /v1/images` and `POST /v1/estimates` refuse it with `400` `invalid_input`, `details.reason: "model_retired"`, before any charge; `GET /v1/models` no longer lists it. |
 | **`seedream-5.5`** | Image | n/a | the seven Seedream ratios, read `GET /v1/models` | **5,000 chars** | Seedream 5.5. Up to 4 `referenceAssetIds`. `resolution` `1.5K` or `2K` (default), each its own price. |

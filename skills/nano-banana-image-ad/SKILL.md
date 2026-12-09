@@ -8,8 +8,8 @@ description: >-
 # nano-banana-image-ad
 
 Generate one or more **standalone Meta ad image creatives** via Novoads' `POST /v1/images`
-with `model: "nano-banana-pro"`, or `"nano-banana-3"` (Google's newest Nano Banana) when the user
-names Nano Banana 3. Hands the image paths off to your Meta-ad-builder skill —
+with `model: "nano-banana-pro"`, or `"nano-banana-3"` (Google's Nano Banana 3) when the user
+names it. Hands the image paths off to your Meta-ad-builder skill —
 this skill does not upload to Meta itself.
 
 ## If the `shared/` files are not on disk

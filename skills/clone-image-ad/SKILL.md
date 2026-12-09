@@ -53,7 +53,7 @@ Inherits all 8 hard rules from the shared guide (strip platform chrome, validate
 test the generalized version, no brand-specific text in the final template, a v1 clone is never
 publishable, never silently overwrite, document model notes, price the whole run up front). Plus:
 
-8. **Model is one of `gpt-image-2`, `nano-banana-pro`.** Those are the two models the validator takes; `reve-2.1` was retired in API 2.48.0, and the validator refuses it by name before the network. The choice happens in Phase 1 once the user picks (or the agent auto-detects).
+8. **Model is one of `gpt-image-2`, `nano-banana-pro`.** Those are the two models the validator takes; `reve-2.1` was retired in API 2.48.0, and the validator refuses it by name before the network. The choice happens in Phase 1 once the user picks (or the agent auto-detects). When the user names Nano Banana 3, validate on `nano-banana-pro` and say so: a template's Model notes are kept for the Nano Banana family and were learned on Pro, and the template's production run on 3 is `nano-banana-image-ad` with `--model nano-banana-3`.
 9. **Never write a `Model notes` claim for a model you didn't actually run.** Mark it `untested`. An invented note is worse than a missing one.
 
 10. **A v1 faithful clone never leaves this workflow.** Phase 4 reproduces the source *including* its wordmark, registered marks and any real customer testimonial — that is what makes it a structural check, and it makes it unpublishable. It is evidence, never creative: not into an ad account, a deck, a post or a case study. **Phase 6 is where brand-specifics and real testimonials die.** Invent the test fill; never inherit a real person's quoted review.

@@ -9,7 +9,7 @@ For the shared template library and entry format, see:
 - [OVERVIEW.md](../../image-ad-prompting/OVERVIEW.md) — the ecosystem hub
 
 **Two models, one request.** Novoads serves two Nano Bananas: `nano-banana-pro`, the default, and
-`nano-banana-3`, Google's newest, which a run sends only when the user names Nano Banana 3
+`nano-banana-3`, Google's Nano Banana 3, which a run sends only when the user names it
 (`--model nano-banana-3`). They take the same request: the same ten ratios, 14 references and
 50,000 prompt characters. The `nano-banana-2` / `nano-banana-edit` / legacy `nano-banana` split
 the older skill carried does not exist here. Every "use the Pro variant for this" instruction has
@@ -49,17 +49,17 @@ between the two models, that is a real tiebreaker — but confirm the actual fig
 
 These come from the live API contract (`GET /v1/openapi.json` is the authority):
 
-1. **Model is `nano-banana-pro`.** The script refuses everything else, including the retired `nano-banana-2` / `nano-banana-edit` strings and `gpt-image-2`.
-2. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0 — `gpt-image-2` takes 4). The script enforces it. Headroom is not a goal: 2-4 well-chosen references usually beat many.
+1. **Model is `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3** (`--model nano-banana-3`). The script refuses everything else, including the retired `nano-banana-2` / `nano-banana-edit` strings and `gpt-image-2`.
+2. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0) and on `nano-banana-3` (`gpt-image-2` takes 4). The script enforces it. Headroom is not a goal: 2-4 well-chosen references usually beat many.
 3. **Prompts are capped**, and the three always-on suffixes count against it (roughly 1,500 together). The script checks the assembled prompt and fails locally, before spending anything.
 4. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (unless `--allow-chrome`).
 5. **Edge-safe rule always on.** Text and focal subjects must sit inside the central 84% of the canvas.
 6. **Glyph-safety rule always on.** Plain words inside body-text blocks; emoji OK in headlines.
-7. **No edit mode on THIS model.** `nano-banana-pro` does not publish `sourceAssetId`: no inpainting, no mask, no `--source`, no img2img. Here, "swap the background" is a fresh generation with the original passed as a reference. It is **not** true of the API as a whole — the five GPT models edit from a prompt, so route a genuine edit to `chatgpt-image-ad` instead of re-drawing it here.
+7. **No edit mode on these models.** Neither `nano-banana-pro` nor `nano-banana-3` publishes `sourceAssetId`: no inpainting, no mask, no `--source`, no img2img. Here, "swap the background" is a fresh generation with the original passed as a reference. It is **not** true of the API as a whole — the five GPT models edit from a prompt, so route a genuine edit to `chatgpt-image-ad` instead of re-drawing it here.
 
 ## Aspect ratios
 
-One model, one enum:
+Two models, one enum (`nano-banana-3` takes exactly `nano-banana-pro`'s ratios):
 
 | Ratio | `nano-banana-pro` | `gpt-image-2` |
 |---|---|---|
@@ -141,7 +141,8 @@ based on. Ask: "Use this, edit it, or start over?" Loop until approved.
 
 ### Phase 4: Price it
 
-`POST /v1/estimates` with `{"kind":"image","model":"nano-banana-pro","prompt":"<final>","numImages":<N>}`.
+`POST /v1/estimates` with `{"kind":"image","model":"nano-banana-pro","prompt":"<final>","numImages":<N>}`,
+or `"model":"nano-banana-3"` when the run sends `--model nano-banana-3`: the estimate names the model the script sends.
 Free. Show the user `credits` and whether it fits their `balance`, and wait for an explicit yes.
 
 **Name the model**: the image schedules differ by more than 3×, so an estimate that forgot
@@ -166,6 +167,7 @@ also does not run moderation, so a priced prompt can still come back `422`.
   --image-ref <product.png> \
   [--image-ref <style-board.png>] \
   [--image-ref <character.png>] \
+  [--model nano-banana-3] \
   --out ./generated \
   --env-file .env
 ```

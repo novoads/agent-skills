@@ -12,6 +12,8 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+## v1.10.0 — 2026-12-09
+
 ### Added
 
 **`nano-banana-3` (Google's Nano Banana 3) in `nano-banana-image-ad` and `generate-youtube-thumbnail`, by name.**

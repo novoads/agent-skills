@@ -1,6 +1,6 @@
 ---
 name: nano-banana-image-ad
-metadata: {packVersion: 1.9.0}
+metadata: {packVersion: 1.10.0}
 description: >-
   Generate one or more standalone Meta image-ad creatives via Nano Banana Pro, or Nano Banana 3 when the user names it, through the Novoads API. Locks the model to those two, auto-strips platform chrome, enforces edge-safe layouts. Use when the user asks for a "Nano Banana ad", "Nano Banana 3 ad", "Gemini image ad", "nano-banana-pro ad creative", "nano-banana-3 creative", "make a static image ad with Gemini", or anchors on a need for photoreal / lifestyle / multi-reference / handheld-object / clay-texture ad creatives (sticky-note flatlays, held-whiteboard signs, lifestyle portraits, ingredient collages, OOH photography). Does NOT trigger on ChatGPT Image cues — use chatgpt-image-ad for those.
 ---

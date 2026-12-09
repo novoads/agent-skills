@@ -28,20 +28,20 @@
 // costs credits). The local skill is the fallback, reached for when the presets
 // or the wording will not do.
 {"intent":"burn subtitles into this finished mp4 for me","expected_skill":"novoads-api","ambiguous_with":["caption-video"]}
-// HappyWan's video in makes a finished video of 2 to 45 seconds longer at one end, or
+// HappyWan's video in makes a finished video longer at one end, to 45 seconds in all, or
 // changes what it shows as a prompt describes. These three were near-misses in the
 // broll-overlay, music-mix and novoads-update files while the description said "not
 // for editing an existing video file" without an exception; none names a model, and
 // each now lands here.
 {"intent":"make the ad forty five seconds instead of thirty","expected_skill":"novoads-api"}
 {"intent":"stretch the ad to forty seconds so the music can breathe","expected_skill":"novoads-api"}
-{"intent":"swap the packaging shot in this ad for the new label","expected_skill":"novoads-api"}
+{"intent":"swap the packaging shot in this ad for the new label","expected_skill":"novoads-api","ambiguous_with":["clone-video-ad"]}
 // An ask to change one thing in the user's OWN finished clip and keep the rest is that
 // edit. Remaking the whole ad for another product is the cloner's, and "keep everything
 // else" is what tells them apart; the cloner's file holds the other side of the pair.
 {"intent":"swap the bottle in our finished video for the new label and keep everything else","expected_skill":"novoads-api","ambiguous_with":["clone-video-ad"]}
 // A new look for footage the user already has was a near-miss in the clone-video-ad
-// file while nothing here changed footage. HappyWan's edit now does, so the ask lands
+// file while nothing here changed footage as a prompt describes. HappyWan's edit now does, so the ask lands
 // here; no paid check of ours has shown a whole new look come out of it, so the skill
 // quotes it and promises none.
 {"intent":"restyle our existing footage so it looks hand drawn","expected_skill":"novoads-api"}
@@ -50,7 +50,7 @@
 {"intent":"what was our cost per acquisition on last month's TikTok spend","expected_skill":null}
 {"intent":"install the Meta pixel on our checkout page so conversions report back","expected_skill":null}
 {"intent":"find me a casting agency in Santiago for a live shoot next week","expected_skill":null}
-// The exception is two jobs on one model, not every edit of a file: making an mp4
+// The description's exception is two jobs on one model, and the body adds captions (above) and a join, not every edit of a file: making an mp4
 // smaller to send it is an edit no skill in this pack makes.
 {"intent":"shrink this mp4 under 10 MB so it fits in an email","expected_skill":null}
 // An app with no recording has nothing to put an opening in front of: it is the UGC ad.

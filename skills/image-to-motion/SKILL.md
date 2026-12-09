@@ -272,7 +272,7 @@ video (`referenceVideoAssetId`, see novoads-api) that guides a new render, but i
 restyle existing footage in place and has no multi-turn edit: `omni-flash` here is one stateless call, not the conversational editor its
 vendor documentation describes. The one place the API changes a finished video as a prompt
 describes is `happywan`, in [novoads-api](../novoads-api/SKILL.md), which also makes one longer at one end: a video of
-2 to 45 seconds (its fields and refusals: [`happywan`: a video in](../novoads-api/reference.md#happywan-a-video-in)).
+2 to 45 seconds, at most 45 in all once made longer (its fields and refusals: [`happywan`: a video in](../novoads-api/reference.md#happywan-a-video-in)).
 If the ask is to restyle a clip, say this skill does not and point there; no paid check of ours
 has shown a whole new look (hand drawn, anime) come out of that edit, so promise none. A **timed
 multi-scene switch** is different and is still reachable — it needs no video input, only a

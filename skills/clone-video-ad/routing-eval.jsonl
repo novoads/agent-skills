@@ -26,7 +26,7 @@
 // novoads-api (a video of 2 to 45 seconds): the other side of this pair, in its file.
 {"intent":"our launch spot from last spring, remake the whole thing for the new flavor","expected_skill":"clone-video-ad","ambiguous_with":["novoads-api"]}
 // Near-misses: the business around the clone rather than the clone. Restyling the
-// user's own footage was a third while nothing here changed footage; HappyWan's edit
+// user's own footage was a third while nothing here changed footage as a prompt describes; HappyWan's edit
 // with words in novoads-api now does, so that row moved to its file.
 {"intent":"ask our lawyer whether copying a competitor's ad this closely is allowed","expected_skill":null}
 {"intent":"plan the media buy and budget split for running this across Meta and TikTok","expected_skill":null}

@@ -58,7 +58,7 @@ knows an extend comes back as the source and the new seconds joined; and the `50
 source copy that fails after the charge answers `unavailable`, its credits refunded. No prompt
 file, recipe, eval or price figure: quote it with `POST /v1/estimates`.
 
-**Routing follows HappyWan's video in.** `novoads-api`'s description takes a video of 2 to 45 seconds
+**Routing follows HappyWan's video in.** `novoads-api`'s description takes a video on HappyWan, up to 45 seconds in all,
 made longer at one end or changed in what it shows as a prompt describes, and its routing eval holds those
 asks, four of them near-misses until now in `broll-overlay`, `music-mix`, `novoads-update` and
 `clone-video-ad`; `image-to-motion` points a restyle of footage to that edit, promising no new look,

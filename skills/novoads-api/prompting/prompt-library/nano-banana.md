@@ -23,9 +23,10 @@ the `novoads-api` skill's SKILL.md.
 
 ## Model selection
 
-There is **one** Nano Banana here: `nano-banana-pro`. The `nano-banana-2` / `nano-banana-edit` /
-legacy `nano-banana` split is gone, so **there is no variant question to ask the user** — the
-old "Nano Banana 2 or Pro?" prompt is void.
+There are **two** Nano Bananas here, with the same request: `nano-banana-pro`, the default, and
+`nano-banana-3` (Google's Nano Banana 3), sent only when the user names Nano Banana 3. The
+`nano-banana-2` / `nano-banana-edit` / legacy `nano-banana` split is gone, so **there is no variant
+question to ask the user** — the old "Nano Banana 2 or Pro?" prompt is void: Pro, unless they name 3.
 
 The image models this page routes between, all on the same endpoint (the three Seedream ids, `seedream-5.5`, `seedream-5-lite` and `seedream-5-pro`, are in [reference.md](../../reference.md)):
 
@@ -37,6 +38,7 @@ The image models this page routes between, all on the same endpoint (the three S
 | `gpt-image-2.5-flare` | The 2.5 Flare, still offered, at the same price. |
 | `gpt-image-2` | The original GPT model, unchanged and still offered. Same six ratios, same reference cap, same prompt ceiling as the four above; its own price at `high`. |
 | `nano-banana-pro` | Photoreal humans, material realism, multi-reference blending, character continuity. |
+| `nano-banana-3` | Nano Banana 3, only when the user names it. The same request as `nano-banana-pro`: the same ten ratios, 14 references, 50,000 characters. The craft on this page was learned on Pro and is untested on 3. |
 | `reve-2.1` | Retired (API 2.48.0): refused before any charge with `400` `invalid_input`, `details.reason: "model_retired"`. For a third opinion, render on another model in this table. |
 
 The five GPT rows share one request grid, so moving between them is a one-word change in the body.
@@ -147,3 +149,6 @@ source .env && curl -sS -X POST \
   }' \
   "https://api.novoads.ai/v1/estimates"
 ```
+
+On Nano Banana 3, named by the user, both bodies say `"model": "nano-banana-3"`: the estimate names the
+model the call sends, and the two are priced apart.

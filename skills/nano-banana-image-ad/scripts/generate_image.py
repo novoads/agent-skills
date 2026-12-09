@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
 Generate one or more standalone Meta ad creatives via Novoads' POST /v1/images
-with Nano Banana Pro (nano-banana-pro).
+with Nano Banana Pro (nano-banana-pro), or Nano Banana 3 (nano-banana-3) when the user
+names it.
 
-Brand contract: this script REFUSES to use any model other than `nano-banana-pro`.
+Brand contract: this script REFUSES any model other than `nano-banana-pro` (the default)
+and `nano-banana-3` (`--model nano-banana-3`).
 The sibling `chatgpt-image-ad/scripts/generate_image.py` handles ChatGPT Image 2.
 
-There is one Nano Banana model on this API. The older nano-banana-2, nano-banana-edit
-and legacy nano-banana variants do not exist here, so there is no variant to choose
-and no inpainting mode to route to.
+There are two Nano Banana models on this API, and they take the same request: the same
+ratios, references and prompt room. The older nano-banana-2, nano-banana-edit and legacy
+nano-banana variants do not exist here, and neither model has an inpainting mode to
+route to.
 
 Novoads usually returns the finished images from the POST itself, which blocks for
 the render (typically 60-90 seconds). Since API 2.39.0 a render still going after
@@ -48,10 +51,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE_URL_DEFAULT = "https://api.novoads.ai"  # host only; this script appends /v1/...
-# Nano Banana Pro's aspect-ratio grid — the full set. It accepts four ratios
-# gpt-image-2 does not: 3:2, 3:4, 4:3, 5:4.
+# Nano Banana Pro's aspect-ratio grid — the full set, and Nano Banana 3's, the same ten.
+# It accepts four ratios gpt-image-2 does not: 3:2, 3:4, 4:3, 5:4.
 ALLOWED_RATIOS = {"1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"}
-LOCKED_MODEL = "nano-banana-pro"
+DEFAULT_MODEL = "nano-banana-pro"
+# The one other model this skill sends, and only when the user names Nano Banana 3
+# (--model nano-banana-3). Its request schema is the default's: the same ratios, both caps
+# below and no sourceAssetId (live /v1/openapi.json, 2026-12-09).
+ALLOWED_MODELS = (DEFAULT_MODEL, "nano-banana-3")
 # This model's two caps, both PER MODEL and neither uniform across the set. Read off
 # the live per-model request schemas at /v1/openapi.json and verified against deployed
 # spec 2.16.0 on 2026-08-08. The whole table, which ./scripts/verify-image-caps.sh
@@ -60,14 +67,15 @@ LOCKED_MODEL = "nano-banana-pro"
 #   model             referenceAssetIds   prompt chars
 #   gpt-image-2                       4         32,000
 #   nano-banana-pro                  14         50,000
+#   nano-banana-3                    14         50,000
 #
 # 2.16.0 is what ended the single 4,000 budget. The one model that kept it was
-# reve-2.1, retired in API 2.48.0, and the clone-image-ad validator refuses it by name. This
-# model has the most room on the API, which is what makes a long layered brief
+# reve-2.1, retired in API 2.48.0, and the clone-image-ad validator refuses it by name. These
+# two models have the most room on the API, which is what makes a long layered brief
 # sendable here.
 MAX_REFS = 14
 MAX_IMAGES = 4  # numImages enum: 1, 2, 3, 4
-MAX_PROMPT_CHARS = 50000  # nano-banana-pro prompt ceiling; the API 400s above it
+MAX_PROMPT_CHARS = 50000  # both Nano Banana models' prompt ceiling; the API 400s above it
 MIN_DIMENSION = 1024
 # The render happens inside the POST, typically 60-90s. Leave generous headroom.
 GENERATE_TIMEOUT_S = 300
@@ -628,6 +636,7 @@ def generate(
     auth_hdr: str,
     idempotency_key: str | None = None,
     key_given: bool = False,
+    model: str = DEFAULT_MODEL,
 ) -> dict:
     """One POST /v1/images, polled to a terminal status if it answers `running`. Returns the ImageJob.
 
@@ -635,7 +644,7 @@ def generate(
     resend of it keeps (post_image).
     """
     body: dict = {
-        "model": LOCKED_MODEL,
+        "model": model,
         "prompt": prompt,
         "aspectRatio": aspect_ratio,
         "numImages": num_images,
@@ -657,7 +666,8 @@ def generate(
 
 def main() -> int:
     p = argparse.ArgumentParser(
-        description="Generate nano-banana-pro image(s) via Novoads. Brand contract: nano-banana-pro only.",
+        description="Generate Nano Banana image(s) via Novoads. Brand contract: nano-banana-pro, "
+                    "or nano-banana-3 with --model.",
     )
     p.add_argument("--prompt", required=True, help="Image prompt (post-rewrite).")
     p.add_argument(
@@ -710,8 +720,11 @@ def main() -> int:
     )
     p.add_argument(
         "--model",
-        default=LOCKED_MODEL,
-        help=f"Locked to {LOCKED_MODEL} by brand contract.",
+        default=DEFAULT_MODEL,
+        help=(
+            f"{DEFAULT_MODEL} (the default), or nano-banana-3 only when the user names Nano "
+            f"Banana 3. Anything else is refused by brand contract."
+        ),
     )
     p.add_argument(
         "--env-file",
@@ -762,11 +775,12 @@ def main() -> int:
     )
     args = p.parse_args()
 
-    if args.model != LOCKED_MODEL:
+    if args.model not in ALLOWED_MODELS:
         log(
-            f"error: brand contract violation — model must be '{LOCKED_MODEL}', got '{args.model}'. "
-            f"This skill is locked to Nano Banana Pro. For ChatGPT Image 2, use the "
-            f"chatgpt-image-ad skill instead."
+            f"error: brand contract violation — model must be one of "
+            f"{', '.join(repr(m) for m in ALLOWED_MODELS)}, got '{args.model}'. "
+            f"This skill is locked to Nano Banana Pro and Nano Banana 3. For ChatGPT Image 2, "
+            f"use the chatgpt-image-ad skill instead."
         )
         return 2
 
@@ -786,7 +800,7 @@ def main() -> int:
         log(
             f"error: too many references ({len(args.image_ref)} --image-ref + "
             f"{len(args.ref_asset_id)} --ref-asset-id); the cap is {MAX_REFS} "
-            f"on {LOCKED_MODEL}"
+            f"on {args.model}"
         )
         return 2
 
@@ -805,7 +819,7 @@ def main() -> int:
         )
         log(
             f"error: prompt is {len(final_prompt)} characters after the always-on safety "
-            f"suffixes; {LOCKED_MODEL} caps at {MAX_PROMPT_CHARS}. Trim about {overflow} "
+            f"suffixes; {args.model} caps at {MAX_PROMPT_CHARS}. Trim about {overflow} "
             f"characters from --prompt (the suffixes add ~{suffix_chars}{pin_note}). "
             f"Your --prompt must be <= "
             f"{MAX_PROMPT_CHARS - suffix_chars - pin_chars} characters with the current flags."
@@ -833,7 +847,7 @@ def main() -> int:
 
     chrome_state = "allowed" if args.allow_chrome else "stripped"
     log(
-        f"generating {args.n} image(s) model={LOCKED_MODEL} aspect={args.aspect_ratio} "
+        f"generating {args.n} image(s) model={args.model} aspect={args.aspect_ratio} "
         f"chrome={chrome_state} refs={total_refs} -> {args.out}/"
     )
 
@@ -865,7 +879,7 @@ def main() -> int:
         job = generate(
             final_prompt, args.aspect_ratio, args.n, ref_asset_ids,
             product_id, base_url, auth_hdr,
-            idempotency_key=key, key_given=bool(given_key),
+            idempotency_key=key, key_given=bool(given_key), model=args.model,
         )
     except PostStopped as e:
         log(f"generation FAILED — {e}")
@@ -947,7 +961,7 @@ def main() -> int:
             "height": h,
             "prompt": args.prompt,
             "aspect_ratio": args.aspect_ratio,
-            "model": job.get("model", LOCKED_MODEL),
+            "model": job.get("model", args.model),
             "credits_charged": credits,
         })
 

@@ -1,4 +1,4 @@
-# Prompting guide — YouTube thumbnails via Nano Banana Pro
+# Prompting guide — YouTube thumbnails via Nano Banana Pro (or Nano Banana 3 by name)
 
 This guide covers **likeness alignment**, **expressions**, and **prompt structure**. Pair with [formulas.md](formulas.md) for the actual layout templates.
 

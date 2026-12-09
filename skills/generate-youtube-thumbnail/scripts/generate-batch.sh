@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# Reusable YouTube thumbnail batch generator (Nano Banana Pro via Novoads API)
+# Reusable YouTube thumbnail batch generator (Nano Banana Pro, or Nano Banana 3 by name, via Novoads API)
 #
 # This is a TEMPLATE. Copy to scripts/generate-thumbnails-vN.sh and customize:
 #   1. Update REF_BASE and COMMON_REFS array with your reference file paths
@@ -35,8 +35,11 @@ source .env
 # ─── CONFIG ─────────────────────────────────────────────────────────────────
 # NOVOADS_BASE_URL is the HOST only — this script appends /v1/...
 API="${NOVOADS_BASE_URL:-https://api.novoads.ai}"
+# nano-banana-pro, or nano-banana-3 only when the user names Nano Banana 3. The two take the
+# same request (the same ratios, 14 references, 50,000 prompt characters), and the estimate
+# names the model set here.
 MODEL="nano-banana-pro"
-ASPECT="16:9"  # thumbnails are 16:9; nano-banana-pro also takes 1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 21:9
+ASPECT="16:9"  # thumbnails are 16:9; both models also take 1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 21:9
 # PRODUCT_ID is optional and organizational only. Leave empty to use the
 # account's default product; it does not influence what is generated.
 PRODUCT_ID="${PRODUCT_ID:-}"
@@ -55,8 +58,8 @@ mkdir -p "$TMP_DIR"
 # ─── REFERENCE IMAGES ───────────────────────────────────────────────────────
 # Use absolute paths (any file name works: spaces, &, parentheses and quotes included).
 #
-# Aim for 5+ face references for good likeness alignment. nano-banana-pro takes
-# up to 14; gpt-image-2 is capped at 4.
+# Aim for 5+ face references for good likeness alignment. nano-banana-pro and
+# nano-banana-3 take up to 14; gpt-image-2 is capped at 4.
 # You may UPLOAD more than a call cites (an assetId can be reused across calls) and
 # pick the best per prompt: a single call may reference at most REF_CAP.
 # For likeness work, start with one straight-on headshot, one 3/4 angle, one
@@ -73,11 +76,11 @@ declare -a COMMON_REFS=(
 )
 
 # nano-banana-pro takes 14 (fal's published ceiling for the /edit arm, probed
-# 2026-08-03). gpt-image-2 is still 4, so this guard tracks the model this
+# 2026-08-03), and so does nano-banana-3 (the live spec, 2026-12-09). gpt-image-2 is still 4, so this guard tracks the model this
 # script actually calls.
 REF_CAP=14
 if [ "${#COMMON_REFS[@]}" -gt "$REF_CAP" ]; then
-  echo "ERROR: ${#COMMON_REFS[@]} references configured; nano-banana-pro caps at $REF_CAP." >&2
+  echo "ERROR: ${#COMMON_REFS[@]} references configured; $MODEL caps at $REF_CAP." >&2
   echo "Trim COMMON_REFS to the $REF_CAP that matter most for this batch." >&2
   exit 1
 fi

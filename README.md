@@ -298,8 +298,8 @@ workflow.
 
 ### 🎬 Seedance 2.5 — the long one
 
-Any integer duration from **4 to 30 seconds**, which makes it one of three models here that render past
-15 in a single call (the others are `kling-v4` and `magi-2`). Everything else is 2.0's shape: the same six aspect ratios, the same nine
+Any integer duration from **4 to 30 seconds**, which makes it one of five models here that render past
+15 in a single call (the others are `kling-v4`, `magi-2`, `muse-video-2` and `happywan`, whose 45 at `480p` is the longest here). Everything else is 2.0's shape: the same six aspect ratios, the same nine
 `referenceAssetIds`, the same `audioEnabled` toggle, the same 4,000-character prompt ceiling — so
 the five Seedance formulas apply unchanged.
 
@@ -328,7 +328,7 @@ takes it, priced first. Square ads, animated characters and product swaps stay o
 > "Give me a fast 8-second vertical clip of the product on a kitchen counter, no dialogue"
 
 `omni-flash` carries a **20,000-character** prompt ceiling, the roomiest of any video model here,
-shared only with `wan-3.0` (`kling-v3-pro` takes 2,500, the rest 4,000), which is what makes long
+shared only with `wan-3.0` and `happywan` (`magi-2` takes 15,000, `kling-v3-pro` 2,500, the rest 4,000), which is what makes long
 structured briefs possible. Its grids are narrower than Seedance's — durations `4/6/8/10`, and
 `12` and `15` from text, 1 to 3 reference images or a first frame alone (read `durationsSeconds`
 on `GET /v1/models`), aspect ratios `9:16` or `16:9` only — and since API 2.30.0 it also takes reference images.
@@ -430,10 +430,13 @@ skill.
   ffmpeg and the transcript with Whisper *locally*, reads out the beat structure, and writes a new
   parameterized formula into the prompt library. Nothing is charged until an optional test render.
 - **[clone-video-ad](skills/clone-video-ad/SKILL.md)** — the same local analysis, but the
-  output is a rendered clip, so both gates apply. There is no video-to-video on this API: a source
-  longer than the chosen model's ceiling becomes a series of clips held together by passing the same
-  reference images to each one — though where nobody talks `seedance-2.5` reaches 30s in one call, so
-  some sources that used to need two clips now need one; a talking source splits on `omni-flash`.
+  output is a rendered clip, so both gates apply. Apart from `happywan`, which makes a video of 2 to 43
+  seconds longer at one end (to at most 45 in all) or changes one of 2 to 45 with words where the
+  API offers it, there is no
+  video-to-video on this API: a source longer than the chosen model's ceiling becomes a series of
+  clips held together by passing the same reference images to each one — though where nobody talks
+  `seedance-2.5` reaches 30s in one call, so some sources that used to need two clips now need one; a
+  talking source splits on `omni-flash`.
 
 ### 📤 Publish as a paused Meta ad
 
@@ -470,7 +473,8 @@ The estimate charges nothing, and what it does *not* do is worth stating:
   ceiling.
 - **Its quote cannot disagree with the invoice**, with one caveat worth knowing: the estimate skips
   moderation, which the paid call runs, so a prompt priced clean can still be refused as
-  `content_policy`. Nothing is charged when it is.
+  `content_policy`. Nothing is charged when it is, except on `happywan` and `muse-video-2`, where
+  a refusal by the model's own check comes after the charge and is refunded.
 
 `GET /v1/models` carries each model's live grid and its price for a representative output if you
 want to compare models yourself.
@@ -483,7 +487,7 @@ is the current answer, this table is a map.
 | Model | Kind | Duration | Aspect ratios | Prompt cap | Notes |
 |---|---|---|---|---|---|
 | **`seedance-2.0`** | Video | 4–15s, any integer | `16:9` `9:16` `1:1` `4:3` `3:4` `21:9` | 4,000 chars | The flagship. Native audio + lip-sync, mutable with `audioEnabled: false`. `startImageAssetId` **or** up to 9 `referenceAssetIds`, never both. Fleet range 3–8 min; one render here came back in ~171s. |
-| **`seedance-2.5`** | Video | **4–30s, any integer** | same as above | 4,000 chars | One of three models here that render past 15s (the others are `kling-v4` and `magi-2`). Otherwise 2.0's shape — audio toggle, 9 reference images, six ratios. **`480p`, `720p`, and `1080p` where `GET /v1/models` lists it (API 2.28.0); never `4k`.** Dearer than `seedance-2.0` from `720p` up, the same at `480p`; nothing has timed one, so quote the wait as unknown. |
+| **`seedance-2.5`** | Video | **4–30s, any integer** | same as above | 4,000 chars | One of five models here that render past 15s (the others are `kling-v4`, `magi-2`, `happywan` and `muse-video-2`). Otherwise 2.0's shape — audio toggle, 9 reference images, six ratios. **`480p`, `720p`, and `1080p` where `GET /v1/models` lists it (API 2.28.0); never `4k`.** Dearer than `seedance-2.0` from `720p` up, the same at `480p`; nothing has timed one, so quote the wait as unknown. |
 | **`seedance-2.0-mini`** | Video | 4–15s, any integer | same as above | 4,000 chars | Same grid, same formulas, about a fifth of the price, back in 2–3 min. The drafting tier. |
 | **`omni-flash`** | Video | `4` `6` `8` `10` `12` `15` | `9:16` `16:9` | **20,000 chars** | Reference images and one reference video (API 2.30.0 on). Defaults to `9:16` (with no `firstFrameAssetId`) and 8s. The model for a scene where someone talks, and for long structured briefs and silent b-roll. |
 | **`veo-3.1`** | Video | `4` `6` `8` | `9:16` `16:9` | 4,000 chars | Start frame only, no reference images. Defaults to 8s — the one model that defaults to its own ceiling. Shot-evolution prompting. Unmeasured here: no render time on record. |
@@ -492,6 +496,8 @@ is the current answer, this table is a map.
 | **`kling-v4`** | Video | 3 to 30s, any integer | `16:9` `9:16` `1:1` | 4,000 chars | Kling 4.0. Sound always on (`audioEnabled` is a `400`). Text, or `startImageAssetId` plus an optional `lastFrameAssetId`. No `referenceAssetIds`. `resolution` `720p` or `1080p` (default). Dearer than `kling-v3-pro` at the same length: price both. |
 | **`wan-3.0`** | Video | 4–15s, any integer | `9:16` `16:9` `1:1` `4:3` `3:4` | **20,000 chars** | Wan 3.0 (API 2.53.0). Defaults to `9:16` (with no start picture) and 5s. Audio on by default, off with `audioEnabled: false`. Text alone, `startImageAssetId` (plus an optional `lastFrameAssetId`, which needs it), **or** up to 9 `referenceAssetIds`; never a start frame and references together. `resolution` `480p` `720p` `1080p`, default `720p`, each tier its own price. Unmeasured here: no render time on record. |
 | **`magi-2`** | Video | 4 to 30s, any integer | `16:9` `9:16` `1:1` `4:3` `3:4` `21:9` (no `21:9` with a start picture) | 15,000 chars | Magi-2 (Sand.ai). Defaults to `16:9` and 5s. Sound on by default, off with `audioEnabled: false`, at the same price. Text, or `startImageAssetId` as the first frame. No `referenceAssetIds`, no `lastFrameAssetId`. `1080p` only, so the body has no `resolution` field. Unmeasured here: no render time on record. |
+| **`happywan`** | Video | 2 to 45s at `480p`, 2 to 30s at `720p`, 2 to 15s at `1080p`, any integer | `9:16` `16:9` `1:1` `4:3` `3:4` `21:9` | **20,000 chars** | HappyWan (Alibaba). The longest clip here, 45s, and only at `480p`. Defaults to `9:16` (with no start picture), `720p` and 5s. Sound on by default, off with `audioEnabled: false`, at the same price. Text alone, `startImageAssetId` (plus an optional `lastFrameAssetId`, which needs it), **or** 1 to 9 `referenceAssetIds`, pictures only; never pictures beside frames. Where the OpenAPI document lists them, also up to 3 reference clips (`referenceVideoAssetIds`, MP4 or MOV, `@Video1` onward, never beside frames), or a finished video of 2 to 45s (`sourceJobId` or `sourceVideoAssetId`) made longer at one end, to at most 45s in all (`sourceTask: "extend"`) or changed with words (`"edit"`), in the source's own shape; no sound sent in yet. Its price counts every second of video sent in, so quote it with `POST /v1/estimates`. A length past its size's longest is a `400` `invalid_input` (`details.code` `invalid_duration`) before any charge, so 31 to 45s needs `480p`. `resolution` `480p` `720p` `1080p`, each its own price. Our paid checks took about 3 to 5 min for 2 to 8s and 10 to 21 min for the long clips. |
+| **`muse-video-2`** | Video | 4 to 30s, any integer | `9:16` `16:9` `1:1` `4:3` `3:4` `21:9` | 4,000 chars | Muse Video 2 (Meta). Defaults to `9:16` (with no start picture) and 5s. `720p` only, so the body has no `resolution` field. Sound always on (`audioEnabled` is a `400`). Text alone, `startImageAssetId` as the first frame, **or** 1 to 9 `referenceAssetIds`, pictures only; never both. Every picture sent together must stay under 11 MB; more is a `400` `invalid_input` (`details.code` `picture_too_large`) before any charge. No `lastFrameAssetId` (`end_frame_not_sold`), no reference clips or sounds, no video made longer or changed. Our paid check took about 1 to 2 min for 5 to 10s, about 4.5 min for 5s from 9 reference pictures, and 3.5 to 7 min for 24 to 30s. |
 | **`gpt-image-2.6-sunburst`** | Image | — | `1:1` `4:5` `2:3` `9:16` `16:9` `21:9` | **32,000 chars** | **The API default** (added in API 2.57.0, the default since 2.58.0): a call with no `model` and no `preset` renders this. The newest; slower, keeps fine detail and labels exact. Can answer `running`: poll it. |
 | **`gpt-image-2.6-flare`** | Image | — | same six | **32,000 chars** | The newest fast one, for most images (API 2.57.0). Can answer `running`: poll it. |
 | **`gpt-image-2.5-sunburst`** | Image | — | same six | **32,000 chars** | Slower, keeps fine detail and labels exact. Can come back larger than 2.6, up to 2160 x 3840 at `9:16` at `high`: read `width` and `height`. Can answer `running`: poll it. |
@@ -515,12 +521,12 @@ they share one grid. Images have no start-frame concept. Videos are
 asynchronous (`202` + `jobId`, poll to a terminal status); images come back in the response body,
 or answer `running` and are polled the same way.
 
-`audioEnabled` (default `true`) is on the three Seedance variants, `kling-v3-pro` (API 2.38.0)
-and `wan-3.0` (API 2.53.0); send `false` for a clip meant to run silent. `omni-flash` and `veo-3.1` are
-strict and `400` on it, as does `POST /v1/estimates` for every model: it does not move the price.
+`audioEnabled` (default `true`) is on the three Seedance variants, `kling-v3-pro` (API 2.38.0),
+`wan-3.0` (API 2.53.0), `magi-2` and `happywan`; send `false` for a clip meant to run silent. `omni-flash`,
+`veo-3.1`, `kling-v4` and `muse-video-2` are strict and `400` on it, as does `POST /v1/estimates` for every model: it does not move the price.
 
 `resolution` is on **`seedance-2.0`, `seedance-2.5`, `seedance-2.0-mini` and `veo-3.1` (both since
-API 2.34.0), `wan-3.0` (API 2.53.0), and `omni-flash` where `GET /v1/models` lists more than one
+API 2.34.0), `wan-3.0` (API 2.53.0), `kling-v4`, `happywan`, and `omni-flash` where `GET /v1/models` lists more than one
 tier for it**. On every one of them but `veo-3.1`, which quotes the same at both of its tiers, it
 is the one output-shape field that moves the price: each tier is its own credit schedule, not a
 surcharge on the one below it. Since 2026-08-07 `480p` costs less than `720p` rather than the same

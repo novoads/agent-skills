@@ -12,6 +12,92 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Added
+
+**`happywan` (Alibaba's HappyWan) joins `novoads-api`'s list of video ids, as a name only, and makes
+the longest clip here: 45 seconds, at `480p`.** It makes a video from a prompt alone, from one start
+picture (`startImageAssetId`), from a start and an end picture (`lastFrameAssetId` beside it), or from
+1 to 9 reference pictures (`referenceAssetIds`, `@Image1` onward), never pictures beside frames. It
+takes every whole second from 2 to 45 at `480p`, 2 to 30 at `720p` (its default) and 2 to 15 at
+`1080p`, and a longer length at a bigger size is a `400` `invalid_input` (`details.code` `invalid_duration`) before any charge; it
+renders `9:16` (its default), `16:9`, `1:1`, `4:3`, `3:4` or `21:9`, with sound on unless
+`audioEnabled: false`, at the same price either way. The README's model table, `reference.md`'s
+`model` list and its `POST /videos`, `resolution` and timings tables get `happywan` rows, and the
+router's by-name row, now "Kling, Wan, Magi, or HappyWan by name, or a clip longer than 30 seconds
+in one take", names it. The sentences that said three models render past 15 seconds, that
+`seedance-2.5` is the longest single clip, that the estimate's span is 3 to 30 and that five models
+take `referenceAssetIds` now name `happywan`, and its waits from our paid checks (about 3 to 5
+minutes for 2 to 8 seconds, 10 to 21 for the long clips) sit with the other models'. No prompt
+file, recipe or eval comes with it: price it with `POST /v1/estimates` at the size you will send,
+and read its grid, with each size's longest in `longestSecondsByResolution`, from `GET /v1/models`.
+
+**`happywan` also takes a video in: up to 3 reference clips, or a finished video made longer at one
+end or changed with words.** Where the OpenAPI document lists the fields, `referenceVideoAssetIds`
+carries up to 3 clips (MP4 or MOV from `POST /v1/uploads`, each 2 to 45 seconds and at most 45 in
+all, `@Video1` onward) beside up to 9 pictures, never beside a start or end picture; and
+`sourceJobId` (a finished video job made through the API, its own file) or `sourceVideoAssetId` (an
+uploaded video), 2 to 45 seconds, goes with `sourceTask` `extend` (`durationSeconds` the new
+seconds, the whole at most 45, `extendDirection` `after` by default or `before`: one end a job) or
+`edit` (the words in `prompt`, the source's own length), in the source's own shape. It takes no
+sound yet. A new `reference.md` section, "`happywan`: a video in", holds the fields, every refusal
+before any charge with its `details.code` (`reference_mode`, `source_mode`, `reference_duration`,
+`source_length`, `reference_shape`, `source_shape`, `reference_unreadable`, `source_unreadable`,
+`source_too_long_to_extend`, `source_not_found`, `source_running`, `source_unfinished`,
+`source_not_stored`, `unsupported_source`, `upload_incomplete`, `source_missing`, `reference_kind`,
+`reference_token`,
+`invalid_duration`), and the meter: the price counts every second of video sent in beside every
+second made, so the estimate takes the same video fields and measures the same files. The by-name
+row grows to "Kling, Wan, Magi, or HappyWan by name, a clip longer than 30 seconds in one take, a
+video made longer at one end or changed with words, or a clip built from reference clips". The
+sentences that said `happywan` takes no reference video and makes no edit or extend, that only
+Seedance takes `referenceVideoAssetIds`, that the estimate never takes an asset field, that there
+is no in-place restyle and no video-to-video on this API, that an existing MP4 gets only captions
+and a join, and that `aspectRatio` and `durationSeconds` are always sent now name it;
+`GET /v1/models`'s field list names `sourceVideoTasks` and `inputVideoSecondsBilled`; the QA step
+knows an extend comes back as the source and the new seconds joined; and the `503` rows say a
+source copy that fails after the charge answers `unavailable`, its credits refunded. No prompt
+file, recipe, eval or price figure: quote it with `POST /v1/estimates`.
+
+**Routing follows HappyWan's video in.** `novoads-api`'s description takes a video on HappyWan, up to 45 seconds in all,
+made longer at one end or changed in what it shows as a prompt describes, and its routing eval holds those
+asks, four of them near-misses until now in `broll-overlay`, `music-mix`, `novoads-update` and
+`clone-video-ad`; `image-to-motion` points a restyle of footage to that edit, promising no new look,
+instead of stopping; `shared/references/README.md` names `happywan`'s clips, MP4 or MOV.
+
+**`muse-video-2` (Meta's Muse Video 2) joins `novoads-api`'s list of video ids, as a name only,
+listed last; the default stays `seedance-2.0`.** It makes a video from a prompt alone, from one
+start picture (`startImageAssetId`, the first frame), or from 1 to 9 reference pictures
+(`referenceAssetIds`, `@Image1` onward), never a start picture beside references. It takes every
+whole second from 4 to 30 (default 5) at `720p` only, so the body has no `resolution` field, in
+`9:16` (its default), `16:9`, `1:1`, `4:3`, `3:4` or `21:9`, and it always makes sound
+(`audioEnabled` is a `400`). Before any charge it refuses an end picture (`invalid_input`,
+`details.code` `end_frame_not_sold`), reference clips and sounds, a video to make longer or change,
+pictures that pass 11 MB together (`picture_too_large`) and a picture the send cannot prove is the
+workspace's own (`picture_not_own`). When it cannot be started, or its send fails after the charge,
+it answers `503` `unavailable` with `details.reason` `model_unavailable`, nothing charged or the
+credits refunded. The README's model table, `reference.md`'s `model` list and its `POST /videos`,
+`resolution` and timings tables get `muse-video-2` rows, and the router's by-name row, now "Kling,
+Wan, Magi, HappyWan, or Muse by name, ...", takes a request that names Muse or Muse Video 2. The
+sentences that said four models render past 15 seconds and six take `referenceAssetIds`, and the
+lists of models that default to `9:16`, refuse `audioEnabled`, reach 30 seconds or answer
+`model_unavailable`, now name it, and so do the 4,000-character prompt lists; `happywan`'s 45
+seconds at `480p` stays the longest. Its waits from our paid check (about 1 to 2 minutes for 5 to
+10 seconds, about 4.5 for 5 seconds from 9 reference pictures, 3.5 to 7 for the long clips) sit
+with the other models'. The `422` rows say a refusal by the model's own check at the send
+(`details.reason` `content_blocked`) is refunded on `happywan` and `muse-video-2`, and
+`shared/references/README.md`'s `referenceAssetIds` row names both. No prompt file, recipe or
+eval comes with it: price it with `POST /v1/estimates`, and read its grid from `GET /v1/models`.
+
+### Fixed
+
+**The model lists HappyWan's arrival made short, and a few that already were.** `audioEnabled` now names
+`magi-2` and `happywan` in each of the six places that list it, and `kling-v4` among the models that refuse
+it; the 20,000-character prompt lists name `happywan`, with `magi-2` at 15,000; the shortest length is 2
+seconds (`happywan`), and the models that take 3 are `kling-v3-pro`, `kling-v4` and `happywan`; the `503`
+rows name `model_unavailable`; HappyWan's two picture refusals (`picture_too_large`, `picture_not_own`) are
+listed; the `resolution` and `aspectRatio` lists name `kling-v4`; a length refusal reads `invalid_input`
+with `details.code` `invalid_duration`; and the long waits say they were timed on one clip each.
+
 ## v1.10.0 — 2026-12-09
 
 ### Added

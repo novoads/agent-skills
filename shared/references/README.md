@@ -17,7 +17,7 @@ Which field the `assetId` goes into depends on what you are generating:
 | | Field | How many | Notes |
 |---|---|---|---|
 | **Video** — animate this exact image | `startImageAssetId` | 1 | The image becomes the clip's literal first frame. Not addressed in the prompt. |
-| **Video** — composite these references | `referenceAssetIds` | up to **9** | Addressed positionally: `@Image1`, `@Image2`… The Seedance variants, since API 2.30.0 `omni-flash` (up to its own limit), and since API 2.53.0 `wan-3.0`; `veo-3.1`, `kling-v3-pro` and `kling-v4` reject it. |
+| **Video** — composite these references | `referenceAssetIds` | up to **9** | Addressed positionally: `@Image1`, `@Image2`… The Seedance variants, since API 2.30.0 `omni-flash` (up to its own limit), since API 2.53.0 `wan-3.0`, and `happywan` and `muse-video-2`; `veo-3.1`, `kling-v3-pro`, `kling-v4` and `magi-2` reject it. |
 | **Image** | `referenceAssetIds` | per model: **4** on each of the five GPT models / **14** `nano-banana-pro` and `nano-banana-3` / **10** on each Seedream 5 model / **4** `seedream-5.5` | Addressed positionally. No `startImageAssetId` — a still has no first frame. |
 
 The two video modes are **mutually exclusive**: sending `startImageAssetId` and `referenceAssetIds` in the same request is a 400, not a merge. `referenceAssetIds` takes **images only**: a video `assetId` there is an error. Video references go in Omni Flash's `referenceVideoAssetId` or, on the three Seedance models, `referenceVideoAssetIds` (mp4), and on `happywan`, where the OpenAPI document lists it, `referenceVideoAssetIds` too (up to 3 clips, MP4 or MOV); audio references go in the Seedance models' `referenceAudioAssetIds` (mp3), from API 2.35.0, and `happywan` takes none yet.

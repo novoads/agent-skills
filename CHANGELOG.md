@@ -80,9 +80,13 @@ credits refunded. The README's model table, `reference.md`'s `model` list and it
 Wan, Magi, HappyWan, or Muse by name, ...", takes a request that names Muse or Muse Video 2. The
 sentences that said four models render past 15 seconds and six take `referenceAssetIds`, and the
 lists of models that default to `9:16`, refuse `audioEnabled`, reach 30 seconds or answer
-`model_unavailable`, now name it; `happywan`'s 45 seconds at `480p` stays the longest. No prompt
-file, recipe or eval comes with it: price it with `POST /v1/estimates`, and read its grid and its
-prompt ceiling from `GET /v1/models`.
+`model_unavailable`, now name it, and so do the 4,000-character prompt lists; `happywan`'s 45
+seconds at `480p` stays the longest. Its waits from our paid check (about 1 to 2 minutes for 5 to
+10 seconds, about 4.5 for 5 seconds from 9 reference pictures, 3.5 to 7 for the long clips) sit
+with the other models'. The `422` rows say a refusal by the model's own check at the send
+(`details.reason` `content_blocked`) is refunded on `happywan` and `muse-video-2`, and
+`shared/references/README.md`'s `referenceAssetIds` row names both. No prompt file, recipe or
+eval comes with it: price it with `POST /v1/estimates`, and read its grid from `GET /v1/models`.
 
 ### Fixed
 

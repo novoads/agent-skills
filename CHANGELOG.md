@@ -64,6 +64,26 @@ asks, four of them near-misses until now in `broll-overlay`, `music-mix`, `novoa
 `clone-video-ad`; `image-to-motion` points a restyle of footage to that edit, promising no new look,
 instead of stopping; `shared/references/README.md` names `happywan`'s clips, MP4 or MOV.
 
+**`muse-video-2` (Meta's Muse Video 2) joins `novoads-api`'s list of video ids, as a name only,
+listed last; the default stays `seedance-2.0`.** It makes a video from a prompt alone, from one
+start picture (`startImageAssetId`, the first frame), or from 1 to 9 reference pictures
+(`referenceAssetIds`, `@Image1` onward), never a start picture beside references. It takes every
+whole second from 4 to 30 (default 5) at `720p` only, so the body has no `resolution` field, in
+`9:16` (its default), `16:9`, `1:1`, `4:3`, `3:4` or `21:9`, and it always makes sound
+(`audioEnabled` is a `400`). Before any charge it refuses an end picture (`invalid_input`,
+`details.code` `end_frame_not_sold`), reference clips and sounds, a video to make longer or change,
+pictures that pass 11 MB together (`picture_too_large`) and a picture the send cannot prove is the
+workspace's own (`picture_not_own`). When it cannot be started, or its send fails after the charge,
+it answers `503` `unavailable` with `details.reason` `model_unavailable`, nothing charged or the
+credits refunded. The README's model table, `reference.md`'s `model` list and its `POST /videos`,
+`resolution` and timings tables get `muse-video-2` rows, and the router's by-name row, now "Kling,
+Wan, Magi, HappyWan, or Muse by name, ...", takes a request that names Muse or Muse Video 2. The
+sentences that said four models render past 15 seconds and six take `referenceAssetIds`, and the
+lists of models that default to `9:16`, refuse `audioEnabled`, reach 30 seconds or answer
+`model_unavailable`, now name it; `happywan`'s 45 seconds at `480p` stays the longest. No prompt
+file, recipe or eval comes with it: price it with `POST /v1/estimates`, and read its grid and its
+prompt ceiling from `GET /v1/models`.
+
 ### Fixed
 
 **The model lists HappyWan's arrival made short, and a few that already were.** `audioEnabled` now names

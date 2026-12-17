@@ -12,6 +12,8 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+## v1.11.0 — 2026-12-17
+
 ### Added
 
 **`happywan` (Alibaba's HappyWan) joins `novoads-api`'s list of video ids, as a name only, and makes

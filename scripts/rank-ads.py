@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Rank a competitor sweep and state the basis, from sweep.json.
+"""Order a competitor sweep and state the basis, from sweep.json.
 
-Why this is a script and not an instruction: ranking is sort, truncate, and a
+Why this is a script and not an instruction: ordering is sort, truncate, and a
 null check. That is the deterministic side of the line -- the same class as
 "sort+dedupe" -- and asking prose to do it means the answer is right when the
 model is paying attention and wrong when it is not. The judgement that stays in
@@ -11,18 +11,22 @@ It also holds three claims that are easy to get subtly wrong in prose:
 
   1. The SAMPLE is impressions-selected. The Ad Library is queried with
      sort_data[mode]=total_impressions descending, so every ad in a sweep is
-     among Meta's highest-impression ads for that query. That is the strongest
-     honest thing available and it belongs first.
+     among Meta's highest-impression ads for that query. It belongs first.
 
-  2. There is no impressions NUMBER. Meta publishes per-ad impressions only for
-     political/issue ads and in the EU. This script never prints one and has no
-     field to print, so a number cannot leak from here.
+  2. There is no NUMBER of views. The sweep carries none, so this script has no
+     field to print and a number cannot leak from here. For an ad shown in the EU
+     or the UK, its own Ad Library page says how many people it reached.
 
-  3. The ORDER is ours, not Meta's. The API re-sorts by collationCount then
-     recency before we see it, so position 1 is not Meta's #1. Measured on a real
-     sweep, collationCount was 1 or null on every row -- the field the ordering
-     nominally leads on contributed nothing. When that happens the ranking is run
-     length alone and must say so.
+  3. The ORDER may not be Meta's. Meta gives the most seen ads first, and the API's
+     own sort (collationCount, then newest) puts them in another order. In such a
+     list position 1 is not Meta's #1. came_sorted_by_copies() sees which of the
+     two came, and the basis names it.
+
+What an order is worth, measured on 2026-12-24 at 18 shops in Europe, 53 picks each,
+by how many picks were among the shop's most seen ads: Meta's own order 50, longest
+running 27, most copies 11 to 21, picking blind 11. So a list that lost Meta's order
+cannot name the winners, whatever sorts it. That is why the pages with the searched name
+come with a link to Meta's own public list of their ads, most seen first.
 
 Usage:
   rank-ads.py <sweep.json> [--top N] [--json]
@@ -33,19 +37,31 @@ Exit codes:
   2  the sweep is empty (a charged, valid result -- not an error to retry)
 """
 
+from __future__ import annotations  # macOS ships Python 3.9, which cannot read "str | None" without it
+
 import argparse
 import json
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # 12 fills a 4x3 contact sheet in make-picker.py, which is how these are meant
 # to be compared. A text list of 12 is long; a grid of 12 is one glance.
 DEFAULT_TOP = 12
 
-# collationCount is "how many audiences Meta collated under this creative". A
-# value of 1 carries no more information than null: one audience is the floor,
-# not a signal. Treating 1 as data is what let a corpus of all-1s look ranked.
+# collationCount is how many copies of this creative Meta counts: "12 ads use this
+# creative and text". A value of 1 carries no more information than null: one is the
+# floor, not a signal. Treating 1 as data is what let a corpus of all-1s look ranked.
 NO_SIGNAL = (None, 0, 1)
+
+# Meta's public list of one page's live ads, most seen first. The page id goes last.
+MOST_SEEN = ("https://www.facebook.com/ads/library/?active_status=active&ad_type=all"
+             "&country=ALL&media_type=all&search_type=page&sort_data[direction]=desc"
+             "&sort_data[mode]=total_impressions&view_all_page_id=")
+
+# brand.co.uk, brand.com.mx: the ending is two words, so the brand stands before both.
+TWO_WORD_ENDINGS = {"co", "com", "net", "org", "gob", "gov", "edu"}
 
 
 def load(path: Path) -> dict:
@@ -69,40 +85,118 @@ def load(path: Path) -> dict:
     return data
 
 
-def sort_key(ad: dict):
-    """collationCount descending, then longest-running first.
+def came_sorted_by_copies(ads: list) -> bool:
+    """True when the list is in the API's own sort: most copies first, then newest.
 
-    startDate is YYYY-MM-DD; lexical order is chronological, so the earliest
-    string sorts first and that is the longest-running ad. A missing date sorts
-    last rather than crashing or silently winning.
+    That sort has lost Meta's order. A list in any other order kept it, most seen
+    first, and must not be sorted again.
+    """
+    def key(ad):
+        cc = ad.get("collationCount")
+        return (cc if isinstance(cc, (int, float)) else -1, str(ad.get("startDate") or ""))
+
+    keys = [key(a) for a in ads]
+    return all(a >= b for a, b in zip(keys, keys[1:]))
+
+
+def sort_key(ad: dict):
+    """For a list that lost Meta's order: collationCount descending, then longest-running.
+
+    Both are weak signs (see the top). A count of 1 says no more than null, so the two
+    sort alike. startDate is YYYY-MM-DD; lexical order is chronological, so the earliest
+    string sorts first and that is the longest-running ad. A missing date sorts last
+    rather than crashing or silently winning.
     """
     cc = ad.get("collationCount")
-    cc = cc if isinstance(cc, (int, float)) else -1
-    start = ad.get("startDate") or "9999-99-99"
+    cc = cc if isinstance(cc, (int, float)) and cc not in NO_SIGNAL else 0
+    start = str(ad.get("startDate") or "9999-99-99")
     return (-cc, start)
+
+
+def fold(text) -> str:
+    """Letters and digits only, with no accents and no case: "Café Nº 5" -> "cafeno5"."""
+    flat = unicodedata.normalize("NFKD", str(text or "")).casefold()
+    return "".join(c for c in flat if c.isalnum())
+
+
+def site_word(query: str) -> str | None:
+    """`brand` in https://shop.brand.co.uk/products. None when the query is no address."""
+    host = re.sub(r"^https?://", "", query.strip().lower())
+    host = re.split(r"[/?#]", host)[0].lstrip("@")
+    parts = [p for p in host.split(".") if p]
+    if " " in host or len(parts) < 2:
+        return None
+    if len(parts) > 2 and parts[-2] in TWO_WORD_ENDINGS:
+        return parts[-3]
+    return parts[-2]
+
+
+def page_group(page, query: str) -> int:
+    """0: the page has the name you searched. 1: its name holds it. 2: another page.
+
+    It sees a name, not a brand: a stranger with the same name lands in 0 or 1 too, so
+    the reader still checks the page.
+    """
+    name, typed, word = fold(page), fold(query), site_word(query)
+    short = fold(word) if word else typed
+    if name and name in (typed, short):
+        return 0
+    if any(len(q) >= 3 and q in name for q in (typed, short)):
+        return 1
+    if word and len(name) >= 4 and name in short:  # miraglowup.com is Mira Glow's address
+        return 1
+    return 2
+
+
+def most_seen_link(ad: dict) -> str | None:
+    """Meta's own list of this ad's page. The id is scraped, so only digits pass."""
+    page_id = str(ad.get("pageId") or "")
+    return MOST_SEEN + page_id if re.fullmatch(r"[0-9]+", page_id) else None
 
 
 def rank(data: dict, top: int) -> dict:
     ads = data.get("ads") or []
+    query = str(data.get("query") or "")
     usable = [a for a in ads if a.get("collationCount") not in NO_SIGNAL]
     signal_alive = bool(usable)
 
-    ordered = sorted(ads, key=sort_key)
+    if came_sorted_by_copies(ads):
+        ordered = sorted(ads, key=sort_key)
+        basis = "number of copies, then run length" if signal_alive else "run length only"
+    else:
+        ordered = list(ads)
+        basis = "Meta's own order, most seen first"
+
+    # Pages named like the search come first. The sort is stable, so the order above holds
+    # inside each group, and nothing is taken out: a third party running the brand's
+    # creative is signal.
+    def group(ad):
+        return page_group(ad.get("pageName"), query)
+
+    # A page called exactly as you typed goes before one that only has the address's word.
+    ordered.sort(key=lambda a: (group(a), fold(a.get("pageName")) != fold(query)))
+    groups = {group(a) for a in ads}
+    if len(groups) > 1:
+        basis += ", with the pages named like your search on top"
+    elif groups == {2} and query:
+        basis += ", and no page here has the name you searched"
     picks = ordered[:top]
 
+    # By id as well as name: six different pages can carry one name.
     pages = {}
-    for a in ads:
-        pages.setdefault(a.get("pageName") or "(unnamed page)", 0)
-        pages[a.get("pageName") or "(unnamed page)"] += 1
+    for a in ordered:
+        name = a.get("pageName") or "(unnamed page)"
+        page = pages.setdefault((name, str(a.get("pageId"))), {
+            "name": name, "ads": 0, "named": group(a) < 2, "mostSeen": most_seen_link(a)})
+        page["ads"] += 1
 
     return {
         "total": len(ads),
         "signalAlive": signal_alive,
         "withSignal": len(usable),
-        "basis": ("audience count, then run length" if signal_alive
-                  else "run length only"),
+        "basis": basis,
         "picks": picks,
-        "pages": pages,
+        "pages": sorted(pages.values(), key=lambda p: (not p["named"], -p["ads"])),
         "query": data.get("query"),
         "mediaType": data.get("mediaType"),
     }
@@ -114,7 +208,7 @@ def describe(ad: dict) -> str:
         bits.append(f"live since {ad['startDate']}")
     cc = ad.get("collationCount")
     if cc not in NO_SIGNAL:
-        bits.append(f"{cc} audiences")
+        bits.append(f"{cc} copies")
     if ad.get("isActive") is False:
         bits.append("no longer running")
     return ", ".join(bits) or "no dates reported"
@@ -122,7 +216,7 @@ def describe(ad: dict) -> str:
 
 def main() -> int:
     p = argparse.ArgumentParser(
-        description="Rank a competitor sweep and state the basis.")
+        description="Order a competitor sweep and state the basis.")
     p.add_argument("sweep", type=Path, help="the sweep.json written in step 3")
     p.add_argument("--top", type=int, default=DEFAULT_TOP,
                    help=f"how many to name (default {DEFAULT_TOP})")
@@ -147,27 +241,30 @@ def main() -> int:
     # The sample claim goes first: it is stronger than anything computed below.
     print(f"{r['total']} ads, and all {r['total']} are among Meta's "
           f"highest-impression ads for this query.")
-    print("(Meta publishes no per-ad impression number for commercial ads, so "
-          "there is no figure to quote.)")
+    print("(No number of views comes with them. An ad shown in the EU or the UK says on "
+          "its own Ad Library page how many people it reached.)")
     print()
-
-    if not r["signalAlive"]:
-        print("No audience-count data on any of these, so the ranking below is "
-              "run length only.")
-        print()
 
     print(f"Top {len(r['picks'])} by {r['basis']}:")
     for i, ad in enumerate(r["picks"], 1):
         print(f"  {i}. {ad.get('pageName') or '(unnamed page)'} — {describe(ad)}")
         print(f"     {ad.get('adLibraryUrl') or '(no library url)'}")
 
-    if len(r["pages"]) > 1:
-        print()
-        print("Pages running these — read them before you clone; a third party "
-              "running the brand's creative is signal, a same-name stranger is "
-              "not the brand:")
-        for name, n in sorted(r["pages"].items(), key=lambda kv: -kv[1]):
-            print(f"  {n:3d}  {name}")
+    print()
+    print("Pages running these — read them before you clone; a third party "
+          "running the brand's creative is signal, a same-name stranger is "
+          "not the brand:")
+    any_named = any(page["named"] for page in r["pages"])
+    for page in r["pages"]:
+        print(f"  {page['ads']:3d}  {page['name']}")
+        # When no page carries the name, any of them may be the brand, so all get a link.
+        if page["mostSeen"] and (page["named"] or not any_named):
+            print(f"       most seen first: {page['mostSeen']}")
+    print()
+    print("A link opens Meta's own public list of that page. The films and pictures on its "
+          "first five places are the ones the page shows the most. On a page with 20 live ads "
+          "or more, that is a far better sign of a winner than copies or age. Skip any marked "
+          "\"This ad has multiple versions\".")
 
     print()
     print("That is metadata, not craft. Nobody has watched these ads.")

@@ -15,7 +15,7 @@ Deliver in this order, no preamble:
 4. **CAST + STYLE LOCK** — the cast sheet text including the name and the terse
    tag, and the paragraph pasted into every prompt.
 5. **BEAT BOARD** — the table. At least one SYNC beat.
-6. **COST** — the `POST /v1/estimates` figures, announced in one line.
+6. **COST** — the `POST /v1/estimates` figures in one line, then wait for a yes.
 7. Then generate: cast sheet, all stills, **stop at the board gate**, clips, VO,
    music, composite the end card, assemble the voice mix, verify, caption, lay
    the bed with `music_mix.py`, and **read the captions against the script before

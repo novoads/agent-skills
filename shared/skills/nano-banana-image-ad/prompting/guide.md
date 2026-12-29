@@ -141,9 +141,10 @@ based on. Ask: "Use this, edit it, or start over?" Loop until approved.
 
 ### Phase 4: Price it
 
-`POST /v1/estimates` with `{"kind":"image","model":"nano-banana-pro","prompt":"<final>","numImages":<N>}`,
+`POST /v1/estimates` with `{"kind":"image","model":"nano-banana-pro","prompt":"<final>","numImages":<how many>}`,
 or `"model":"nano-banana-3"` when the run sends `--model nano-banana-3`: the estimate names the model the script sends.
-Free. Show the user `credits` and whether it fits their `balance`, and wait for an explicit yes.
+Free. Show the user `credits` and whether it fits their `balance`, end the line with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
+(N is three times the quote), and wait for an explicit yes.
 
 **Name the model**: the image schedules differ by more than 3×, so an estimate that forgot
 `model` prices `gpt-image-2.6-sunburst`, the API default, and understates this run. This is the **only** legitimate source of
@@ -154,8 +155,8 @@ rewrite rules in Phase 3 stay the real check: apply them before you price, not a
 
 Price the **assembled** prompt including the safety suffixes. The estimate body is strict: this
 run sends `kind`, `prompt`, `model`, `numImages`. `resolution` moves the price, but the script has
-no size flag and renders the default `2K`, so leave it off. It never sees `aspectRatio` or references, and neither changes the price. It
-also does not run moderation, so a priced prompt can still come back `422`.
+no size flag and renders the default `2K`, so leave it off. `aspectRatio` and references may go along, and neither changes the price. The estimate
+does not run moderation, so a priced prompt can still come back `422`.
 
 ### Phase 5: Generate
 
@@ -163,7 +164,7 @@ also does not run moderation, so a priced prompt can still come back `422`.
 ./skills/nano-banana-image-ad/scripts/generate_image.py \
   --prompt "<rewritten>" \
   --aspect-ratio <ratio> \
-  --n <N> \
+  --n <how many> \
   --image-ref <product.png> \
   [--image-ref <style-board.png>] \
   [--image-ref <character.png>] \
@@ -179,8 +180,8 @@ Each line on stdout is JSON for one image (`variant`, `path`, `job_id`, `width`,
 
 ### Phase 6: Confirm variants
 
-Show all paths and ask: "Use all / use these specific ones / regenerate / cancel." Open the
-output folder so the user can see them.
+Show all paths and ask: "Use all / use these specific ones / regenerate / cancel." A regenerate
+is a new charge: say its price and wait for a yes. Open the output folder so the user can see them.
 
 ### Phase 7: Hand off
 
@@ -197,8 +198,8 @@ Common Nano Banana defects + their fix prompts:
 - **Extra fingers / wrong limb count** → Add an explicit anatomy clause: "exactly two hands, five fingers each, anatomically correct arms, no extra limbs."
 
 **Retry cap: 2 regeneration attempts** (3 total including the first). Every retry is a fresh
-charge — there is no free re-roll — so keep the cap and report the extra credits at the end of
-the run. If defects remain after the cap, stop, show the best attempt, and ask the user how to
+charge, there is no free re-roll, and the Phase 4 yes covers it, because that line said the most
+the run can cost. Keep the cap and report the extra credits at the end of the run. If defects remain after the cap, stop, show the best attempt, and ask the user how to
 proceed.
 
 ## Out of scope — fail clearly

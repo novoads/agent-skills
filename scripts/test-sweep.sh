@@ -95,6 +95,63 @@ for q in ["arcads.ai", "Mr. Paid Social", "../../etc/passwd", "///", "", "a b/c"
 sys.exit(0)
 PY
 
+# S9 -- the key is read from .env, where setup saves it, but only when the variable is not set at
+# all: S2b sets it empty, and reading the file there would spend on a real account in a test.
+python3 - <<'PY' && ok S9 "the key comes from .env when the variable is unset, never when it is empty" || bad S9 "the key is read from the wrong place"
+import importlib.util, os, pathlib, sys, tempfile
+spec = importlib.util.spec_from_file_location("sw", pathlib.Path("scripts/sweep.py"))
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+with tempfile.TemporaryDirectory() as t:
+    root = pathlib.Path(t)
+    os.environ.pop("NOVOADS_API_KEY", None)
+    assert m.api_key(root) == ""
+    (root / ".env").write_text('# a comment\nOTHER=x\nNOVOADS_API_KEY="novo_file"\n')
+    assert m.api_key(root) == "novo_file"
+    os.environ["NOVOADS_API_KEY"] = ""
+    assert m.api_key(root) == ""
+    os.environ["NOVOADS_API_KEY"] = "novo_env"
+    assert m.api_key(root) == "novo_env"
+sys.exit(0)
+PY
+
+# S10 -- a missing video is SAID. Its poster lands beside it, and counting posters made three missing
+# videos print as 3/3, so a partial set would have been delivered as the whole one.
+python3 - <<'PY' && ok S10 "a poster and an old file never hide a missing video" || bad S10 "a shortfall can be hidden"
+import importlib.util, pathlib, sys, tempfile
+spec = importlib.util.spec_from_file_location("sw", pathlib.Path("scripts/sweep.py"))
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+ads = [{"adArchiveId": str(i), "media": {"kind": "video", "videoHdUrl": f"v{i}", "previewImageUrl": f"p{i}"}} for i in range(3)]
+m.post = lambda *a: (200, {"ads": ads, "creditsCharged": 6}, {})
+def fake(url, dest):
+    if url.startswith("v") and url != "v0":
+        return False
+    dest.write_bytes(b"x"); return True
+m.download = fake
+with tempfile.TemporaryDirectory() as t:
+    d = pathlib.Path(t) / "acme"; d.mkdir(); (d / "acme-old.mp4").write_bytes(b"x")
+    r = m.sweep_one("acme", "video", "ALL", 3, pathlib.Path(t), "k", "s")
+assert (r["landed"], r["expected"], r["failed"]) == (1, 3, ["1", "2"]), r
+sys.exit(0)
+PY
+
+# S11 -- a sweep whose answer never came is SAID, and never sent again by itself: it may have run and
+# been charged. One lost answer used to end the whole run with a Python error and no total.
+python3 - <<'PY' && ok S11 "a lost answer is said, and the sweep is not sent twice" || bad S11 "a lost answer breaks the run or is sent again"
+import http.client, importlib.util, pathlib, sys, tempfile
+spec = importlib.util.spec_from_file_location("sw", pathlib.Path("scripts/sweep.py"))
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+for err in (TimeoutError("late"), ConnectionResetError("dropped"), http.client.IncompleteRead(b"{", 9)):
+    sent = []
+    def lost(*a, **k):
+        sent.append(1)
+        raise err
+    m.urllib.request.urlopen = lost
+    with tempfile.TemporaryDirectory() as t:
+        r = m.sweep_one("acme", "video", "ALL", 3, pathlib.Path(t), "k", "s")
+    assert (r["ok"], r["code"], len(sent)) == (False, "no_answer", 1), (err, r, sent)
+sys.exit(0)
+PY
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

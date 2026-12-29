@@ -7,6 +7,8 @@ description: >-
 
 # Generate YouTube Thumbnail
 
+*On GitHub to read about it? This file is for your agent. [Start here](../../README.md).*
+
 A reusable workflow for creating YouTube thumbnails via Novoads' `POST /v1/images` with
 `nano-banana-pro` (or `nano-banana-3` when the user names Nano Banana 3), with proper character likeness and proven CTR formulas.
 
@@ -63,7 +65,7 @@ Chat paste ≠ file on disk.
 
 ## References — how many, and why it changed back
 
-**`nano-banana-pro` accepts up to 14 `referenceAssetIds` per generation**, which is fal's own
+**`nano-banana-pro` accepts up to 14 `referenceAssetIds` per generation**, which is the maker's own
 published ceiling for the `/edit` arm this workflow calls, confirmed by probe on 2026-08-03. This
 skill runs on `nano-banana-pro`, so the fork's original advice applies here unchanged; `nano-banana-3` takes 14 as well (the live spec, 2026-12-09).
 
@@ -122,7 +124,7 @@ Then pick the ones that will be cited — 5+ face angles for character work, up 
 ### 3. Price the batch and confirm (MANDATORY)
 
 ```bash
-curl -sS -X POST "$NOVOADS_BASE_URL/v1/estimates" \
+curl -sS -X POST "${NOVOADS_BASE_URL:-https://api.novoads.ai}/v1/estimates" \
   -H "Authorization: Bearer $NOVOADS_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"kind":"image","model":"nano-banana-pro","prompt":"<one composed prompt>","numImages":1}'
@@ -133,7 +135,9 @@ in the batch script (step 6), so the quote and the charge are for the same model
 
 It charges nothing, and it is the **only** legitimate source of a price. Multiply by the number of variations and
 show the user the total against their `balance` before firing anything. Wait for an explicit
-yes.
+yes. When the total is more than the balance, say what it costs, what the account holds and that
+nothing was charged, and give `topUpUrl` (or <https://novoads.ai/dashboard/billing>). Then wait:
+never offer fewer variations or a cheaper model on your own.
 
 Never quote a credit figure from memory, from `logs/novoads-api.jsonl`, or from
 `MASTER_CONTEXT.md` — there are no credit numbers written down anywhere in this repo, on
@@ -196,7 +200,7 @@ The script handles:
 - Image preprocessing (Lanczos to 1080px longest side, RGB JPEG)
 - **Upload once, reuse the assetIds for every prompt in the batch**
 - Each call blocks ~60–90s and returns the image; one still going after about 105 s answers `running` and the script polls it (API 2.39.0)
-- Bounded parallelism (4 in flight: the script's own cap, under the API's image queue of 12)
+- Bounded parallelism (4 in flight: the script's own cap, under the 12 images the API runs at once)
 - Per-run credit total from each response's `creditsCharged`
 
 ### 7. Review and present
@@ -252,12 +256,12 @@ With 1-2 face references the AI generalizes to "generic bearded man with glasses
 references from different angles it locks in the specific person. **Always use 5+ face references
 for character work.** For a series, use the rolling window described above.
 
-### Images queue at 12, not "as many as you like"
+### Twelve images run at once, and 36 more wait in line
 
-The API allows 12 concurrent image generations per organization, counted apart from video in
-both directions. A 13th in flight returns `429` with `details.reason: image_concurrency_limit`,
-and unlike a per-minute limit, **slowing your request rate does not help**; only a finishing job
-frees a slot. The batch script's cap of 4 in flight is its own choice, not the API's limit: it
+The API runs 12 images of an organization at once, counted apart from video in both directions. One
+past that is accepted, charged, answers `queued`, and starts by itself: the script polls it and never
+sends it again. Only when 36 already wait does a call answer `429` with
+`details.reason: image_concurrency_limit`, nothing charged: honor `Retry-After`. The batch script's cap of 4 in flight is its own choice, not the API's limit: it
 leaves room for other image calls the organization runs through the API.
 
 ### Do not blindly retry a failed generation

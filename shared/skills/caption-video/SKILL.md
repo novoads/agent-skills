@@ -59,6 +59,7 @@ Come here instead when the user:
 Hand-correcting the words is not a reason on its own: the API takes corrected
 words in `lines`, a list of `{ start, end, text }` in seconds. Invented brand names
 are the usual reason: read the words from `POST /v1/transcripts`, fix them, send them back.
+Both calls use credits: price them in one line and wait for a yes.
 
 ## When to use this skill
 

@@ -139,12 +139,15 @@ upload the local reference again and replace the id.
 
 ### F. Money
 
-One total, from one live `POST /v1/estimates`, before anything generates. That response
+One total, from live `POST /v1/estimates` calls (one for each picture model in the plan), and a yes to it before anything generates. End the
+line with the second tries: "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
+N is three times the total. That one yes covers them. That response
 already carries `balance` and `sufficient`, so the quote and the "can you afford it" answer
 are the same call, and there is no second question to ask. When the full set does not fit the
-balance, do not fail and do not hand the arithmetic back: recommend the subset that does fit,
-say which formats it covers, and keep it one decision. **A credit figure may never come from
-a markdown file**, including this one, which carries none.
+balance, say what it costs, what the account holds and that nothing was charged, and give
+`topUpUrl` (or <https://novoads.ai/dashboard/billing>). Then wait for them: never offer a
+subset, fewer images or a cheaper model on your own; if they ask for one, price it first.
+**A credit figure may never come from a markdown file**, including this one, which carries none.
 
 ---
 
@@ -199,7 +202,7 @@ the API answers `400`, deliberately, rather than reframing what you asked to pre
 (the photo at 4K), the photo in `imageAssetId`, and no `model` or `prompt`: the server writes
 the prompt. Reach for it when the user wants a still upscaled. Fields and refusals: the
 `novoads-api` skill's `reference.md`, section *`preset`*. Price it with `POST /v1/estimates`
-and the same `preset`; it can answer `running` like any image.
+and the same `preset`, and wait for a yes; it can answer `running` like any image.
 
 **An ad picture from a product photo is a prompt, never a `preset`.** `upscale` is the only
 `preset` since API 3.0.0: `image-to-ad` and `product-to-ad` were retired, and a call naming
@@ -323,19 +326,19 @@ This is the workflow inside any chat session where the user wants to make an ad:
    with the user's brand. Show the rewritten prompt and ask for approval.
 
 4. **Price it with a live estimate, and show the user.** `POST /v1/estimates` with
-   `{"kind":"image","model":"<model>","prompt":"<final prompt>","numImages":<N>}`. It charges nothing,
+   `{"kind":"image","model":"<model>","prompt":"<final prompt>","numImages":<how many>}`. It charges nothing,
    it returns `credits`, `balance` and `sufficient`, and **it is the only place a price may
    come from** — never quote a credit cost from memory, from a log file, or from
    `MASTER_CONTEXT.md`. Wait for explicit confirmation before generating. If `sufficient` is
-   false, say so and stop; the response carries `shortBy` and `topUpUrl`.
+   false, *F. Money* above says what to tell them; the response carries `topUpUrl`.
 
    Its `warnings` array is advice on the prompt and never a verdict: **a weak prompt prices,
    charges and renders exactly like a strong one**, so
    the template library is the real quality gate, and it is why a prompt here says "sunlit
    kitchen, soft window light from camera-left" rather than "cinematic kitchen".
 
-   Two things the estimate will not catch: it prices `numImages` but never sees
-   `aspectRatio` or `referenceAssetIds` (sending either is a `400 Unrecognized key`), and it
+   Two things the estimate will not catch: it looks up no picture, so a wrong id in
+   `referenceAssetIds` shows only at the call, and it
    does not run moderation — so a prompt the estimate blessed can still come back `422`.
 
 5. **Generate.** Run the matching `scripts/generate_image.py` with `--prompt`,
@@ -345,8 +348,8 @@ This is the workflow inside any chat session where the user wants to make an ad:
 6. **Visual QA.** Read each output image. Check for: garbled small text (most common
    gpt-image-2 failure), extra fingers / wrong limb count (Nano Banana failure), wordmark
    drift, wrong text count, UI proportion drift. Regenerate with a revised prompt if defective
-   (cap 2 retries). **Each retry is a fresh charge** — there is no free re-roll — so report the
-   extra credits at the end of the run.
+   (cap 2 retries). **Each retry is a fresh charge**, there is no free re-roll, inside the yes
+   *F. Money* got. Report the extra credits at the end of the run.
 
 7. **Hand off the image paths** to the user's separate `meta-ad-builder` skill — that's the
    skill that uploads to Meta, writes ad copy, clones page/ad-set/CTA, etc. The image-ad skills
@@ -368,9 +371,9 @@ The 10-phase workflow lives in `shared/skills/clone-image-ad/prompting/guide.md`
 - **Phase 8 (cross-model validation, optional)** — round-trip the same template through another model and document deltas in the `Model notes:` block.
 - **Phase 9-10 (document + save)** — append a new T<n> entry to `prompting/prompt-library.md` with the required structure.
 
-A clone run is many generations — the iteration cap alone allows four, plus the
-different-brand test and any cross-model check. **Estimate the whole run up front, not each
-call**, so the user approves a total rather than being asked six times.
+A clone run is many pictures — 4 to 9 when it makes the user's own ads, 2 to 7 when it makes a
+template. **Estimate the whole run up front, not each call**, so the user approves a total rather
+than being asked picture by picture.
 
 The library is append-only. New templates start at T43 — the next free number after the
 seeded T1-T39 and the T40-T42 added since.

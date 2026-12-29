@@ -16,7 +16,7 @@ Deliver in this order, no preamble:
    paragraph that will be pasted into every prompt.
 6. **BEAT BOARD** — the table, with the genre role assigned per beat. Word count
    per beat against the two-line ceiling. At least one SYNC beat.
-7. **COST** — the `POST /v1/estimates` figures, announced in one line.
+7. **COST** — the `POST /v1/estimates` figures in one line, then wait for a yes.
 8. Then generate: cast sheet, all stills, **stop at the board gate**, clips, VO,
    music, composite the end card, assemble the voice mix, verify, caption, lay
    the bed with `music_mix.py`, and **read the captions against the script before

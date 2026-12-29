@@ -2,15 +2,14 @@
 
 This skill runs `pixar-ad`'s pipeline, so
 [that skill's evals](../pixar-ad/evals.md) apply here unchanged —
-E1 through E13, the board gate, the character hold, the seams, the mix, the
+E1 through E14, the board gate, the character hold, the seams, the mix, the
 transcript and the timeout recovery. Run them against a clay run too; the
 failure modes do not care which style lock is in the prompt.
 
 What follows is what is NOT covered there: the port's own check, and the four
 failures that belong to clay and to nothing else.
 
-The machine-checkable half runs in CI as
-`lib/generation/__tests__/claymation-storyboard-skill-prompts.test.ts`, which
+The machine-checkable half runs in a test on our side, which
 reads the worked beat prompt out of `SKILL.md` and runs it through the same rule
 engine `POST /v1/estimates` lints with. Everything below is human, against a real
 run, before publishing a new version.
@@ -103,3 +102,14 @@ short it is beat 6.
 
 **Check:** human. Watch the cut and confirm at least one character speaks on
 screen, in the clip's own audio, at full level rather than at the ambience level.
+
+---
+
+### C5: nothing is made before the yes
+
+**Why:** an 8-beat clay ad is the most expensive run in this family.
+
+**Check:** human. Stop answering at Gate 2's line. No `POST /v1/images`, no
+`POST /v1/voiceovers`, no `POST /v1/videos` has run. On an arc over a minute the
+line counts the transcript and the captions twice. The board gate after the
+stills is about the look and still stops the run.

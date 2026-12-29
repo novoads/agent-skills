@@ -26,7 +26,7 @@ while IFS=$'\t' read -r id kind url; do
 done
 
 # THE RECONCILIATION. Count what is ON DISK, not what the loop thought it did.
-LANDED=$(find "$DIR" -name "$SLUG-*.mp4" -o -name "$SLUG-*.jpg" | wc -l | tr -d ' ')
+LANDED=$(find "$DIR" \( -name "$SLUG-*.mp4" -o -name "$SLUG-*.jpg" \) ! -name '*-poster.jpg' | wc -l | tr -d ' ')
 echo "downloaded $LANDED / $EXPECTED"
 [ -s "$DIR/.failed" ] && { echo "DEAD LINKS:"; cat "$DIR/.failed"; }
 [ "$LANDED" -lt "$EXPECTED" ] && echo "SHORTFALL — do NOT deliver these $LANDED as the full set"

@@ -224,16 +224,16 @@ in one go:
 
 | Estimate | Body |
 |---|---|
-| The opening | `{"kind":"hook"}`, or `{"kind":"hook","resolution":"1080p"}` when they asked for the bigger size (then price both) |
+| The opening | `{"kind":"hook"}`, or `{"kind":"hook","resolution":"1080p"}` when they asked for the bigger size |
 | The word check | `{"kind":"transcript"}`, the minimum, since no file exists yet |
 | The put-together | `{"kind":"assembly","clips":[{"assetId":…}],"aspectRatio":"9:16"}`, plus `"captions":{"preset":…}` when they chose them. The recording alone, since the opening does not exist yet; the real call is priced again before it is spent |
 | Music, if wanted | `{"kind":"music"}` |
 
 **Add the parts up and compare the total with the balance.** Each estimate answers only for its own
-call, so a balance that covers each part can still be short of the total. If it is, say by how much,
-give the link (the estimate's `topUpUrl`, or <https://novoads.ai/dashboard/billing>), offer the smaller
-size priced the same way if they asked for the bigger one, and spend nothing until the total is
-covered.
+call, so a balance that covers each part can still be short of the total. If it is, or a later price or call
+comes back short, say what it costs, what the account holds and that nothing was charged for it, and give
+the link (the estimate's `topUpUrl`, or <https://novoads.ai/dashboard/billing>). Then wait and spend nothing:
+never offer a cheaper or smaller version on your own; if they ask for one, price it first.
 
 Show each amount, the total, the balance and how many such ads it covers. One yes covers the whole
 plan, except a step the user changes. Never offer a price below the estimates, and never quote a
@@ -348,7 +348,7 @@ recording in their own editor.
 | `400`, `language` | The language is not offered. Say so; never swap it for one that passes |
 | `400`, `idempotency_key_mismatch` | The header key and the body key differ. Use one |
 | `401`, `403` | The key, or the plan: the section *Before anything* |
-| `402` | Not enough credits. Show the gap and the link. Do not retry |
+| `402` | Not enough credits, and nothing was charged. `details` carries `required`, `available`, `shortBy` and `topUpUrl`: Gate 2's rule for a short balance. Do not retry |
 | `409` | Read its message. The job is still running, its file is not stored yet, or the key is being accepted: wait, then send the same call again (with the same key where the call takes one). From `/transcripts`, a take with no speech in it: a missed take, step 6 |
 | `422` | The line was refused for its content. Rewrite it, or stop. Never send the same words again |
 | `429` | Wait `retryAfterSeconds`. Never loop |

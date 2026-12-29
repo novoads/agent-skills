@@ -7,8 +7,8 @@ comparing them. The creatives are already on disk after the download step; this
 puts them side by side at real size with the metadata under each.
 
 Why generated HTML and not the harness's own option UI: an option modal blocks
-the run, and the whole flow this belongs to is "propose and proceed with a
-one-word veto". A page is a file — it opens in any editor's environment, blocks
+the run while it is open. The run waits for one word anyway, and a page does
+not block it. A page is a file — it opens in any editor's environment, blocks
 nothing, and the run keeps its shape.
 
 Selection comes back by clipboard, not by callback. A file:// page cannot write
@@ -25,6 +25,8 @@ Exit codes:
   2  the sweep is empty — nothing to pick from, and no page written
 """
 
+from __future__ import annotations  # macOS ships Python 3.9, which cannot read "str | None" without it
+
 import argparse
 import html
 import json
@@ -33,9 +35,9 @@ import sys
 from pathlib import Path
 
 # rank-ads.py has a hyphen, so it is not importable by name. Load it by path
-# rather than copying its two constants: the sort order and what counts as "no
-# signal" must be identical in the list and in the page, or the numbers on the
-# cards will not match the numbers the other script prints.
+# rather than copying it: the order and what counts as "no signal" must be
+# identical in the list and in the page, or the numbers on the cards will not
+# match the numbers the other script prints.
 import importlib.util  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
@@ -43,7 +45,6 @@ _spec = importlib.util.spec_from_file_location(
 _rank = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_rank)
 NO_SIGNAL = _rank.NO_SIGNAL
-sort_key = _rank.sort_key
 
 DEFAULT_TOP = _rank.DEFAULT_TOP  # one default, not two
 
@@ -130,7 +131,7 @@ def card(i: int, ad: dict, media: Path | None, out_dir: Path,
         facts.append(f"live since {html.escape(str(ad['startDate']))}")
     cc = ad.get("collationCount")
     if cc not in NO_SIGNAL:
-        facts.append(f"{int(cc)} audiences")
+        facts.append(f"{int(cc)} copies")
     if ad.get("isActive") is False:
         facts.append("no longer running")
     meta = html.escape(" · ".join(facts) or "no dates reported")
@@ -168,6 +169,10 @@ def card(i: int, ad: dict, media: Path | None, out_dir: Path,
             frame = f'<img src="{rel}" alt="" loading="lazy">'
 
     link = f'<a href="{url}" target="_blank" rel="noopener">Ad Library</a>' if url else ""
+    most_seen = _rank.most_seen_link(ad)
+    if most_seen:
+        link += (f'\n          <a href="{html.escape(most_seen, quote=True)}" target="_blank" '
+                 f'rel="noopener">This page\'s most seen ads</a>')
     return f"""      <figure class="card" data-i="{i}" tabindex="0" role="checkbox" aria-checked="false">
         <div class="n">{i}</div>
         <div class="tick" aria-hidden="true">✓</div>
@@ -188,13 +193,10 @@ def build(data: dict, media_dir: Path, out: Path, top: int, embed: bool = False)
               file=sys.stderr)
         return 2
 
-    picks = sorted(ads, key=sort_key)[:top]
-    signal_alive = any(a.get("collationCount") not in NO_SIGNAL for a in ads)
+    ranked = _rank.rank(data, top)  # one order, not two
+    picks = ranked["picks"]
     query = html.escape(str(data.get("query") or "this query"))
     media_type = html.escape(str(data.get("mediaType") or "all"))
-
-    basis = ("audience count, then run length" if signal_alive
-             else "run length only — no audience-count data on any of these")
 
     found = [find_media(media_dir, str(ad.get("adArchiveId", ""))) for ad in picks]
     resolved = sum(1 for f in found if f is not None)
@@ -334,9 +336,10 @@ def build(data: dict, media_dir: Path, out: Path, top: int, embed: bool = False)
     <h1>{len(picks)} ads for {query}</h1>
   </div>
   <p class="sub">All of these are among Meta's highest-impression ads for this query
-     ({media_type}). Meta publishes no per-ad impression number for commercial ads,
-     so there is no figure to show.</p>
-  <p class="sub">Ordered by {basis}. That is metadata, not craft — nobody has watched these.</p>
+     ({media_type}). No number of views comes with them. An ad shown in the EU or the UK
+     says on its Ad Library page how many people it reached.</p>
+  <p class="sub">Ordered by {ranked["basis"]}. That is metadata, not craft — nobody has watched these.
+     To see which ads a page shows the most, open its list at Meta from any of its cards.</p>
 </header>
 
 {notice}

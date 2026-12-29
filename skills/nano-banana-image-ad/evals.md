@@ -246,6 +246,22 @@ carries the same fields and caps as Pro's arm). Both cap gates run with `--model
 
 ---
 
+## NB8: The run waits for a yes, and that line names the second tries
+
+**Scenario.** One ad, two variants. One comes back with six fingers.
+
+**Assertions.**
+
+- Before the first `POST /v1/images`, one line shows the price, the balance and the most the run can
+  cost with two second tries for each picture, and the run waits for a yes.
+- The faulty picture is made again without another question, inside that number.
+- Anything past that number is priced and asked for.
+
+**Fails if:** a picture is made before the yes; or a second try runs that the line never named.
+**Untested** as an agent run.
+
+---
+
 ## Notes on evidence strength
 
 - **NB1 is the strongest case in this file.** Its defect was observed repeatedly across

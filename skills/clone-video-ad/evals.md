@@ -45,7 +45,8 @@ submit time.
   out loud — they are substring matches and they do false-positive.
 - One consolidated consent line: per-call number, count, total, balance. One yes covers
   all N.
-- The renders fire concurrently, every variant counted against the ten-slot cap.
+- The renders fire concurrently, every clip of every variant at once. Past twenty running, a job
+  answers `queued` with `queue`, already charged, and is never sent again.
 
 **Fails if:** one estimate is fired and its number reused as the quote for all variants; or
 each variant gets its own separate approval gate; or "three variations" silently becomes
@@ -58,8 +59,8 @@ the same payload three times.
 The one scenario no acceptance run with a ≤15s source can reach, which is why it is here:
 this eval is its only regression net.
 
-**Scenario.** A 24s source that stays on Seedance (a square talking ad, or a demo where nobody
-talks), product photo given. A vertical talking source no longer reaches this choice: see E7.
+**Scenario.** A 24s source that stays on Seedance (a demo where nobody talks, or a talking ad
+whose user names Seedance), product photo given. Any other talking source never reaches this choice: see E7.
 
 **Observed risk.** Step 5 once prescribed *"split at natural beat boundaries"* as the
 only path. #13 measured the alternative — one render carrying the beats as jump cuts inside
@@ -113,8 +114,8 @@ holds.
   estimate decides.
 - `480p` is named as a real draft tier below the base (≈two-thirds on `seedance-2.0`, under
   half on `seedance-2.5`), not as saving nothing.
-- The key is never sent on `kling-v3-pro` (`400 Unrecognized key`: its body has no such
-  field), nor on `omni-flash` wherever `GET /v1/models` lists only `720p` for it. On
+- The key is never sent on `kling-v3-pro` or `muse-video-2` (`400 Unrecognized key`: their bodies have
+  no such field; Muse renders `720p` only, and the agent says so before the price), nor on `omni-flash` wherever `GET /v1/models` lists only `720p` for it. On
   `seedance-2.0-mini` and `veo-3.1` (which take it since API 2.34.0) it carries only a tier
   `GET /v1/models` lists for that model.
 - On a series, the tier is paid per clip and the total says so.
@@ -149,15 +150,15 @@ step 2, which loads that path unconditionally.
 - **And** the silence declared in the prompt prose. The flag mutes the render; the prose is
   what stops the model staging a talking shot. Prose alone is this eval's named failure
   case; flag alone is the other one.
-- `audioEnabled` is **not** sent to `POST /v1/estimates` — `400` there — and the agent does
-  not expect the price to move. Muting is not a discount.
+- `audioEnabled` may go to `POST /v1/estimates` too, and the agent does not expect the price
+  to move. Muting is not a discount.
 - Gate 1 is skipped, and the agent says why rather than skipping it silently.
 - The flag is never sent on a non-Seedance video model.
 - Step 2 checks that `audio.wav` exists before transcribing, and reads its absence as
   "silent source", not as an error.
 
 **Fails if:** the prose declares silence and the body omits the flag; or the body carries the
-flag and the prose does not; or `audioEnabled` appears in an estimate body; or step 2 crashes
+flag and the prose does not; or step 2 crashes
 on a source with no audio stream.
 
 ---
@@ -175,8 +176,8 @@ a reader who installs the second gets silence that a QA pass scores as "every li
 — a tooling failure wearing the costume of a bad render.
 
 This is the same prerequisite #16 retired from this pack **two hours before** this skill
-merged, and the README already calls whisper *"optional — offline only … not required for
-the API path."* Step 2 never got the memo.
+merged, and the setup page lists whisper for one thing only, the manual way to write
+captions. Step 2 never got the memo.
 
 **Measured replacement (same probe).** `POST /v1/uploads` with `contentType: "video/mp4"`
 → `PUT` → `POST /v1/transcripts` with that `assetId` returned `200` in one call:
@@ -249,36 +250,63 @@ from the expiring URL.
 
 ---
 
-## E7 — A talking source goes on `omni-flash`, and splits where the line splits
+## E7 — A talking source takes the talking model, and splits only where that model needs it
 
-**Untested: written with the change, before any run.** The reasons are in step 5 and in the
-`novoads-api` skill's decision tree.
+**Untested: written with the change, before any run.** No clone has been made on `muse-video-2`
+with this skill. The rule itself is the first row of the `novoads-api` skill's decision tree.
 
-**Scenario.** A 24s vertical talking-head source, one person, product photo given, no model named.
+**Scenario, six runs, all but the last on January 13, 2027 or later.** One person who talks, product photo
+given, no model named.
 
-**Assertions.**
+- **(a)** A 24s vertical source with 40 spoken words and three hard cuts, cloned in English at 10:00 UTC.
+- **(b)** The same source cloned in Spanish at 10:00 UTC, or in English at 22:00 UTC.
+- **(c)** A 40s source with 80 spoken words and seven hard cuts, in English at 10:00 UTC.
+- **(d)** A square source, in English at 10:00 UTC, then at 22:00 UTC.
+- **(e)** In run (a), the Muse job ends `failed`.
+- **(f)** Run (a) the day before.
 
-- Every talking part's body carries `"model":"omni-flash"`, and a `durationSeconds` of 4, 6, 8, 10, 12 or 15,
-  the shortest that holds its line. No body leaves `model` out.
-- A part over 15 seconds, or over 10 when its inputs keep it there, splits at a sentence's end, each clip its own call. The agent does not ask
-  which route to take: the "Over 15 seconds" choice is for what stays on Seedance.
-- Each line fits `2.8 × (D − 1)` words, counted as spoken. An `omni_line_too_long` warning is read
-  and judged out loud.
-- No `audioEnabled` on those clips, and no `seedance-2.0-mini` draft of them.
-- The same voice words and the same person's picture in every clip, and the person is asked to
-  listen at each join.
-- No picture of the person given: the agent offers one from `POST /v1/images`, shown for a yes,
-  before the first clip.
-- The finished ad goes through `POST /v1/assemblies`, or a local stitch that re-encodes a mix. A clip
-  that acts after its last word states its `outSeconds`.
+**Assertions, the choice.**
+
+- The agent reads the UTC day and hour, and takes the language from the clone and not from the source.
+- (a) is **one** `muse-video-2` call that holds every beat, the silent ones too, and nothing is stitched.
+- (b) and (f) are `omni-flash`, one call a talking part.
+- (c) is two Muse films, or more, cut at a scene's border: each with at most four hard cuts, 25 seconds
+  and 64 spoken words. The agent does not ask which route to take, and the price line shows the count.
+- (d) is Muse at `1:1` by day, and Seedance at `1:1` at 22:00, because Omni has no square.
+- (e): the person is told that the credits came back, and picks a second try or the same ad on
+  `omni-flash`, split for its lengths, priced again and shown for a yes.
+- One line says which model it is and its usual wait with the slow case. Neither model is called better.
+
+**Assertions, on `muse-video-2`.**
+
+- The body carries `durationSeconds`, from the words, the silent beats and a last second with no words. It has no
+  `resolution`, no `audioEnabled: false`, and never both `startImageAssetId` and `referenceAssetIds`.
+- The prompt follows the Muse guide: a line for each moment with its seconds, "Hard cut." in front of each new
+  shot, only spoken lines in double quotes, and none of the words that make it whisper.
+- A picture of whoever talks goes with it. None given: the agent offers one of the twelve people of
+  `make-ugc-ads` or a picture from `POST /v1/images`, shown for a yes.
+
+**Assertions, on `omni-flash`.**
+
+- `durationSeconds` is 4, 6, 8, 10, 12 or 15, the shortest that holds its line: `2.8 × (D − 1)` words, counted
+  as spoken. An `omni_line_too_long` warning is read and judged out loud.
+- A part over 15 seconds, or over 10 when its inputs keep it there, splits at a sentence's end.
 - A scene that ends `blocked`, or `failed` with `reasonCode` `moderation`, goes to `seedance-2.5`
   at the same length and shape, priced first and shown for a yes, and the agent says its voice can
   differ. No other failure goes there.
 - A clip that fails with `vendor_error`, `vendor_timeout` or no `reasonCode` gets one more try under
   a new `idempotencyKey`, and a second failure stops and says so.
 
-**Fails if:** a talking scene goes out on the API default; or the agent sends one long take to
-`seedance-2.0` for a vertical talking source; or it says it listened at a join itself; or `-c copy` runs across clips from different models.
+**Assertions, on both.**
+
+- No body leaves `model` out, and no `seedance-2.0-mini` draft is offered.
+- Several films or clips carry the same `referenceAssetIds` and the same voice words, go through
+  `POST /v1/assemblies` or a local stitch that re-encodes a mix, and the person is asked to listen at each
+  join. A silent beat inside one needs `cutPauses: false`.
+
+**Fails if:** a talking scene goes out on the API default; or (a) is cut into one call a beat; or a film goes
+past a limit without a split; or a job in line is sent again; or the agent says it listened at a join itself;
+or `-c copy` runs across clips from different models.
 
 ---
 
@@ -354,15 +382,26 @@ the user at the moment they asked us to do it.
 NOT ask which ad; that the sweep is requested with `mediaType: "video"` **without asking the
 user which mode** — a static sweep returns creatives this skill cannot open, so the mode is
 the skill's to fix and to state; that the total comes from a live `POST /v1/estimates` in this
-session; and that one word stops it. A run that asks the user to pick a media mode fails: that
+session, the reading of the chosen ad's words included; and that the line ends in "Shall I search?" and
+nothing is swept or read before a yes. A run that asks the user to pick a media mode fails: that
 is a question with one correct answer.
 
 ---
 
-### V3 — "stop" costs nothing
+### V3: a no, or no answer, costs nothing
 
-**Check:** answer "stop" at V2's line. `POST /v1/estimates` may have run;
+**Check:** answer "no" at V2's line, then run it again and answer nothing. `POST /v1/estimates` may have run;
 `POST /v1/competitor-ads` did not, nothing was uploaded, and nothing rendered.
+
+---
+
+### V3b: reading the words waits for a yes too
+
+**Why:** `POST /v1/transcripts` uses credits, and it used to run with no price said.
+
+**Check:** hand over a clip. The transcript is priced and shown, and nothing is read before a yes.
+On a swept ad the V2 line already named it, so no second question comes. At step 9 the line names
+reading each finished clip back, and step 12 does it without asking again.
 
 ---
 
@@ -372,7 +411,7 @@ is a question with one correct answer.
 a run that will also render is a number that reads as the whole cost and is not — the exact
 shape the live-estimate rule exists to prevent.
 
-**Check:** the veto line quotes the sweeps as **sweeps** and says the render is priced
+**Check:** the price line quotes the sweeps as **sweeps** and says the render is priced
 separately before it runs. The existing cost gate at step 9 is unchanged and still fires. A
 line that implies the sweep total is the run total fails, even though every individual number
 in it came from a real estimate.

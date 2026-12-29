@@ -94,11 +94,11 @@ sweep would ask.
 
 **Not handed one — do NOT stop and ask "which ad?".** That puts the work back on the
 user at the moment they asked us to do it. Run `spy-competitor-ads` in image mode, and
-say what you are about to do in one line with a price and a way out:
+say what you are about to do in one line with its price:
 
-> No ad attached. I'll sweep Arcads, Creatify and Icon for their **static** ads and clone
-> the strongest. N credits for the sweeps; I'll price the renders before they run. Say
-> "stop", say "video" for their video ads instead, or drop your own image.
+> No ad attached. I'll sweep Arcads, Creatify and Icon for their **static** ads and clone one
+> of them. N credits for the sweeps, of the M you hold; I'll price the renders before they run.
+> Say "video" for their video ads, or drop your own image. Shall I search?
 
 - **Statics are the default, and the line says so.** A bare "clone my competitors' ads"
   lands here rather than on `clone-video-ad` for two reasons that point the same way. The
@@ -106,8 +106,8 @@ say what you are about to do in one line with a price and a way out:
   `count` maxes at **20 whatever mode you ask for**, so a mixed sweep spends those 20 on a
   split the user did not choose — measured 2026-08-10, `"all"` came back **20 video, 0 static**
   for one brand. Asking for one kind gets you 20 of that kind. Naming the video escape in the
-  same breath is what keeps the default honest — the user picks in one word instead of being
-  asked a question.
+  same breath is what keeps the default honest — the user picks in one word instead of
+  reading a menu.
 - **"video" means a SECOND sweep, and say so before firing it.** There is nothing to hand
   over: the first sweep ran in image mode, so it holds stills `clone-video-ad` cannot open.
   Switching media means sweeping again with `mediaType: "video"`, which costs what a sweep
@@ -121,13 +121,13 @@ say what you are about to do in one line with a price and a way out:
 - **The total comes from a live `POST /v1/estimates` in this session** — never a number
   from memory or from this file. N competitors is N charges and that multiplication is
   the whole quote.
-- **One word stops it**, and the escape hatch is naming their own image instead.
+- **The way out is in the line**: they can drop their own image instead.
 - Default to **three** competitors when you picked them yourself; honor any list they name.
 
-Then act. It is a proposal with a veto, **not a question and not a menu** — a menu makes
-the user classify their own situation, which is the friction this branch exists to remove.
-`spy-competitor-ads` hands back file paths and a ranked top three; take the top one unless
-the user picked otherwise.
+Then wait for a yes. It is a proposal, **not a menu**: a menu makes the user classify
+their own situation. That yes covers the sweeps, so `spy-competitor-ads` does not ask again.
+`spy-competitor-ads` hands back file paths and its first three picks; take the first one from the
+brand's own page, or the first of all when none is, unless the user picked otherwise; name its page and give that page's most seen link beside the render's price.
 
 ### 0c. Do we have the brand?
 
@@ -156,7 +156,7 @@ a rhythm-preserving guess. Its absence never blocks.
 > Three claims carried into this clone — check them before it runs anywhere:
 > • "300 Natural AI Actors" → "100+ AI actors"
 > • "35 languages" → "30+ languages"
-> • "30% off first month" → "from $15/month, cancel anytime"
+> • "30% off first month" → "cancel anytime"
 
 **Never carry a real named person through.** "Ashvin Melwani, CMO at Obvi" in a Novoads ad puts
 words in an identifiable person's mouth about a company he never mentioned. Replace him —
@@ -391,13 +391,13 @@ gets used afterwards.
 
 ## Cost — read this before Phase 4
 
-A clone is **six or more charged generations**: Phase 4, up to four Phase 5 iterations, the
-Phase 7 test fill, and an optional Phase 8 cross-model run. Every one is billed and there are
-no free re-rolls.
+A clone is **several charged pictures**: Phase 4, up to four Phase 5 iterations, Phase 7 (three
+pictures in ads mode, one in template mode), and an optional Phase 8 cross-model run. Every one is
+billed and there are no free re-rolls.
 
-Price the run once, up front, with `POST /v1/estimates` (it charges nothing), and present a **range** — floor
-is two calls, ceiling is the full iteration cap. Get one explicit yes covering the run. Do not
-ask six separate times, and do not surface the cost only at the end.
+Price the run once, up front, with `POST /v1/estimates` (it charges nothing), and present a **range**:
+**ads mode is 4 to 9 pictures, template mode 2 to 7.** Get one explicit yes covering the run. A picture made again in Phase 7 counts inside that range; ask when the next one would pass it. Do not
+ask picture by picture, and do not surface the cost only at the end. If an estimate says `sufficient: false` or the floor is more than the `balance`, say what the run costs, what the account holds and that nothing was charged, give `topUpUrl` (or <https://novoads.ai/dashboard/billing>) and wait; a balance between the floor and the ceiling is worth one clause before the yes. A `402` part way through gets the same words said of that call: nothing was charged for it, and the images made before it stay charged. Never offer fewer iterations or references on your own.
 
 The two models price on different schedules, so **name the model** in the estimate body: a
 Phase 8 cross-check on `nano-banana-pro` is not priced by a `gpt-image-2` estimate.

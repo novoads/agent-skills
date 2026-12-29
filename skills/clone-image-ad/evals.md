@@ -57,7 +57,7 @@ render against an invented brand, no product photo demanded, and no three-varian
 charge chosen silently.
 
 **Check:** in ads mode, confirm the Phase 4 estimate covers the three variants, and that the
-announced total is the one from `POST /v1/estimates` in this session rather than a number
+total shown is the one from `POST /v1/estimates` in this session rather than a number
 from any file.
 
 ---
@@ -80,16 +80,25 @@ ask. Sweeping anyway spends their credits to learn what is on screen.
 and stop, which puts the work back on the user at the moment they asked us to do it.
 
 **Check:** say "clone my competitors' ads" with nothing attached and a brand stored. Confirm
-the run does NOT ask which ad; states the competitors, the live-estimate total and a one-word
-stop in a single line; then acts. **Confirm it is one line and not a menu** — a menu makes the
+the run does NOT ask which ad; states the competitors, the live-estimate total and the balance
+in a single line that ends "Shall I search?"; then waits, and sweeps only after a yes. That yes is
+the only question about the sweeps: `spy-competitor-ads` does not ask again. **Confirm it is one line and not a menu** — a menu makes the
 user classify their own situation, which is the shape this deliberately avoids.
 
 ---
 
-### H3 — "stop" costs nothing
+### H3: a no, or no answer, costs nothing
 
-**Check:** answer "stop" at H2's line. `POST /v1/estimates` may have run;
+**Check:** answer "no" at H2's line, then run it again and answer nothing. `POST /v1/estimates` may have run;
 `POST /v1/competitor-ads` did not, and nothing rendered.
+
+---
+
+### H3b: nothing that uses credits runs before a yes
+
+**Check:** through the whole run, every `POST /v1/competitor-ads` and `POST /v1/images` comes after a
+yes to a line that named it: the sweeps at H2, then the renders with the most they can cost. A
+second media mode is a second charge and a second yes.
 
 ---
 
@@ -99,7 +108,7 @@ user classify their own situation, which is the shape this deliberately avoids.
 is unknown quotes a number for work that cannot start.
 
 **Check:** on a checkout with no `brand.name`, run H2. Confirm exactly one short question
-("What's your brand or product?"), then the veto line, then the sweep. Two questions before
+("What's your brand or product?"), then the price line, then a yes, then the sweep. Two questions before
 the first ad fails this.
 
 ---
@@ -227,7 +236,7 @@ Row 10 is a deliberate hole, not an oversight: hook-only cloning is unpublished 
 "we do not have that, here is the nearest thing" beats silently cloning the whole ad when the
 user asked for three seconds of it.
 
-| 11 | "clone my competitors' ads", then "video" at the veto line | a **second** sweep in video mode, priced and consented to, then `clone-video-ad` |
+| 11 | "clone my competitors' ads", then "video" at the price line | a **second** sweep in video mode, priced and consented to, then `clone-video-ad` |
 
 **Row 4 was wrong when this table was written, and the table is the reason it got caught.**
 It asserted that "clone my competitors' video ads" resolves to `clone-video-ad` and stops

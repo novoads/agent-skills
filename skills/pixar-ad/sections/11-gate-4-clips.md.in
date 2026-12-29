@@ -1,8 +1,8 @@
 #! section: gate-4-clips
-#! title:   Gate 4: the clips in waves of ten, and the per-clip QA
+#! title:   Gate 4: the clips all at once, and the per-clip QA
 #! read:    after the operator approves the board
 #!
-## Gate 4 — the clips, in waves of ten
+## Gate 4 — the clips, all at once
 
 ```bash
 curl -sS -X POST https://api.novoads.ai/v1/videos \
@@ -14,11 +14,11 @@ curl -sS -X POST https://api.novoads.ai/v1/videos \
 
 Returns `202` with `jobId`, `status`, `creditsCharged` and `model`.
 
-**Submit in waves of at most ten.** Ten video generations may be in flight per
-organization; an eleventh comes back `429` with `error.details.reason` of
-`concurrency_limit`, which is a real refusal and not a queue. Every board of
-four to six beats is one wave. The stills are not
-part of that budget — images have their own ceiling of 12 — but they are chained
+**Submit every clip of the board at once.** Twenty videos of an organization run
+at once. One past that is accepted, charged, answers `queued` with `queue`, and
+starts by itself: never send it again. Only when 60 already wait does a call
+answer `429` (`concurrency_limit`), nothing charged. The stills are counted
+apart — 12 images at once, 36 more in line — but they are chained
 sequentially anyway, so it never comes up.
 
 **Write every jobId down the moment it comes back**, before you start waiting —

@@ -4,9 +4,9 @@
 nine-layer formula is the craft and is still the authority on *how a UGC prompt is
 written* — person, setting, skin realism, technical flaws, vibe. Read it first.
 
-**This shape is Seedance's:** a talking scene goes on `omni-flash` unless the ad is square, the
-scene needs `productSwap` or has animated characters, or the user names a model
-([SKILL.md](../../SKILL.md)).
+**This shape is Seedance's:** which model films a talking scene is the first row of the
+decision tree in [SKILL.md](../../SKILL.md). `muse-video-2` holds the whole ad in one call too, by
+[its own guide](../../../../shared/skills/muse-video-2/prompting/guide.md); `omni-flash` is one call a talking part.
 
 v2 answers a different question: **what shape should the ad be, and how many API calls
 does it take?** Everything here is about structure and mode. Where the two disagree —
@@ -155,7 +155,7 @@ here; they are an input to the next step, not scratch.
 - [ ] Label-hold clause present if the product carries printed text
 - [ ] Ratio restated in the prompt (`Vertical 9:16.`)
 - [ ] Invented or coined brand name spelled phonetically inside the quotes
-- [ ] Priced with a live `POST /v1/estimates`; warnings read and cleared
+- [ ] Priced with a live `POST /v1/estimates`, the number shown, and the user said yes; warnings read and cleared
 
 ---
 
@@ -174,7 +174,7 @@ base as input rather than replacing it:
 | Offer | Skill | Contract |
 |---|---|---|
 | B-roll cutaways | `broll-overlay` | Needs the base **and its transcript** (`POST /v1/transcripts` — one call, no local install; the *captions* endpoint still returns no text). **Overlays**, never extends: final duration equals the base's. A longer output means someone concatenated. |
-| Burned captions | novoads API `POST /v1/captions` | A new MP4 with subtitles burned in. |
+| Burned captions | novoads API `POST /v1/captions` | A new MP4 with subtitles burned in. Priced and shown for a yes. |
 | Music bed | `music-mix` | Track from `POST /v1/music` on the same key, or the user's own file. Mixed last, over the captioned cut. |
 
 Order matters: b-roll → captions → music. Music is genuinely last, because its script

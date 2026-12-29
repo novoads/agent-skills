@@ -13,9 +13,10 @@ description: >
 
 # Analyze video → reusable prompting template
 
-Someone found a video style they love. Your job is to deconstruct it into a reusable
-prompting template — a formula they can plug any product, person or setting into and get
-that same style back from `seedance-2.0`.
+*On GitHub to read about it? This file is for your agent. [Start here](../../README.md).*
+
+Someone found a video style they love. Deconstruct it into a reusable prompting template: a formula
+they can plug any product, person or setting into and get that style back from `seedance-2.0`.
 
 The output is **not** a single prompt. It is a **formula file** saved into
 `skills/novoads-api/prompting/prompt-library/`, built the way
@@ -24,9 +25,8 @@ option banks, rules, and a worked example, so the agent can generate unlimited p
 that style.
 
 **Nothing in steps 1 to 6 touches the API.** Frame extraction, transcription and analysis
-are local work on the user's own file: no calls, no credits. Only step 7, the optional test
-render, spends anything, and it runs through the two gates in [SKILL.md](../novoads-api/SKILL.md)
-like every other generation.
+are local work on the user's own file. Only step 7, the optional test render, spends anything, and
+it runs through the two gates in [SKILL.md](../novoads-api/SKILL.md).
 
 **There is a hosted alternative, and it is not the default.** `POST /v1/analyses` reads an
 uploaded ad into a structured breakdown (hook boundary, beat timeline, on-screen text,
@@ -40,8 +40,8 @@ with the price attached and let the user choose; never substitute it silently fo
 
 **The 15-second constraint is the whole design problem.** `seedance-2.0` and
 `seedance-2.0-mini` take any integer 4 to 15 seconds, and the reference video is usually
-30 to 60. Your template has to distil the style into what fits one 15-second clip, and say
-how to recreate the longer arc across a series of clips.
+30 to 60. Your template has to distil the style into what fits one 15-second clip, and say how to recreate the longer arc across a series of clips.
+**A style where someone talks** renders on another model: which one is the first row of the decision tree in [novoads-api](../novoads-api/SKILL.md), "the talking model" below. On `muse-video-2` one film holds up to 25 seconds, 64 spoken words and four hard cuts; on `omni-flash` it is one call a talking part. Write the template so its beats fit either.
 
 ## Dependencies
 
@@ -416,12 +416,12 @@ The template is the deliverable; this step only proves it. It runs the full sequ
    ```
 
    Swap `referenceAssetIds` for `startImageAssetId` if that is the template's mode. Never
-   both. A template where someone talks renders on `omni-flash` instead: `durationSeconds` the shortest of the lengths `GET /v1/models` lists that holds its line (4, 6, 8, 10, 12 or 15 today; 12 and 15 from text, 1 to 3 pictures or a first frame alone), and no mini draft (*A scene where someone talks* in the [Omni guide](../../shared/skills/gemini-omni-flash/prompting/guide.md)). Returns `202` with `jobId` and `creditsCharged`.
+   both. A template where someone talks renders on the talking model instead, with no mini draft: `durationSeconds` from the words (*Script length → duration* in `novoads-api`), the prompt by that model's guide ([Muse](../../shared/skills/muse-video-2/prompting/guide.md), or *A scene where someone talks* in the [Omni guide](../../shared/skills/gemini-omni-flash/prompting/guide.md)). Returns `202` with `jobId` and `creditsCharged`.
 
 5. **Poll** `GET /v1/generations/{jobId}` every 15 seconds until a **terminal** status —
    `succeeded`, `failed`, `blocked` or `canceled`. Not until `succeeded`: a loop waiting
    for success never returns on a job that died. `seedance-2.0` usually takes 3 to 8
-   minutes, most often around 5; `seedance-2.0-mini` 2 to 3.
+   minutes, most often around 5; `seedance-2.0-mini` 2 to 3; the talking model's wait is in `novoads-api` §5.
 
 6. **Download** `GET /v1/generations/{jobId}/watch`, save under
    `outputs/<descriptive-subfolder>/`, and open the folder so the user can watch it.
@@ -439,8 +439,8 @@ sequence:
 
 1. Upload the product photo: `POST /v1/uploads`, then PUT the bytes to `uploadUrl` with its `headers` byte for byte. The `assetId` is ready once the PUT answers `200`, nothing to poll; reuse it across calls.
 2. Price it: `POST /v1/estimates` with `kind: "video"`, `model`, `durationSeconds`,
-   `prompt`. It charges nothing, it is mandatory, and it is the only source of a price — show the number out loud
-   before spending.
+   `prompt`. It charges nothing, it is mandatory, and it is the only source of a price: show the number
+   beside the balance and wait for a yes.
 3. Confirm the spoken line with the user if the clip speaks (`SKILL.md` gate 1).
 4. Generate: `POST /v1/videos`
 
@@ -455,13 +455,13 @@ sequence:
 }
 \```
 
-   `startImageAssetId` instead if that is this formula's mode — never both, that is a `400`. Where someone talks: `"model": "omni-flash"` and `durationSeconds` the shortest of the lengths `GET /v1/models` lists that holds its line (4, 6, 8, 10, 12 or 15 today; 12 and 15 from text, 1 to 3 pictures or a first frame alone); a longer part splits (the `novoads-api` skill's decision tree).
+   `startImageAssetId` instead if that is this formula's mode — never both, that is a `400`. Where someone talks, `model` is the one that the first row of the `novoads-api` skill's decision tree gives (`muse-video-2` or `omni-flash`), `durationSeconds` comes from the words (its *Script length → duration*), and the prompt follows that model's guide.
 
 5. Poll `GET /v1/generations/{jobId}` every 15s until a terminal status, then download from
    `GET /v1/generations/{jobId}/watch`.
 
-Every clip in a series is its own call and its own charge. Ten generations per
-organization may be in flight at once (API 2.51.0).
+Every clip in a series is its own call and its own charge. Twenty videos run at once; one past
+that is charged, answers `queued`, and starts by itself: never send it again.
 ```
 
 ## Related files
@@ -470,7 +470,7 @@ organization may be in flight at once (API 2.51.0).
   a generated video for the user's product instead of a template file.
 - [scripts/extract-frames.sh](scripts/extract-frames.sh) — frame and audio extraction,
   shared by both skills.
-- [seedance-2.md](../novoads-api/prompting/prompt-library/seedance-2.md) — the platform guide every generated template defers to. The other live video models carry their own grids, and you need one the moment a template targets them rather than Seedance: [veo-3-1.md](../novoads-api/prompting/prompt-library/veo-3-1.md) when the user names Veo or the shot has to evolve over its runtime (it takes no `referenceAssetIds`), [kling-3.md](../novoads-api/prompting/prompt-library/kling-3.md) for `kling-v3-pro` (vendor craft; the body is in reference.md), and [the Omni Flash guide](../../shared/skills/gemini-omni-flash/prompting/guide.md) for `omni-flash`; `wan-3.0` has no guide here, so its grid is the `POST /videos` table in [reference.md](../novoads-api/reference.md). A template whose first spoken word has to land immediately goes on `omni-flash` like any talking clip, with its opening checked and trimmed if it opens quiet; [sora-2.md](../novoads-api/prompting/prompt-library/sora-2.md), the model that measured none, was removed from the API in 2026-09 and is kept as history.
+- [seedance-2.md](../novoads-api/prompting/prompt-library/seedance-2.md) — the platform guide every generated template defers to. The other live video models carry their own grids, and you need one the moment a template targets them rather than Seedance: [veo-3-1.md](../novoads-api/prompting/prompt-library/veo-3-1.md) when the user names Veo or the shot has to evolve over its runtime (it takes no `referenceAssetIds`), [kling-3.md](../novoads-api/prompting/prompt-library/kling-3.md) for `kling-v3-pro` (vendor craft; the body is in reference.md), [the Muse guide](../../shared/skills/muse-video-2/prompting/guide.md) for `muse-video-2`, and [the Omni Flash guide](../../shared/skills/gemini-omni-flash/prompting/guide.md) for `omni-flash`; `wan-3.0` has no guide here, so its grid is the `POST /videos` table in [reference.md](../novoads-api/reference.md). A template whose first spoken word has to land immediately goes on the talking model like any talking clip, with its opening checked and trimmed if it opens quiet; [sora-2.md](../novoads-api/prompting/prompt-library/sora-2.md), the model that measured none, was removed from the API in 2026-09 and is kept as history.
 - [ugc-selfie-style.md](../novoads-api/prompting/prompt-library/ugc-selfie-style.md) — the cross-model UGC guide. Its *Core principles* transfer to Seedance; its per-model formulas do not — never port one across by find-and-replace.
 - [../../SKILL.md](../novoads-api/SKILL.md) — the call sequence, the two gates, polling, download.
 - [../../reference.md](../novoads-api/reference.md) — every endpoint, field, limit and error code.

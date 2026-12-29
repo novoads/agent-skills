@@ -27,11 +27,12 @@ memory.
 1. User describes the influencer in plain English (e.g., "20-year-old female redhead").
 2. Agent expands the description into a detailed visual prompt (Step 1).
 3. Agent presents the expanded prompt for user review (Step 2).
-4. **Generate 1 hero front portrait** with gpt-image-2 (Step 3).
-5. **User approves the hero image** — do NOT skip this step.
-6. **Generate 9 remaining angles** using the hero + up to 3 prior angles as `referenceAssetIds` (Step 4 — note the 4-ref cap).
-7. **QA all images** (Step 5).
-8. **Save to `references/influencers/`** using the naming convention (Step 6).
+4. **Price the run and get an explicit yes** (Cost, below). Nothing is made before it.
+5. **Generate 1 hero front portrait** with gpt-image-2 (Step 3).
+6. **User approves the hero image** — do NOT skip this step.
+7. **Generate 9 remaining angles** using the hero + up to 3 prior angles as `referenceAssetIds` (Step 4 — note the 4-ref cap).
+8. **QA all images** (Step 5).
+9. **Save to `references/influencers/`** using the naming convention (Step 6).
 
 ## Step 1: Expand the user's description
 
@@ -108,7 +109,7 @@ Once the hero is approved:
    - `model`: `gpt-image-2`
    - `referenceAssetIds`: the array per step 2 above (max 4)
    - The angle-specific prompt
-5. **Images queue at 12.** Fire at most 4 at a time: that is this recipe's own cap, not the API's limit. A 13th in flight returns `429` with `details.reason: image_concurrency_limit`, and unlike a per-minute limit, slowing down doesn't help; only a finishing job frees a slot.
+5. **Twelve images run at once.** Fire at most 4 at a time: that is this recipe's own cap, not the API's limit. One past the 12 waits in line: it is charged, answers `queued`, and starts by itself, so never send it again. Only when 36 already wait does a call answer `429` with `details.reason: image_concurrency_limit`, nothing charged: wait the `Retry-After`.
 6. QA each per the Step 3 checklist.
 
 ### The 10 angles (same as Nano Banana version)
@@ -163,14 +164,15 @@ This workflow is **10 generations minimum**, plus QA retries (~2 per sheet is ty
 ~1 on Nano Banana, because identity drift needs more correction). Price it first:
 
 ```bash
-curl -sS -X POST "$NOVOADS_BASE_URL/v1/estimates" \
+curl -sS -X POST "${NOVOADS_BASE_URL:-https://api.novoads.ai}/v1/estimates" \
   -H "Authorization: Bearer $NOVOADS_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"kind":"image","model":"gpt-image-2","prompt":"<the hero prompt>","numImages":1}'
 ```
 
-Multiply by 10, present the total against the user's `balance`, and get one explicit yes for the
-run. The estimate charges nothing and is the **only** legitimate source of a price — **not**
+Multiply by 10 and present the total against the user's `balance`. Say the second tries in the same
+line: up to 2 for each picture, so the most it can cost is three times that total. Get one explicit
+yes for the run. The estimate charges nothing and is the **only** legitimate source of a price — **not**
 `logs/novoads-api.jsonl` and **not** `MASTER_CONTEXT.md`. Neither holds credit numbers; the log
 is observability only.
 

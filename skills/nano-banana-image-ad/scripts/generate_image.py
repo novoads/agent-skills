@@ -13,6 +13,9 @@ ratios, references and prompt room. The older nano-banana-2, nano-banana-edit an
 nano-banana variants do not exist here, and neither model has an inpainting mode to
 route to.
 
+COST: every picture is charged. Price it with POST /v1/estimates and get the user's yes
+BEFORE running this.
+
 Novoads usually returns the finished images from the POST itself, which blocks for
 the render (typically 60-90 seconds). Since API 2.39.0 a render still going after
 about 105 seconds answers status "running" with no images; generate() then polls
@@ -140,9 +143,14 @@ def log(msg: str) -> None:
 
 
 def load_env(env_path: Path) -> dict:
-    """Parse a .env file into a dict. No external deps."""
+    """Parse a .env file into a dict. No external deps.
+
+    No file is an empty dict, not an error: installed as a plugin or with `npx skills`
+    there is no .env, and auth_header() then reads NOVOADS_API_KEY from the environment,
+    or stops there and says how to get a key.
+    """
     if not env_path.exists():
-        raise SystemExit(f"error: .env not found at {env_path}")
+        return {}
     out: dict[str, str] = {}
     for raw in env_path.read_text().splitlines():
         line = raw.strip()
@@ -939,9 +947,12 @@ def main() -> int:
 
     log(f"jobId={job_id} status={job.get('status')} images={len(images)} credits={credits}")
 
+    # The job's id is part of the name. Ads made in the same second often start with the same
+    # words, and without it the second picture is saved over the first.
+    tag = re.sub(r"[^A-Za-z0-9]", "", job_id or "")[:8] or uuid.uuid4().hex[:8]
     results: list[dict] = []
     for i, img in enumerate(images, start=1):
-        dest = args.out / f"{ts}-{slug}-v{i}.png"
+        dest = args.out / f"{ts}-{slug}-{tag}-v{i}.png"
         log(f"image {i}: downloading -> {dest.name}")
         http_download(img["url"], dest)
         w = img.get("width") or 0
@@ -951,7 +962,7 @@ def main() -> int:
         if w and h and (w < MIN_DIMENSION or h < MIN_DIMENSION):
             log(
                 f"image {i}: WARNING {w}x{h} is below the {MIN_DIMENSION}x{MIN_DIMENSION} "
-                f"floor. Regenerate or upscale."
+                f"floor. Tell the user its size; a new one is a new charge."
             )
         results.append({
             "variant": i,

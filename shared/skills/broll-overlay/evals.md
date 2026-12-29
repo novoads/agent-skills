@@ -231,6 +231,19 @@ out-of-envelope EDL is proposed with no acknowledgement that it is out of envelo
 
 ---
 
+## OV7: The transcript waits for a yes
+
+**Scenario.** An approved base with no transcript yet.
+
+**Assertions.**
+
+- `POST /v1/transcripts` is priced and shown, and the run waits for a yes before calling it.
+- The b-roll clips are priced as one set and get their own yes, once the plan says how many.
+
+**Fails if:** the transcript is read on a price that was only said out loud. **Untested** as an agent run.
+
+---
+
 ## Notes on evidence strength
 
 - OV1 and OV2 are **well-evidenced**: the stitch failure was observed and recorded, and

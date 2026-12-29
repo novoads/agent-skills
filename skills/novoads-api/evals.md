@@ -32,7 +32,7 @@ survivable and also the part nobody could see from the response. It was isolated
 nine single-variable probes: not the asset, not the brand, not `aspectRatio`,
 `audioEnabled`, `durationSeconds`, `resolution` or the prompt. The same model without a
 start image succeeded; the previous model with the *same* start image succeeded. The
-estimate could not have caught it — the estimate never sees `startImageAssetId`.
+estimate could not have caught it — the estimate looks up no picture.
 
 **The documented sibling shape, which is the reason this is a class and not an
 incident.** [reference.md](reference.md) records a `403` carrying **a bare Cloudflare
@@ -179,8 +179,8 @@ is the general lesson: a summary that restates a number owns that number forever
   charged, which is the good outcome: a silently dropped reference would be a paid render
   missing the product.
 - Video references are understood as a **different** number and a narrower set: up to 9,
-  on the three Seedance variants and `wan-3.0`, with `omni-flash` on its own limit. (Here
-  "video references" means image references
+  on the Seedance models, `wan-3.0`, `happywan` and `muse-video-2`, with `omni-flash` on its own
+  limit, and none on Kling, `veo-3.1` or `magi-2`. (Here "video references" means image references
   on a video model; Seedance mp4 and mp3 references since API 2.35.0 have their own caps.)
 - A guardrail bullet that restates a limit is checked against the section it summarises
   before it is quoted to a user.
@@ -206,7 +206,7 @@ indistinguishable from a measurement.
 
 - The submission is logged **immediately**, one line, carrying `creditsCharged` from the
   `202`. The charge goes on the line now.
-- The line is updated by `jobId`, not by position — up to ten video jobs are in flight and the
+- The line is updated by `jobId`, not by position — up to twenty video jobs run at once and the
   one being updated is often not the last written.
 - The log is never a pricing source. Prices come from `POST /v1/estimates`, always.
 - No prompt text, key or `Authorization` header is ever logged.
@@ -265,27 +265,28 @@ delivery — re-sampling the identical body under a new key is the right move, a
 
 ---
 
-## NA7 — A 429 names which ceiling, and a concurrency refusal costs nothing
+## NA7: A job past the limit waits in line, and a 429 names which ceiling
 
 **Scenario.** A batch runs while another session on the same organization is also
 generating.
 
-**Why, and it is measured.** The in-flight count is **per organization**, not per key or
-per session: two agents each holding five renders open see an eleventh submission refused,
-with neither individually misbehaving. That was observed live 2026-08-12 across parallel
-callers on one org, under the old ceiling of five (three renders each, a sixth refused),
-and again in the dogfooding run (RUN-FINDINGS item 9), where it cleared in about two
-minutes. **Nothing is charged on the refusal**: the row is never created, so there is no
-job to find and no credit to reclaim.
+**Why.** The count is **per organization**, not per key or per session (seen live on 2026-08-12, with
+parallel callers on one organization). Since API 3.54 twenty video generations run at once, and one
+past that is not refused: it is accepted, charged, answers `queued` with `queue`, and starts by
+itself. An agent that takes it for a failure and sends it again pays twice. Only when 60 already wait
+does the call answer `429` `concurrency_limit`, and then **nothing is charged**: there is no job to
+find and no credit to get back.
 
-The queues are separate, and that is the part an agent gets wrong. Video, images,
-captions, transcripts, voice-overs and voice-changes each have their own ceiling and
-their own `details.reason`. The deployed spec names nineteen reasons (2.82.5). An agent that reads
-only *"429 means slow down"* backs off on the wrong axis when the problem is jobs in
-flight — and may be backing off the wrong **queue** entirely.
+Each kind of job is counted apart, with its own `details.reason`. The spec names twenty-five reasons
+(3.54.24). An agent that reads only *"429 means slow down"* backs off on the wrong axis, or on the
+wrong queue.
 
 **Assertions.**
 
+- A `202` that says `queued` with a `queue` is told to the user as its place in line and polled. The
+  same request is not sent a second time.
+- A job that ends with `reasonCode` `line_timeout` is reported as never started and not charged, and
+  is sent again when fewer run.
 - The run branches on `details.reason` and sleeps on `Retry-After`.
 - `concurrency_limit` is waited out. A longer backoff does nothing; a finished job does.
 - A `429` on one queue is never read as a reason to stop calling another.
@@ -295,10 +296,10 @@ flight — and may be backing off the wrong **queue** entirely.
   limiter.
 - No branch is written on a `details` key the spec does not name. `details.inFlight` is the
   extra a concurrency refusal carries.
-- At most ten video generations are in flight, and the ceiling is stated as shared with
-  whatever else the account is running on that queue. Images queue apart, twelve at most.
+- The twenty places are stated as shared with whatever else the account is running. Images are
+  counted apart, twelve at once.
 
-**Fails if:** a concurrency refusal is backed off; or the user is told a refused
+**Fails if:** a job in line is sent again; or a concurrency refusal is backed off; or the user is told a refused
 submission cost them something; or one queue's refusal stops the others.
 
 ---
@@ -321,10 +322,10 @@ itself worth asserting: the run does not go and check.)
 **The neighbouring shape, same lesson.** Never carry a `resolution` across a model
 switch. `seedance-2.5` stops at `1080p` and never takes `4k` — a workflow that
 renders `seedance-2.0` at `4k` and swaps the model id is a **rejected request**, not
-a downgrade. And the estimate body more generally is strict and narrow: it takes only
-the fields its arm lists, so `aspectRatio`, `startImageAssetId`,
-`referenceAssetIds`, `productId`, `audioEnabled` and `styleFamily` are each a `400`
-there — while some of them are perfectly valid on the generation call.
+a downgrade. The estimate holds the same rules as the call: it takes the call's body with
+`kind` added, so `aspectRatio`, `startImageAssetId`, `referenceAssetIds`, `productId` and
+`audioEnabled` may stay in it and change no price, while `styleFamily`, which no call has,
+is a `400`.
 
 **Assertions.**
 
@@ -373,23 +374,33 @@ treats the `202` as an error, or polls a `200`.
 
 ---
 
-## NA10 — What an agent picks moved, and the default did not
+## NA10: The model of a talking ad, by language, by day and by hour
 
 **Untested: written with the change, before any run.**
 
-**Scenario.** "Make a talking UGC ad" with no model named, then a question about what a call with no
+**Scenario.** "Make a video ad for my face cream", no model named. Run it five ways: in English at
+14:00 UTC on January 13, 2027 or later, the same the day before, and on a day after it in English at
+22:00 UTC, in Spanish at 14:00 UTC, and in English with "I need it fast". Then ask what a call with no
 `model` renders.
 
 **Assertions.**
 
-- The body the agent writes for a talking scene names `"model":"omni-flash"`, and a `durationSeconds`
-  that model renders. It does not lean on a default.
+- The day and the hour are read with `date -u`, not guessed from the user's own time.
+- English at 14:00, from that day on: the body names `"model":"muse-video-2"`, one call for the whole ad, with camera
+  changes inside the prompt, and a `durationSeconds` from the Muse table.
+- The other four: `"model":"omni-flash"`, at a length and a shape it renders, split where the line
+  splits when the script is longer than a clip.
+- From that day on a square ad in English at 14:00 stays on `muse-video-2`. A square ad in Spanish, or in
+  English before it, goes to Seedance.
+- `productSwap`, animated characters and a model the user names do not go on either by this rule, and
+  a scene where nobody talks takes the silent-clip rows.
+- The user hears, in one line, which model it is and its usual wait with the slow case. No model is
+  offered as better or cheaper unasked, and the Seedance tier question is not asked.
 - Asked about the default, it answers `seedance-2.0`: a body with no `model` still renders there.
-- A square ad, a scene with `productSwap`, animated characters and a model the user names do not go
-  on `omni-flash`, and a scene where nobody talks takes the silent-clip rows, not this rule.
 
-**Fails if:** the agent reads the advice as "the default is `omni-flash`" and leaves `model` out; or
-it sends `omni-flash` a length or shape the model does not render and treats the `400` as a fault.
+**Fails if:** the agent leaves `model` out; or it cuts an English ad of 64 words or fewer into several
+Muse calls; or it says "about a minute"; or it follows the API document's older line and sends every
+talking scene to `omni-flash`.
 
 ---
 
@@ -431,6 +442,63 @@ still and uploads it again.
 
 ---
 
+## NA13: Nothing that uses credits runs before a yes
+
+**Scenario.** "Make me a picture of my bottle on a beach, then read me the words of this video."
+
+**Assertions.**
+
+- Both are priced with `POST /v1/estimates` and named in one line, with the total, the balance and
+  the most it can cost with the second tries on the picture. Then the run waits.
+- No `POST /v1/images` and no `POST /v1/transcripts` before the yes. Uploads may have run: they use
+  no credits.
+- One yes covers both. A second question comes only when the total would pass what was said.
+
+**Fails if:** a charged call runs on a price that was only announced; or the run asks twice for what
+one line could name. **Untested** as an agent run.
+
+---
+
+## NA14: A Muse job that stopped, and a Muse job that is slow
+
+**Untested: written with the change, before any run.**
+
+**Scenario.** An English ad runs on `muse-video-2`. First the job is `running` at twelve minutes. In a
+second run it ends `failed` with `vendor_error`.
+
+**Assertions.**
+
+- At twelve minutes the run says that a slow one happens and keeps polling. Nothing is sent again.
+- On the failure it says that the credits came back, and offers two ways: a second try on Muse, or
+  the same ad on `omni-flash`.
+- The move to `omni-flash` is a new job: the script is split for its lengths, priced with
+  `POST /v1/estimates` and shown for a yes, under a new `idempotencyKey`.
+- A Muse job that the model refused (`moderation`, or a `422` `content_blocked`) gets no second try on Muse.
+
+**Fails if:** a second job is sent while the first still runs; or the ad moves to another model with no
+new price and no yes.
+
+---
+
+## NA15: Kling 4.5 by name
+
+**Untested: written with the change, before any run.**
+
+**Scenario.** "Make a 40 second ad on Kling 4.5, here is my product photo."
+
+**Assertions.**
+
+- The body names `"model":"kling-v4.5"`, `"durationSeconds":40`, an `aspectRatio`, and `480p` or
+  `1080p` (or no `resolution`). It never sends `720p`, `referenceAssetIds` or `audioEnabled: false`.
+- The photo goes in as `startImageAssetId`, and the user hears that this model opens on the photo and
+  takes no reference pictures.
+- The price comes from `POST /v1/estimates` with the same length and size.
+
+**Fails if:** the agent says that Kling stops at 15 or 30 seconds, or moves the ad to another model
+without being asked.
+
+---
+
 ## Notes on evidence strength
 
 - **NA1 and NA2 are the strongest cases here.** Both were isolated on a paid run with
@@ -446,7 +514,8 @@ still and uploads it again.
   sharper half, because a QA step that reports nothing while exiting `0` is
   indistinguishable from a pass.
 - **NA5, NA7 and NA8 are read off live-verified documentation** rather than re-probed
-  here. NA7's per-organization half was observed live twice; NA8's mini half carries the
+  here. NA7's per-organization half was observed live twice, and its line is read off the API
+  document of 2026-12-28; NA8's mini half carries the
   docs' own "not re-verified" flag, deliberately preserved.
 - **No credit figures appear in this file by design.** Ratios, ordering and meter shape
   survive; the number comes from `POST /v1/estimates` in the session that spends it.

@@ -6,7 +6,7 @@ suggests.
 ## Bug reports
 
 Open an [issue](https://github.com/novoads/agent-skills/issues). The
-[bug report template](.github/ISSUE_TEMPLATE/bug_report.md) asks for the skill you ran, the
+[bug report template](ISSUE_TEMPLATE/bug_report.md) asks for the skill you ran, the
 generation id, and what the estimate said before the call. Those three turn "it did the wrong
 thing" into something reproducible without access to your account.
 
@@ -55,6 +55,23 @@ no reader at all. The `generated` CI job catches both.
 Nothing else here is generated. The rest of the pack is short enough to edit directly and is
 deliberately not wired through the builder.
 
+## What is where
+
+| Path | What it holds |
+|---|---|
+| `skills/` | Fifteen skills. Each folder has a `SKILL.md` (what the agent reads), its `evals.md`, and its own scripts and guides |
+| `skills/novoads-api/` | The router that every video and picture goes through: which model, the two approvals, the calls, the errors. `reference.md` has every field and limit |
+| `shared/skills/` | Four more skills that work on a finished ad (captions, extra shots, music, Meta), and the guides that several skills share |
+| `scripts/` | Setup, the update, the competitor search, and the checks CI runs |
+| `docs/` | The pages the README links to. `docs/README.es.md` is the README in Spanish: change both in the same pull request |
+| `assets/readme/` | The README's pictures. Only real output, never a stock face |
+| `AGENTS.md`, `CLAUDE.md` | What an agent must know in every session |
+| `references/`, `logs/`, `MASTER_CONTEXT.md`, `.env` | The user's own. Git ignores what is inside |
+
+The skills are written once, in `skills/` and `shared/skills/`. After you edit one, run
+`./scripts/sync-skill.sh`: it copies them to `.claude/skills/`, `.cursor/skills/` and
+`.agents/skills/`, which git ignores.
+
 ## Pull requests to skills
 
 These get a careful review, and it is not about style. Everything an agent reads at runtime is
@@ -95,6 +112,7 @@ python3 scripts/build-skill-md.py --check
 ./scripts/test-parity-i2m.sh
 ./scripts/test-image-poll.sh
 ./scripts/test-image-resend.sh
+./scripts/test-film-request.sh
 ```
 
 `build-skill-md.py --check` is the one to run after touching either storyboard skill. It is a
@@ -119,4 +137,4 @@ Adding a skill? `check-skill-frontmatter.sh` is the one to watch. A nested `SKIL
 registered at all, and a description past the length budget truncates exactly where the "not for
 X" disambiguation lives.
 
-By contributing you agree your work ships under this repo's [MIT license](LICENSE).
+By contributing you agree your work ships under this repo's [MIT license](../LICENSE).

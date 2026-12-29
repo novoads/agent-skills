@@ -28,7 +28,7 @@ Installed solo, it expects four things the pack normally provides. None of them 
 
 The step-6 hand-off targets `clone-image-ad`, a separate skill in the same pack. Installed solo
 it is not there — say so instead of offering a route that goes nowhere, and hand over the file
-paths and the ranked top three.
+paths and the first three picks.
 
 ## Where the browser version went
 
@@ -38,7 +38,7 @@ and download through the tab's own credentials. That version is retired. Its `ex
 class of failures they carried — DOM drift, Chrome silently swallowing repeated downloads, a
 masked CDN URL — is gone with them. Nothing in the flow above needs a browser.
 
-**Internal teardown workflows keep working**: pass the target directory explicitly and this skill
-writes there (for example `.agents/competitor-teardowns/<slug>-ads-<date>/`) instead of the
+**To keep a set somewhere else,** pass the target directory explicitly and this skill
+writes there (for example `research/<slug>-ads-<date>/`) instead of the
 default `outputs/competitor-ads/<slug>/`. The directory is the only thing that changed.
 

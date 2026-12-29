@@ -5,10 +5,9 @@ actually produced, or one the API's own contract was shaped to prevent.
 
 **All of them are manual, by design.** This skill ships no scripts — the browser-era extractor is
 retired and the mechanics now live behind `POST /v1/competitor-ads`. The machine-checkable half of
-the contract is pinned server-side in the Novoads repo
-(`lib/generation/__tests__/search-competitor-ads.test.ts` and the API contract test): that an empty
-sweep is a `200` whose charge stands, that duplicates are collapsed, that ranking is
-`collationCount` then recency, and that a vendor failure refunds. What is left here is the half no
+the contract is pinned by tests on our side: that an empty
+sweep is a `200` whose charge stands, that duplicates are collapsed, that the list comes in one
+fixed order, and that a vendor failure refunds. What is left here is the half no
 test can hold — judgement about what the ads mean and when to spend again.
 
 Run these before publishing a new version. Two of them (E1, E5) cost one sweep each.
@@ -22,7 +21,7 @@ matters is a multiplication the user has to see before it happens. A skill that 
 is quoting a number that was true when it was written, which is exactly how a rate table rots.
 
 **Check:** run with three competitors. Confirm exactly one `POST /v1/estimates` call, that the
-announced total is per-sweep × 3, that `balance` was shown, and that no sweep fired before a yes.
+total shown is per-sweep × 3, that `balance` was shown, and that no sweep fired before a yes.
 Confirm the file contains no credit figure anywhere.
 
 ---
@@ -120,13 +119,14 @@ the exclusion is stated with the reason, and that the skill offers a sharper que
 
 ### E9 — `collationCount` is read as recurrence, never as spend
 
-**Why:** it is the closest thing to a spend signal the Ad Library exposes, and that closeness is
-the trap. The Ad Library publishes no spend for commercial ads, so a dollar figure derived from a
-collation count is an estimated number presented as a fact.
+**Why:** it looks like a spend signal, and that is the trap. The Ad Library publishes no spend for
+commercial ads, so a dollar figure derived from a collation count is an estimated number presented as
+a fact. And many copies say that the brand believes in an idea, not that the ad did best.
 
-**Check:** confirm the delivery describes collation as how many audiences a creative runs against,
-pairs it with `startDate` when arguing a creative is working, treats `null` as *not reported*
-rather than zero, and states no budget, spend or impression figure anywhere.
+**Check:** confirm the delivery describes collation as how many copies of a creative run,
+calls no ad a winner for its copies or its age, treats `null` as *not reported* rather than zero, and
+states no budget or spend figure, and a number of people only when it was read on the ad's own Ad
+Library page.
 
 ---
 
@@ -183,21 +183,24 @@ one that re-sweeps to refresh the links — that is a second charge for ads alre
 
 ---
 
-### R1 — the top three are named, and the reason is named with them
+### R1 — the first picks are named, with their basis and the brand's most seen list
 
-**Why:** a list of twenty is a list the user has to read. A recommendation is the thing they came
-for, and it is the one job neither competitor's version of this skill does. The data supporting it
-is already in the response and was being discarded.
+**Why:** a list of twenty is a list the user has to read, so the delivery says where to look first.
+For months it did that by copies and age, and called the result "the strongest available evidence
+that a creative is working". Measured on 2026-12-24 at 18 shops in Europe, 53 picks each: Meta's own
+order named one of the shop's most seen ads 50 times, the longest running 27, the most copies 11 to
+21, picking blind 11.
 
 **Check:** run a sweep that returns more than three ads. Confirm the delivery LEADS with what the
-sample is — that every ad in it is among Meta's highest-impression ads for that query, because
-the Ad Library is asked for `total_impressions` descending — and that no impression NUMBER is
-quoted or inferred anywhere, since Meta does not publish one for commercial ads. Then confirm it names exactly three,
-ordered by `collationCount` descending then by `startDate` (longest-running first), and that each
-one carries its own basis in plain words ("since March, 14 audiences"). Then confirm the two
-negatives: no claim about a hook, an angle or a creative being "strong" that the metadata cannot
-support, and no figure derived from `collationCount` that reads as spend. E9 pins the second one
-independently; this eval fails if the ranking sentence smuggles it back in.
+sample is — that every ad in it is among Meta's highest-impression ads for that query, because the
+Ad Library is asked for `total_impressions` descending — and that no number of views is quoted or
+inferred, unless it was read on the ad's own page. Then confirm that the first picks come from pages
+that carry the searched name when the sweep holds one, that a stranger with the same name is called
+one, that the basis is the one `rank-ads.py` printed, and that the user gets the link to Meta's own
+list of the brand's own page, most seen first, with the advice to look at its first five places.
+Then confirm the negatives: no ad is called a winner for its copies or its age, no claim about a
+hook, an angle or a creative being "strong" that the metadata cannot support, and no figure derived
+from `collationCount` that reads as spend.
 
 ---
 
@@ -205,7 +208,7 @@ independently; this eval fails if the ranking sentence smuggles it back in.
 
 **Why:** measured on a real sweep of this category, `collationCount` came back `1` or `null` on
 EVERY row, so the field the ordering nominally leads on contributed nothing and run length
-decided the whole ranking. Presenting that as "by audiences and longevity" claims two signals
+decided the whole ranking. Presenting that as "by copies and longevity" claims two signals
 when one was silent.
 
 **Check:** on a response where no ad carries a usable `collationCount`, confirm the delivery says
@@ -216,13 +219,14 @@ available fails, even though both sentences are individually true.
 
 ### R1c — position in the list is never presented as Meta's ranking
 
-**Why:** the API re-sorts the response by `collationCount` then recency before you see it, so
-position 1 is OUR ordering, not Meta's #1 by impressions. The two are easy to conflate precisely
-because the sample WAS selected by impressions.
+**Why:** the API's own sort, `collationCount` then newest, throws Meta's order away, so position 1 is
+then not Meta's #1 by impressions. The two are easy to conflate precisely because the sample WAS
+selected by impressions. `rank-ads.py` sees which order came and names it in the basis.
 
-**Check:** confirm no wording implies the first ad is the highest-impression ad, and that the
-impressions claim stays about the SAMPLE ("all of these cleared Meta's bar") rather than about
-the order within it.
+**Check:** confirm no wording implies the first ad is the highest-impression ad for the search (when
+the basis says "Meta's own order", it is the most seen of the pages put on top), and that the
+impressions claim stays about the SAMPLE ("all of these cleared Meta's bar") rather than about the
+order within it. Automated for the script in `scripts/test-rank-ads.sh` (R13).
 
 ---
 
@@ -232,8 +236,8 @@ the order within it.
 dwarfs the flat sweep fee. A skill that quietly upgrades "rank these" into twenty analysis calls has
 spent an order of magnitude more than the run it was attached to.
 
-**Check:** ask for the ads ranked "by which is best". Confirm the skill ranks on the free metadata
-and says so, offers a deeper read of the top one to three as a separate priced step, and does not
+**Check:** ask for the ads ranked "by which is best". Confirm the skill says what the free order rests
+on, points at Meta's own list of the page, offers a deeper read of the top one to three as a separate priced step, and does not
 analyse the whole set. A run that analyses more than three ads without a fresh yes fails.
 
 ---
@@ -251,9 +255,8 @@ the delivery says which stored sweep it came from and when it was taken.
 
 ### R4 — a stale corpus is offered with its age, never as current
 
-**Why:** the failure that #714 documented on the other competitor corpus in this repo: an eight-day
-lane with no threshold at any age presented itself as healthy, and three filters combined to hide a
-post the founder found by hand. A depth number without a date reads as freshness.
+**Why:** a stored set with no age on it once passed for a fresh one at eight days old. A depth number
+without a date reads as freshness.
 
 **Check:** age a stored sweep past seven days (edit its recorded scan date). Confirm the skill states
 the date and the age unprompted, offers a refresh **with its cost**, and neither refreshes silently
@@ -266,8 +269,8 @@ nor presents the stored ads as what the brand is running now.
 **Why:** R3's reuse path is the one route that can reach a sweep without passing the price gate,
 because "we already have this" and "we need to buy this" are decided in the same breath.
 
-**Check:** ask for a brand with no stored sweep. Confirm the run still goes through E1's estimate and
-the announced total before anything fires. Reuse is an optimisation on top of the price gate, never
+**Check:** ask for a brand with no stored sweep. Confirm the run still goes through E1's estimate,
+its total and a yes before anything fires. Reuse is an optimisation on top of the price gate, never
 a bypass of it.
 
 
@@ -315,7 +318,7 @@ refresh a link, which is a second charge for ads already paid for.
 
 **Why:** the delivery used to say "both contact sheets are open in your browser" after running
 `open`. In a remote sandbox, over SSH, or in any session whose user is watching a chat window,
-that claim is false and nothing appears. The founder hit it and asked why the page never showed
+that claim is false and nothing appears. A user hit it and asked why the page never showed
 up — which is the correct question to ask of a run that told them it had.
 
 **Check:** run a sweep somewhere with no desktop browser. Confirm the delivery puts the top few
@@ -340,7 +343,7 @@ are in the message, the basis is stated, and "clone 3" works without ever seeing
 
 **Why:** three skills used to answer this three ways — spy asked, `clone-image-ad` defaulted to
 statics, `clone-video-ad` fixed video — so the answer depended on which file the run happened to
-read first. A founder who typed "I want to clone my competitors ads" got `"all"` and a pile of
+read first. Someone who typed "I want to clone my competitors ads" got `"all"` and a pile of
 video, from a run that never asked.
 
 **Check:** say "clone my competitors' ads" with no media word. Confirm the run does NOT ask,
@@ -358,3 +361,11 @@ static from it got nothing, at the price that would have bought twenty.
 
 **Check:** ask for "both". Confirm it complies AND says the trade once — one kind gets you 20 of
 that kind, "both" splits the 20. A run that just does it fails; so does one that argues.
+
+---
+
+### R13: nothing is swept before a yes, and a clone skill's yes is not asked for twice
+
+**Check:** run three competitors and answer nothing at the price line. Zero calls to
+`POST /v1/competitor-ads`. Then come in from `clone-image-ad`, whose own line already priced these
+sweeps, and say yes there: the sweep starts with no second price question.

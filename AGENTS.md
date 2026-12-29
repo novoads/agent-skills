@@ -4,7 +4,7 @@ This repository is set up for AI coding agents (Cursor, Claude Code, Copilot-sty
 
 ## First-time setup
 
-If `.env` or `MASTER_CONTEXT.md` do not exist, tell the user to run `./scripts/setup.sh`.
+If `.env` or `MASTER_CONTEXT.md` do not exist, run `./scripts/setup.sh`. With no terminal it asks nothing.
 
 When the session IS the setup ("help me set this up"), setup is the whole job and the
 final report is SHORT — the few sentences a non-developer wants, not an engineering log.
@@ -14,17 +14,22 @@ template below are mirrors — change them together. One or two status lines, th
 
 > Setup's done — your key works.
 > *(or, when the key is missing:)* One step left, the only one I can't do: create an API
-> key at <https://novoads.ai/dashboard/settings?tab=api>, paste it into `.env`, and tell
-> me — I'll verify it. *(No account yet? Plans start at $15/month (Starter, 200 credits). Current prices: [novoads.ai/en/pricing](https://novoads.ai/en/pricing?utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack) (as of 2026-10-08).)*
+> key at <https://novoads.ai/dashboard/settings?tab=api&from=pack-setup&utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack&utm_content=setup-script>.
+> Paste it on the `NOVOADS_API_KEY` line of `<full path of this folder>/.env` (hidden on a Mac and on
+> Linux), save, and tell me. I'll verify it. *(No account yet? See the plans at [novoads.ai/pricing](https://novoads.ai/en/pricing?utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack); every plan can generate through the API.)*
 > *(On macOS and on Linux with a desktop session, setup opens `.env` itself and the line
 > becomes "I've opened `.env` for you — paste the key on the `NOVOADS_API_KEY` line, save,
 > and tell me." It is skipped over SSH, in CI, and under `NOVOADS_SETUP_NO_OPEN=1`.)*
 >
-> **What you can ask for now:**
+> **What you can ask for now:** *(when the key is missing: "What you can ask for:")*
+> - "Make one like Croissant Hair, for my product": pick any of our
+>   [twelve ads](https://github.com/novoads/agent-skills/blob/main/docs/examples.md). I write it for
+>   what you sell, and film it after your yes. *(When the key is missing the line starts with "Today,
+>   with no key:" and ends at the script.)*
 > - "Make a UGC video ad for my product" — a presenter speaks your script
 > - "Make static image ads from this photo" — the 40-template library, run in batches
-> - "Clone my competitors' ads" — finds their live ads, ranks them, and clones the best
->   one for your product. No image needed; it prices the search first
+> - "Clone my competitors' ads" — finds their live ads and remakes one of
+>   them for your product. No image needed; it prices the search first
 > - "Clone this ad for my product" plus an image — three ready-to-run ads, and the layout
 >   saved as a reusable template
 > - "Clone this video ad" plus a competitor's clip — beat map, adapted script, your product
@@ -34,8 +39,8 @@ template below are mirrors — change them together. One or two status lines, th
 > - "Publish this to Meta Ads" — needs Meta credentials; I'll open `.env` and walk you through
 > - Also: YouTube thumbnails, burned-in captions, b-roll cutaways, a music bed
 >
-> Drop product photos into `references/products/` and describe the ad you want. Every
-> generation is priced by a live estimate and shown to you before anything is spent.
+> Drop product photos into `references/products/` and describe the ad you want. You see the price
+> first, and nothing is made until you say yes.
 
 Everything else the run surfaced — git mechanics, pulls, sync counts, files that already
 existed, untracked directories — is worth stating only if it blocks one of those asks.
@@ -149,7 +154,11 @@ steamrolling. A `dirty_unresolvable` block there is the guard working, not a bug
 
 ## Cost policy
 
-Every credit number shown to a user must come from a live `POST /v1/estimates` call made in the current session, and the user approves it before anything is generated. There are no rate tables in this repo — not in `MASTER_CONTEXT.md`, not in `logs/`. The estimate charges nothing and runs the same structural validation the paid call runs, so there is no reason to skip it. It also returns an advisory `warnings` array of craft notes on a video or image prompt (verified live 2026-08-04 on video and 2026-08-12 on image) — the generation endpoints do not. Those warnings never refuse a call or change the price, and they false-positive on substring matches, so read them, judge each one against the prompt, and say so when you override one.
+**A yes before anything that uses credits.** Price it with `POST /v1/estimates`, say in one line what it makes and what it costs beside what the account holds, then wait for a yes. One yes covers everything that line named, so name it all: every picture, clip, voice and sound, the reading of a video's words, and the second tries. Ask again only when the total would pass what you said.
+
+Second tries on a faulty picture run on their own, at most two for each picture asked for, so the line says so before the yes: "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits." N comes from the live estimate: each picture's price three times, plus the rest.
+
+Every credit number shown to a user must come from a live `POST /v1/estimates` call made in the current session. There are no rate tables in this repo — not in `MASTER_CONTEXT.md`, not in `logs/`. The estimate charges nothing and runs the same structural validation the paid call runs, so there is no reason to skip it. It also returns an advisory `warnings` array of craft notes on a video or image prompt (verified live 2026-08-04 on video and 2026-08-12 on image) — the generation endpoints do not. Those warnings never refuse a call or change the price, and they false-positive on substring matches, so read them, judge each one against the prompt, and say so when you override one.
 
 For any video where the model speaks, the spoken line gets its own approval before the cost gate. The two gates are separate and neither implies the other.
 

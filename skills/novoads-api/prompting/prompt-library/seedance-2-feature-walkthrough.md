@@ -4,7 +4,7 @@
 
 **Model guide:** read [seedance-2.md](seedance-2.md) first for the request fields, the grid, and the platform rules.
 
-**Model:** a talking scene goes on `omni-flash` unless the ad is square, the scene needs `productSwap` or has animated characters, or the user names a model ([SKILL.md](../../SKILL.md)). This file's beats carry over to it; its durations are Seedance's.
+**Model:** which model films a talking scene is the first row of the decision tree in [SKILL.md](../../SKILL.md), and it is Seedance only in some cases. On `muse-video-2` and `omni-flash`, this file's beats carry over; its durations are Seedance's.
 
 **Mode:** `referenceAssetIds` — `@Image1` the product, `@Image2` the person. Up to 9, images only, resolved by array position. This style almost always ships as a 2–3 clip series, and the person reference is what keeps it the *same* person across clips. Not `startImageAssetId`; the two fields are mutually exclusive and sending both is a `400`.
 
@@ -24,7 +24,7 @@ This is not a review. There is no skepticism arc, no "I was surprised", no befor
 
 **2. A multi-clip series is where identity breaks, and `@Image2` is the fix.** Seedance re-casts on every cut, let alone between two separate generations. The fork's answer was to repeat the actor's description verbatim in clip B — which helps and does not hold a face. Passing the same person photo as `@Image2` in every clip of the series is what makes it one person. Keep the verbatim tag as well, and never write `the same guy` or `as before`: a back-reference resolves to nobody.
 
-**3. Every clip is its own charge.** A 3-clip series is three generations at three prices. Price the whole set at `POST /v1/estimates` and show the total before submitting any of it, and remember that ten generations per organization may be in flight at once. Draft the series on `seedance-2.0-mini` at about a fifth of the price, then re-render the winners — an `assetId` can be reused across calls, so the finals reuse the same uploads.
+**3. Every clip is its own charge.** A 3-clip series is three generations at three prices. Price the whole set at `POST /v1/estimates`, show the total and wait for a yes before submitting any of it, and send the clips together: twenty videos run at once, and one past that waits in line, already charged. Draft the series on `seedance-2.0-mini` at about a fifth of the price, then re-render the winners — an `assetId` can be reused across calls, so the finals reuse the same uploads.
 
 The Clip A example below is the fork's, restored verbatim, and priced live 2026-08-03. Note
 that it states no aspect ratio in the prompt text: the `aspectRatio` field is what binds the

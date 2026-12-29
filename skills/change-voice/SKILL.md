@@ -61,8 +61,8 @@ fine and the account has no live subscription. Different problems, different fix
 which one it is.
 
 No account yet? **<https://novoads.ai/?utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack>**
-There is no free tier and no trial: every plan is a paid monthly subscription,
-published at novoads.ai/pricing. Never call it free.
+Every plan is paid. What a new account starts with, and what each plan costs today, is at
+novoads.ai/pricing: read it there, never from memory. Never call it free.
 
 **If this deployment does not offer voice changes yet.** The endpoint is behind a flag.
 With it off, `POST /v1/voice-changes` and a `kind: "voice-change"` estimate both answer
@@ -126,7 +126,7 @@ periodic thing in the human range. That last one shows in the numbers rather tha
 code: a reported pitch spread near 0 Hz is a machine, not a person. Read it before you
 proceed.
 
-### Gate 2 — price it, announce it, wait
+### Gate 2: price it, show it, wait for a yes
 
 Upload the source, then price it. Both are free.
 
@@ -143,15 +143,15 @@ curl -sS -X POST https://api.novoads.ai/v1/estimates -A novoads-skill/change-voi
   -d '{"kind":"voice-change","assetId":"<assetId>"}'
 # → { credits, balance, sufficient }
 
-# the conversion is not the only charge in this run. Gate 7 reads the finished file
-# back, and reading it against the source needs the source's words too. Price that
-# here, on the same assetId, unless you already have the source's own script.
+# the conversion is not the only charge in this run. Gate 7 reads the finished file's
+# words back, against the source's. The two files are the same length, so this one
+# quote is the price of each reading.
 curl -sS -X POST https://api.novoads.ai/v1/estimates -A novoads-skill/change-voice \
   -H "Authorization: Bearer $NOVOADS_API_KEY" -H 'Content-Type: application/json' \
   -d '{"kind":"transcript","assetId":"<assetId>"}'
 ```
 
-**A source already rendered by this API needs no upload** — pass its `jobId` instead of
+**A video already made with Novoads, here or in the app, needs no upload** — pass its `jobId` instead of
 `assetId`, in both the estimate and the conversion. At most one of the two, in either
 body.
 
@@ -160,18 +160,18 @@ audio, by the second above a minimum charge (since API 2.32.0), so a quote with 
 that minimum and says nothing about a four-minute file. The transcript arm bills per minute of
 source, so the same rule applies to it. Never carry a number from here into a message: quote.
 
-**Announce the whole run, not just the conversion.** The conversion is the large charge
-and it is not the only one: **the verification in Gate 7 is a charged call too**, and
-reading it against the source is a second one unless you already hold the source's script.
-Say so in the same line — the conversion at the price quoted above, the source transcript
-at the price quoted beside it, and the read-back of the finished file quoted at Gate 7,
-because the file it prices does not exist yet. A run that announces one number and spends
-three times is a run the operator did not actually approve.
+**Name the whole run, not just the conversion.** The conversion is the large charge and it
+is not the only one: **the read-back in Gate 7 is a charged call too**, and so is reading
+the source's words, unless you already hold its script. Say all of them in one line, with
+one total beside the balance, and end it with "Shall I start?" A run that names one number
+and spends three times is a run the operator did not actually approve. When the ask names an
+accent, say in that same line that the accent stays as it is (Gate 3): the yes has to know it.
 
-Then proceed. This is an announcement, not a question, with two exceptions:
-`sufficient: false` is a blocker — name the shortfall and give the `topUpUrl`; and a
-balance that covers this conversion but not a second one is worth one clause, because
-**a different voice is a different conversion and a new charge**.
+Then wait for a yes. One yes covers every charge you just named. On
+`sufficient: false` or a `402`, here or at Gate 7, say what it costs, what the account holds and
+that nothing was charged for it, and give `topUpUrl`. Then wait: never retry, and never offer a cheaper
+or shorter version on your own. And a balance that covers this conversion but not a second
+one is worth one clause, because **a different voice is a different conversion, a new charge and a new yes**.
 
 Never state a price from memory, and never estimate one of these calls by reasoning from
 another. There are no rate tables in this repo, the estimate charges nothing on every arm, and it
@@ -208,7 +208,7 @@ phonemes. The two routes that genuinely answer that ask:
 - **Re-render the ad** with a different actor, and spell the awkward word phonetically in
   the new script (`Git-Hub`, `no-vo-ads`). [`clone-video-ad`](../clone-video-ad/SKILL.md)
   is that path when there is a source ad to work from.
-- **Lay a fresh `POST /v1/voiceovers` take** over a span with **no lips in frame**. On a
+- **Lay a fresh `POST /v1/voiceovers` take**, priced and shown for a yes, over a span with **no lips in frame**. On a
   span where the actor is visible and speaking, a TTS line will not match the mouth and
   the seam is the first thing a viewer sees.
 
@@ -326,11 +326,12 @@ span, or accept the conversion across an effect and listen to it before shipping
 > below is this surface's; the rule is not this skill's.
 
 **This step spends.** It is the last charge in the run and the one most easily mistaken for
-housekeeping. Upload the finished file, price the read-back, say the number, then read it.
+housekeeping. Gate 2's yes covers it: upload the finished file, price the read-back, then read
+it. Ask again only when the run's total would now pass what you said at Gate 2.
 
 ```bash
-# upload the finished file, then price the read-back on ITS assetId — the file did
-# not exist at Gate 2, so this is the first moment it can be quoted at all
+# upload the finished file, then price the read-back on ITS assetId, to hold it
+# against the number Gate 2 gave for it
 curl -sS -X POST https://api.novoads.ai/v1/estimates -A novoads-skill/change-voice \
   -H "Authorization: Bearer $NOVOADS_API_KEY" -H 'Content-Type: application/json' \
   -d '{"kind":"transcript","assetId":"<the finished file>"}'
@@ -440,13 +441,13 @@ GET  /v1/generations?kind=audio   → the recovery path when a response never ar
   or **a conversion of this source in this voice is already in flight** — the message
   names that job id. Wait a moment and call again: the stored audio comes back without a
   second charge. Anything charged before a `409` is refunded.
-- **`429` with `details.reason: voice_change_concurrency_limit`.** Ten conversions are
-  already open for the organization. It is its own queue, counted apart from renders,
-  captions, transcripts and voice-overs, so this never means "stop generating video".
+- **`429` with `details.reason: voice_change_concurrency_limit`.** Ten conversions already
+  run for the organization, and nothing was charged. An audio one has no line. One with `output: "video"` past the
+  ten waits in line (`queued`, with `queue`) and starts by itself, so never send it again; it gets this `429` only when 30 already wait.
+  Counted apart from renders, captions, transcripts and voice-overs, so this never means "stop generating video".
   Sleep on `Retry-After` and call again. Branch on `details.reason`, never on the status
   alone.
-- **`402`.** Not enough credits; `details` carries `required` and `available`. Report
-  both and the top-up path. Do not retry.
+- **`402`.** `details` carries `required`, `available`, `shortBy` and `topUpUrl`: Gate 2's rule.
 - **`502`.** The provider failed and the credits are refunded automatically. Read the
   message for whether the refund has landed or is queued.
 - **A `403` carrying Cloudflare's `error code: 1010`.** Not your key. The edge refuses
@@ -457,7 +458,7 @@ GET  /v1/generations?kind=audio   → the recovery path when a response never ar
   conversion can fix it, and re-running with another voice buys the same mistake in
   another timbre. Two fixes: re-render the source with the word spelled phonetically and
   convert that (see Gate 3), or, **only on a span with no lips in frame**, splice a
-  `POST /v1/voiceovers` take of the corrected line.
+  `POST /v1/voiceovers` take of the corrected line. Either one is a new charge: price it, ask first.
 - **The sound effect turned into a voice.** The fence was wrong, or absent. The effect
   lives in the original track; re-run the assembly with the right `--speech-start`. This
   costs nothing — the conversion is already paid for and cached.
@@ -475,9 +476,8 @@ GET  /v1/generations?kind=audio   → the recovery path when a response never ar
 - **Gate 1 before the upload.** A music bed converts, succeeds, and bills.
 - Every number shown to a user comes from `POST /v1/estimates` in this session. This file
   contains no prices and neither does anything else in this repo.
-- **Every charged call in the run is announced, not just the big one.** The conversion is
-  one of three: the verification transcript is charged, and so is the source transcript
-  when you need it.
+- **Every charged call in the run is named before the yes, not just the big one.** The
+  conversion is one of three, beside the read-back and the source transcript.
 - The picture is copied, never re-encoded, and the effects come from the original track.
 - Verify by transcribing your own output. A run that was not read back is not finished.
 - A different voice is a new charge. Audition with previews, not with conversions.
@@ -490,9 +490,9 @@ GET  /v1/generations?kind=audio   → the recovery path when a response never ar
 1. **SOURCE** — what it is, how long, and what Gate 1 measured: speech present, the span,
    the current voice's pitch.
 2. **BRIEF** — who is on screen, the language, the register the replacement has to hold.
-3. **COST** — the live estimates, in one line, before anything is charged: the
-   conversion **and** the transcript read-backs the verification needs. One number for
-   one of three charges is not the cost of the run.
+3. **COST** — the live estimates in one line, the conversion **and** the transcript
+   read-backs the verification needs, with one total. Then **stop** and wait for a yes:
+   nothing is charged before it.
 4. **SHORTLIST** — two or three candidates with their measurements and their preview
    files. Then **stop** and wait for the pick.
 5. Then convert, assemble (on video out: poll), and verify.

@@ -45,7 +45,7 @@ Every one of these comes back `400 (root): Unrecognized keys: …` — verified 
 
 **`resolution` was on this list and no longer belongs on it** — it is a real field on `seedance-2.0` as of spec 2.6.0 (verified live 2026-08-04). It is rejected on `kling-v3-pro`, whose body has no such field, and on `omni-flash` wherever `GET /v1/models` lists only `720p` for it; `seedance-2.0-mini` and `veo-3.1` rejected it too before API 2.34.0.
 
-**`audioEnabled` is the one exception, and it is a mute switch, not an audio track.** It arrived in spec `2.2.0` on `seedance-2.0` and `seedance-2.0-mini` only — today it is on the three Seedance variants, `kling-v3-pro` and `wan-3.0`, while `omni-flash` and `veo-3.1` still `400` on it, and so does `POST /v1/estimates` for every model, because it does not move the price. It defaults to `true`. Send `false` for a clip that is meant to be silent (a pipeline laying its own VO in post, a cutaway built to run muted); otherwise leave it alone.
+**`audioEnabled` is the one exception, and it is a mute switch, not an audio track.** It arrived in spec `2.2.0` on `seedance-2.0` and `seedance-2.0-mini` only — today it is on the Seedance models, `kling-v3-pro` and `wan-3.0`, while `omni-flash` and `veo-3.1` always make sound: they take `true` and answer `400` to `false`. It never moves the price. It defaults to `true`. Send `false` for a clip that is meant to be silent (a pipeline laying its own VO in post, a cutaway built to run muted); otherwise leave it alone.
 
 What it does **not** give you is control over the audio. Seedance still renders the dialogue and the lip-sync from the prompt itself, in the same call, at no extra cost — which is why the spoken line has its own approval gate in `SKILL.md` before anything is submitted. The flag decides whether that track exists, not what is in it.
 
@@ -189,7 +189,7 @@ Embed the line in the prompt with natural attribution: `she says: "…"` or `he 
 
 1. Ask once per workflow which tier to use (`SKILL.md` makes this an explicit question; no preference means `seedance-2.0`).
 2. Upload the reference **once**. The `assetId` can be reused across calls, so the final render reuses it with no second upload.
-3. Draft on `seedance-2.0-mini` until the prompt is right — wrong framing, a garbled label, or a rushed line costs about a fifth as much to discover.
+3. Price the drafts and wait for a yes that says how many it covers (two is plenty); ask again for more. Draft on `seedance-2.0-mini`: wrong framing, a garbled label, or a rushed line costs about a fifth as much to discover.
 4. Re-price at `POST /v1/estimates` with `model` set to the final tier and re-confirm before the finishing render. **Show both numbers side by side** when the user is choosing; never quote either from memory.
 
 The prompt does not change between tiers. If it renders well on mini, the only thing the full model changes is fidelity.

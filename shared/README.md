@@ -12,6 +12,6 @@ Contents:
   image folders. Two different senses of "reference" in one directory; the file names say
   which is which.
 - `shared/skills/` — skills that aren't tied to a single generative API (image-ad prompting
-  library, caption-video, meta-ad-builder, gemini-omni-flash).
+  library, caption-video, meta-ad-builder) and the model guides (muse-video-2, gemini-omni-flash).
 - `shared/scripts/` — `sync-skill.sh` (copies skills into `.claude/` and `.cursor/`) and
   `check-context.sh` (the SessionStart orientation banner).

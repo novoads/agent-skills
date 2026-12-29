@@ -22,8 +22,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Host only — every request below appends /v1/…
 BASE_URL="${NOVOADS_BASE_URL:-https://api.novoads.ai}"
 PRICING_URL="https://novoads.ai/en/pricing?utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack"
-PLANS_LINE="Plans start at \$15/month (Starter, 200 credits). Current prices: $PRICING_URL (as of 2026-10-08)"
-KEYS_URL="https://novoads.ai/dashboard/settings?tab=api"
+PLANS_LINE="See the plans at $PRICING_URL; every plan can generate through the API"
+KEYS_URL="https://novoads.ai/dashboard/settings?tab=api&from=pack-setup&utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack&utm_content=setup-script"
 BILLING_URL="https://novoads.ai/dashboard/settings?tab=billing"
 KEY_PLACEHOLDER="novo_your_key_here"
 
@@ -199,11 +199,13 @@ write_key_to_env() {
 print_orientation() {
   echo ""
   echo "── What you can ask for ─────────────────────────────────────────────"
-  echo "  Open this folder in Claude Code or Cursor and describe the ad:"
+  echo "  Open this folder in Claude Code, Codex or Cursor and describe the ad:"
+  echo "    • \"Make one like Croissant Hair, for my product\": one of our twelve ads"
+  echo "      (docs/examples.md), new for what you sell. The script needs no key; the film does"
   echo "    • \"Make a UGC video ad for my product\" — a presenter speaks your script"
   echo "    • \"Make static image ads from this photo\" — the 40-template library, run in batches"
-  echo "    • \"Clone my competitors' ads\" — finds their live ads, ranks them, and"
-  echo "      clones the best one for your product. No image needed; it prices it first"
+  echo "    • \"Clone my competitors' ads\" — finds their live ads and"
+  echo "      remakes one of them for your product. No image needed; it prices it first"
   echo "    • \"Clone this ad for my product\" plus an image — three ready-to-run ads,"
   echo "      and the layout saved as a reusable template"
   echo "    • \"Clone this video ad\" plus a competitor's clip — beat map, adapted script, your product"
@@ -327,15 +329,27 @@ print_agent_close() {
   else
     echo "One step left, the only one I can't do: create an API key at"
     echo "$KEYS_URL"
-    echo "paste it into .env, and tell me — I'll verify it."
+    echo "Paste it on the NOVOADS_API_KEY line of this file (hidden on a Mac and on"
+    echo "Linux), save, and tell me. I'll verify it."
+    echo "$ROOT/.env"
     echo "(No account yet? $PLANS_LINE.)"
   fi
   echo ""
-  echo "What you can ask for now:"
+  if [[ "$variant" == "ready" ]]; then
+    echo "What you can ask for now:"
+    echo "- \"Make one like Croissant Hair, for my product\": pick any of our twelve ads"
+    echo "  (https://github.com/novoads/agent-skills/blob/main/docs/examples.md). I write it"
+    echo "  for what you sell, and film it after your yes"
+  else
+    echo "What you can ask for:"
+    echo "- Today, with no key: \"Make one like Croissant Hair, for my product\". Pick any of"
+    echo "  our twelve ads (https://github.com/novoads/agent-skills/blob/main/docs/examples.md)"
+    echo "  and I write the script for what you sell"
+  fi
   echo "- \"Make a UGC video ad for my product\" — a presenter speaks your script"
   echo "- \"Make static image ads from this photo\" — the 40-template library, run in batches"
-  echo "- \"Clone my competitors' ads\" — finds their live ads, ranks them, and clones"
-  echo "  the best one for your product. No image needed; it prices the search first"
+  echo "- \"Clone my competitors' ads\" — finds their live ads and remakes"
+  echo "  one of them for your product. No image needed; it prices the search first"
   echo "- \"Clone this ad for my product\" plus an image — three ready-to-run ads, and"
   echo "  the layout saved as a reusable template"
   echo "- \"Clone this video ad\" plus a competitor's clip — beat map, adapted script, your product"
@@ -346,8 +360,7 @@ print_agent_close() {
   echo "- Also: YouTube thumbnails, burned-in captions, b-roll cutaways, a music bed"
   echo ""
   echo "Drop product photos into references/products/ and describe the ad you want."
-  echo "Every generation is priced by a live estimate and shown to you before"
-  echo "anything is spent."
+  echo "You see the price first, and nothing is made until you say yes."
   echo "──── FINAL MESSAGE END ────"
 }
 
@@ -367,8 +380,8 @@ fi
 
 if [[ "$needs_key" == "1" && "$INTERACTIVE" == "1" ]]; then
   echo ""
-  echo "Need a Novoads account? Plans start at \$15/month (Starter, 200 credits)."
-  echo "Current prices (as of 2026-10-08):"
+  echo "Need a Novoads account? Every plan can generate through the API."
+  echo "See the plans at:"
   echo "  $PRICING_URL"
   echo ""
   echo "Then create an API key at:"

@@ -96,7 +96,7 @@ These apply across all generative-image and generative-video APIs.
 
 - Visually review still images after generation (hands, fingers, limbs, face, merged objects, artifacts).
 - If defective, regenerate with refined prompt — up to **2 retries** (3 attempts total).
-- QA retries skip a second credit confirmation but still bill credits.
+- A second try is a charge. The first price line names it, and the most the run can cost; inside that number it needs no second yes.
 
 ### Video prompting
 

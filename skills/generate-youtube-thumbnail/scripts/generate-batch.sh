@@ -43,11 +43,11 @@ ASPECT="16:9"  # thumbnails are 16:9; both models also take 1:1 2:3 3:2 3:4 4:3 
 # PRODUCT_ID is optional and organizational only. Leave empty to use the
 # account's default product; it does not influence what is generated.
 PRODUCT_ID="${PRODUCT_ID:-}"
-# This cap is the script's own choice, not the API's limit. The API allows 12
-# concurrent image generations per organization, counted apart from video in both
-# directions, so 4 leaves room for other image calls the organization runs through
-# the API. A 13th in flight is a 429 with details.reason=image_concurrency_limit,
-# and waiting is the only thing that clears it.
+# This cap is the script's own choice, not the API's limit. The API runs 12 images
+# of an organization at once, counted apart from video in both directions, so 4
+# leaves room for its other image calls. One past the 12 waits in line, already
+# charged: it answers "queued" and is polled below. Only when 36 already wait is a
+# call a 429 with details.reason=image_concurrency_limit, nothing charged.
 MAX_PARALLEL=4
 
 OUTPUT_DIR="${OUTPUT_BASE:-output}/thumbnails-$(date +%Y%m%d-%H%M%S)"
@@ -75,7 +75,7 @@ declare -a COMMON_REFS=(
   "${REF_BASE}/logos/brand-1.png"
 )
 
-# nano-banana-pro takes 14 (fal's published ceiling for the /edit arm, probed
+# nano-banana-pro takes 14 (the maker's published ceiling for the /edit arm, probed
 # 2026-08-03), and so does nano-banana-3 (the live spec, 2026-12-09). gpt-image-2 is still 4, so this guard tracks the model this
 # script actually calls.
 REF_CAP=14

@@ -57,7 +57,7 @@ silent b-roll with no spoken dialogue.
 
 The silence clause is not decoration. Seedance renders audio from the prompt, so a product film that never says it is silent can come back with an invented voice over it — or, worse, staged as a talking shot with nobody in frame to do the talking.
 
-**Send `"audioEnabled": false` as well.** The field is live on `seedance-2.0` and `seedance-2.0-mini` and defaults to `true`, so a call that omits it generates a speech track for a film with nobody in it. It does not change the price — `POST /v1/estimates` refuses the field for exactly that reason — so the flag is free insurance.
+**Send `"audioEnabled": false` as well.** The field is live on `seedance-2.0` and `seedance-2.0-mini` and defaults to `true`, so a call that omits it generates a speech track for a film with nobody in it. It does not change the price, so the flag is free insurance.
 
 **Keep both.** The flag mutes the render; the prose clause stops the model staging a talking shot in the first place. Neither replaces the other, and the flag cannot un-stage a shot the prompt asked for.
 
@@ -264,7 +264,7 @@ With that flag the clip comes back silent, so the sound line in the prompt above
 
 The second colorway in the closing shot is a good second reference: pass its photo as `@Image2` rather than describing a variant the model has to invent. Two references, one call, same price — references do not move the cost, duration does.
 
-Price it first. The estimate takes only what its arm lists:
+Price it first. These fields decide the price; the call's other fields may stay in and change nothing:
 
 ```json
 {

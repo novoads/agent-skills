@@ -6,24 +6,23 @@ description: >-
   Library into a local swipe folder, through the Novoads API. One sweep per competitor,
   priced by a live estimate before anything is charged, media pulled the moment the response
   lands because the CDN links expire, and every ad carried with its permanent Ad Library
-  URL, the page running it, and how many audiences the creative is running against, closing
-  with the three most established and why. Use when asked to spy on competitors, find what
-  ads a brand is running, pull a competitor's video or static creatives, build or refresh a
-  swipe file, check who is outspending you on Meta, or source a reference ad to recreate.
-  It finds, ranks and files ads; it does not rebuild them — a static becomes your own ads,
-  or a reusable template, via clone-image-ad. It writes no craft analysis and no creative
-  brief. A sweep that finds nothing is a result, never an apology.
+  URL and the page running it, closing with the ones to look at first, pages that carry the
+  brand's name on top, and a link to Meta's own list of each, most seen first. Use when asked
+  to spy on competitors, find what ads a brand is running, pull a competitor's video or static
+  creatives, build or refresh a swipe file, check who is outspending you on Meta, or source a
+  reference ad to recreate. It finds, ranks and files ads; it does not rebuild them — a static
+  becomes your own ads, or a reusable template, via clone-image-ad. It writes no craft
+  analysis and no creative brief. A sweep that finds nothing is a result, never an apology.
 ---
 
 # Spy Competitor Ads
 
 Find what a competitor is actually running, and put the files on disk. That is the whole job.
 
-It ranks what it finds, on evidence the Ad Library actually publishes — how long a creative has
-run and how many audiences it runs against. It does **not** judge craft, explain "why it's
-winning", or write a brief; it has not watched these ads and neither have you. What you do with
-them belongs to `clone-image-ad`, which turns a static into your own ads, a reusable template,
-or both.
+It puts the pages that carry the name you searched first, says what the order rests on, and links
+Meta's own list of each of them, most seen first. It does **not** judge craft, explain "why it's
+winning", or write a brief; it has not watched these ads and neither have you. What you do with them
+belongs to `clone-image-ad`, which turns a static into your own ads, a reusable template, or both.
 
 The mechanics are one HTTP call per competitor. Everything that makes a run good or bad is
 judgement: which competitors, which media mode, and which of the returned ads are actually the
@@ -55,8 +54,8 @@ A `401` means the key is wrong, revoked, or from another account. A `403` with
 the account has no live subscription. Different problems, different fixes — say which one it is.
 
 No account yet? **<https://novoads.ai/?utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack>**
-There is no free tier and no trial: every plan is a paid monthly subscription,
-published at novoads.ai/pricing. Never call it free.
+Every plan is paid. What a new account starts with, and what each plan costs today, is at
+novoads.ai/pricing: read it there, never from memory. Never call it free.
 
 **If this deployment does not offer sweeps yet.** The endpoint is behind a flag that is off by
 default. With it off, `POST /v1/competitor-ads` and a `kind: "competitor-ads"` estimate both
@@ -131,7 +130,9 @@ audience that plausibly run paid social), then put the shortlist in front of the
 opening a single sweep, in prose:
 
 > I'd sweep Arcads, Creatify and Icon — all three sell AI UGC ads to performance marketers.
-> Three sweeps, three charges. Swap or add any before I start.
+> 3 sweeps at N credits each, T total (balance: B). Swap or add any, or shall I start?
+
+Price it first (Step 2), so that the list and the price are one question and one yes.
 
 That confirmation is not politeness. Each sweep spends, and a list the user has never seen is a
 list you invented.
@@ -155,17 +156,20 @@ Returns `credits`, `balance` and `sufficient`; when the balance is short it also
 `shortBy` and `topUpUrl`. It spends nothing and it runs the same access checks the paid call
 runs, which is why it is worth calling every time rather than only when you are unsure.
 
-The estimate body is strict, and the fee is flat per sweep, so `kind` is the whole body. If the
+The fee is flat per sweep, so `kind` is all the estimate needs. If the
 arm asks for more, the `400` names what is missing — send it and re-quote. **Never fall back to a
 number you remember.**
 
-Then announce, in one line, and get a yes before the first sweep:
+Then show it in one line, with the list when you chose it, and wait for a yes before the first sweep. When a clone skill sent you here,
+its own line already got that yes for these sweeps: do not ask again.
 
-> 3 competitors × 1 sweep each = 3 charges at N credits, N total (balance: B). Starting?
+> 3 competitors × 1 sweep each = 3 charges at N credits each, T total (balance: B). Starting?
 
-Two cases change it. `sufficient: false` is a blocker, not a warning: stop, say exactly what is
-short, and give `topUpUrl`. And if the balance covers this run but not a second one, say so in
-one clause before firing — a user who knows that picks their competitors more carefully.
+Two cases change it. Credits short (`sufficient: false`, or the sweeps add up past `balance`): say
+what they cost, what the account holds and that nothing was charged, and give `topUpUrl` (or
+<https://novoads.ai/dashboard/billing>). Then wait: never offer fewer competitors on your own. And
+if the balance covers this run but not a second one, say so in one clause before firing — a user
+who knows that picks their competitors more carefully.
 
 ## Step 3 — sweep them all at once, and download as they land
 
@@ -189,11 +193,7 @@ judgement and stays with you.
 Read its summary out. On a shortfall it says which competitor was short and where the failed
 ids are; do not present a short set as the full one.
 
-**This used to say "one competitor per call, sequentially."** That was wrong twice over: the
-justification was a single probe's "about ten seconds" that a real three-competitor run
-contradicted in minutes, and the habit itself came from the RETIRED browser version, which
-serialised to avoid bot detection while driving Chrome at Meta. Apify does the scraping now.
-Nine of the ten slots were idle.
+Never run them one after another: a sweep can take minutes, and nine of the ten slots would be idle.
 
 **`query` is a keyword search, not a page lookup.** A domain (`arcads.ai`) or an `@handle` is a
 sharper query than a bare word, for the same reason it was in the browser era: bare words collide
@@ -213,7 +213,7 @@ POST /v1/competitor-ads
                         pageId
                         adLibraryUrl    permanent, public, the durable record
                         bodyText        the ad's primary copy, or null
-                        collationCount  how many audiences this creative runs against, or null
+                        collationCount  how many copies of this creative Meta counts, or null
                         startDate       when it went live, or null
                         endDate         or null
                         isActive
@@ -226,9 +226,8 @@ POST /v1/competitor-ads
             creditsCharged              what this sweep cost. Log this, never recompute it
 ```
 
-Ads arrive **ranked**: `collationCount` descending, then most recent first, deduplicated,
-truncated to `count`. That ordering is mechanical. There is no server-side "which ad is
-winning" — that judgement is yours and it is step 5.
+Ads arrive deduplicated and truncated to `count`. Read nothing into the order they come in:
+`rank-ads.py` works it out in step 5. Nothing in the response says which ad is winning.
 
 Two things the list will not contain, so you do not go looking for them: the same creative twice
 (it is collapsed on Meta's ad id, on Meta's collation id, and — for ads Meta groups under nothing —
@@ -287,7 +286,8 @@ see is a filter they cannot correct, and the correction is usually one sharper q
 ```
 
 The first prints the delivery's opening: what the sample is, the twelve picks with their
-basis, who is running them, the metadata-not-craft line. Read it out; do not recompute it.
+basis, who is running them, the links to the most seen ads, the metadata-not-craft line.
+Read it out; do not recompute it.
 
 **Then get it in front of them, and pick the way by what the session can actually do.** A page
 on disk is invisible in a remote sandbox, over SSH, and to anyone looking at a chat window
@@ -329,47 +329,52 @@ Cards toggle, nothing starts selected, and the bar copies `clone 1, 4, 7`. **Eac
 separate clone run**, so selecting six is six priced runs, not one — the bar says so and the
 estimate still gates every one of them. The ordinal is the contract and the click is the
 convenience, so a blocked clipboard costs nothing. Both scripts share one sort and one default
-— never renumber by hand. A page rather than an option prompt on purpose: a prompt blocks, and
-this flow proposes and proceeds.
+— never renumber by hand. A page rather than an option prompt on purpose: a prompt blocks,
+and a page lets them look first.
 
-The sort is `collationCount` descending then longest-running, which is arithmetic, and the
-script also decides the thing prose kept getting subtly wrong: **whether the audience-count
-signal is alive at all.** Measured on a real sweep of this category, every row came back `1`
-or `null`, so the field the ordering nominally leads on contributed nothing and run length
-decided everything — while the delivery still recited both bases. The script detects that and
-says "run length only" instead. `--top N` changes how many BOTH produce (12 by default — a
-grid of twelve is one glance where a list of twelve is a scroll); `--json` gives you
-`signalAlive` and the counts if you are formatting your own.
+The script puts the pages that carry the name you searched first. It sees a name, not a brand: which
+of them is the brand is yours to say, from the groups above. Below that it keeps Meta's order when the
+list came in it. A list sorted by copies and then newest has lost that order, so there it goes by
+`collationCount`, then by the longest run, and says "run length only" when every count is `1` or
+`null`. `--top N` changes how many BOTH produce (12 by default, one glance as a grid); `--json`
+gives you `basis`, `signalAlive` and the pages if you are formatting your own.
 
 Three claims it carries that are easy to get wrong by hand:
 
-- **The SAMPLE is the strongest thing you can say.** The Ad Library is queried with
-  `sort_data[mode]=total_impressions` descending — the same "Impressions: high to low" a human
-  gets in the UI — so every ad in a sweep is among Meta's highest-impression ads for that
-  query. Lead with it.
-- **There is no impressions NUMBER.** Meta publishes per-ad impressions only for political and
-  issue ads, and in the EU. Never quote one, never infer one from position.
-- **The ORDER is ours, not Meta's.** The API re-sorts by `collationCount` then recency before
-  you see it, so position 1 is not Meta's #1. The impressions claim belongs to the sample, not
-  to the order within it.
+- **The SAMPLE was picked by impressions.** The Ad Library is queried with
+  `sort_data[mode]=total_impressions` descending, so every ad in a sweep is among Meta's
+  highest-impression ads for that query. Lead with it.
+- **No NUMBER of views comes with it.** An ad shown in the EU or the UK says on its own Ad Library
+  page how many people it reached: quote that only once you have read it there.
+- **Say the basis in the same breath as the pick.** Only "Meta's own order" means most seen.
 
-What stays yours is the only part no sort can decide: **which of the three is worth cloning**,
+### Which ones won: Meta's own list of the brand's page
+
+Many copies mean that the brand believes in the idea, and a long run that it still pays for it.
+Neither says which ad did best. Measured on 2026-12-24 at 18 shops in Europe, 53 picks each: Meta's
+own order named one of the shop's most seen ads 50 times, the longest running 27, the most copies 11
+to 21, picking blind 11.
+
+Anybody can open that order, one page at a time. The script prints the link for each page that
+carries the name; before they pick, give the user the one of the brand's own page. The films and
+pictures on its first five places are the ones it shows the most: in Europe, at pages with 20 live
+ads or more, 94 of 105 of them had been seen by 100,000 people or more, and 42 of 105 picked blind.
+With fewer ads those places say little. Skip any where Meta writes "This ad has multiple versions":
+Meta mixes those by itself. Each ad there shows its Library ID, the `adArchiveId` in `sweep.json`, so
+you can tell them its card. No card with that ID: look for the same opening words, and if there are
+none, say so and ask for the ad as a file. No public page shows sales: never say "best seller".
+
+What stays yours is the only part no sort can decide: **which one is worth cloning**,
 read against the product you are cloning for. And it never becomes a craft judgement — you
 have not watched these ads. Reading one properly is `POST /v1/analyses` on the ad's file, uploaded first with `POST /v1/uploads` (price it with `{"kind":"analysis"}`), charged **per ad**, which
 against a twenty-ad sweep is an order of magnitude more than the sweep cost. Offer it on the
-top one to three as its own priced step; never quietly upgrade "rank these" into twenty reads.
+top one to three as its own priced step, with its own yes; never quietly upgrade "rank these" into twenty reads.
 
 ### `collationCount` is recurrence, not spend
 
-It is the closest thing to a spend signal the Ad Library exposes: one creative shown against
-twelve audiences appears as `collationCount: 12`. High collation plus an old `startDate` is the
-strongest available evidence that a creative is working, because nobody keeps paying to run a
-loser for months.
-
-Two honesties about it. `null` is common and means *not reported*, not zero. And it is not a
-budget: never turn a collation count into a dollar figure or a "they're spending X" claim. The
-Ad Library does not publish spend for commercial ads, and inventing the number is worse than
-leaving it out.
+One creative copied into twelve ads, often one for each audience, appears as `collationCount: 12`.
+`null` is common and means *not reported*, not zero. And it is not a budget: never turn a count into
+dollars or a "they're spending X" claim. The Ad Library publishes no spend for commercial ads.
 
 ### Zero
 
@@ -396,9 +401,9 @@ tell an honest zero from a broken DOM heuristic, and reporting the second as "th
 ads" was its worst failure mode. That ambiguity is now gone: a scrape that fails is a
 `provider_failed` (HTTP 502) with the credits refunded, and it never reaches you as an empty list.
 
-One honest zero has a second cause worth naming when you see it: some ad formats — carousels and
-dynamic creative — are published with no downloadable file on the ad itself, and those are left
-out of `ads`. So a brand whose entire live set is that shape comes back as `ads: []` on a charged
+One honest zero has a second cause worth naming when you see it: an ad published with no
+downloadable file at all is left out of `ads` (a carousel or a dynamic ad comes with the file of
+one of its cards). So a brand whose entire live set is that shape comes back as `ads: []` on a charged
 call. It is still a finding ("nothing fetchable is running right now"), and `adLibraryUrl` on the
 Ad Library search page is where a human can still look.
 
@@ -423,8 +428,8 @@ Offer, do not start. Either one spends, and neither is what was asked for here. 
 taken from one of those ads routes to `clone-video-ad` too: clone the whole ad and cut.
 
 **Skip the offer entirely when this skill was invoked as a sub-step of something else.** If
-another skill or workflow asked for a swipe file, hand back the file paths **and the ranked top
-three** and stop — the caller owns what happens next, and an offer injected into the middle of
+another skill or workflow asked for a swipe file, hand back the file paths **and the script's first
+three picks, each with its page's most seen link,** and stop — the caller owns what happens next, and an offer injected into the middle of
 its flow hijacks it.
 
 ## Step 7 — file the corpus so it is not re-bought
@@ -447,13 +452,12 @@ decides everything below.
   using and when it was taken.
 - **7 days or older** — say the date and the age unprompted, offer a refresh **with its price**,
   and wait. Never refresh silently, and never present stored ads as what the brand is running
-  now. The freshness number is not arbitrary: the other competitor corpus in this repo sat at
-  eight days with no threshold at any age and presented itself as healthy while three filters
-  hid a post the founder found by hand.
-- **Absent** — sweep, after the estimate and the announced total. Reuse is an optimisation on
+  now.
+- **Absent** — sweep, after the estimate, the total and a yes. Reuse is an optimisation on
   top of the price gate, never a way around it.
 
-A stored corpus is re-minable: "clone the second one too" costs nothing. The media URLs are dead
+A stored corpus is re-minable: "clone the second one too" needs no new sweep (the clone itself has
+its own price and its own yes). The media URLs are dead
 within the hour, but the downloaded files are not, and `adLibraryUrl` never expires.
 
 ## Errors
@@ -488,8 +492,8 @@ rebuilding an idea is not re-running a competitor's ad.
 - An empty sweep is reported in one line and never retried.
 - Never turn `collationCount` into a spend figure.
 - Never invent an ad, pad a thin result, or deliver a group you filtered without saying so.
-- Close with a ranked top three and the basis for it. Never rank on craft you have not paid
-  to read.
+- Close with the script's first picks, their basis and the link to the brand's own most seen list. Never
+  call an ad a winner for its copies or its age, or rank on craft you have not paid to read.
 - Check for a stored corpus before sweeping. Under 7 days, reuse it and charge nothing; older,
-  say its age and price the refresh; absent, sweep after the estimate. Reuse never skips the
+  say its age and price the refresh; absent, sweep after the estimate and a yes. Reuse never skips the
   price gate.

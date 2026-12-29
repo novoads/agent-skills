@@ -24,7 +24,7 @@ means your prompts, job ids and spend history never travel with a `git push`.
   "endpoint": "POST /v1/videos",
   "model": "seedance-2.0",
   "jobId": "gen_9f2c1b7a4e8d",
-  "productId": "10b24deb-2ce7-47f7-8cf3-624b844658b8",
+  "productId": "00000000-0000-4000-8000-000000000000",
   "request": {
     "durationSeconds": 12,
     "aspectRatio": "9:16",

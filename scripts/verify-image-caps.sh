@@ -53,9 +53,9 @@ BASE="${NOVOADS_BASE_URL:-https://api.novoads.ai}"
 # them as drift.
 #
 # The two Seedream 5 ids join in API 2.39.0 and are section-1 only for the same
-# reason. Their caps (10 references, 10,000 prompt characters) are read off
-# deployed spec 2.59.0 (2026-11-07); on a deployment that does not offer them,
-# section 1 reports them as drift.
+# reason. Their caps (10 references each; 2,995 prompt characters on lite and
+# 5,000 on pro, 10,000 before) are read off deployed spec 3.38.19 (2026-12-24);
+# on a deployment that does not offer them, section 1 reports them as drift.
 #
 # reve-2.1 left this table when it was retired (API 2.48.0). The spec still
 # carries its request schema, with the old caps, only so an old client gets the
@@ -66,7 +66,11 @@ BASE="${NOVOADS_BASE_URL:-https://api.novoads.ai}"
 # nano-banana-3 (Nano Banana 3) joins with the same caps as nano-banana-pro, and
 # seedream-5.5, live since before it, had been left out of this table: both read off
 # deployed spec 3.15.6 on 2026-12-09 (14 references and 50,000 characters; 4 and 5,000).
-EXPECTED='gpt-image-2=4:32000 gpt-image-2.5-flare=4:32000 gpt-image-2.5-sunburst=4:32000 gpt-image-2.6-flare=4:32000 gpt-image-2.6-sunburst=4:32000 nano-banana-3=14:50000 nano-banana-pro=14:50000 seedream-5-lite=10:10000 seedream-5-pro=10:10000 seedream-5.5=4:5000'
+EXPECTED='gpt-image-2=4:32000 gpt-image-2.5-flare=4:32000 gpt-image-2.5-sunburst=4:32000 gpt-image-2.6-flare=4:32000 gpt-image-2.6-sunburst=4:32000 nano-banana-3=14:50000 nano-banana-pro=14:50000 seedream-5-lite=10:2995 seedream-5-pro=10:5000 seedream-5.5=4:5000'
+
+# The scripts read NOVOADS_API_KEY from the environment when the .env is missing, so
+# a key left in this shell would turn the probes below into real, charged calls.
+unset NOVOADS_API_KEY
 
 STATUS=0
 problem() {
@@ -150,7 +154,7 @@ check_script() { # <script> <cap> [extra args...]
   out="$(python3 "$ROOT/$script" "$@" --prompt probe --aspect-ratio 1:1 \
     --out /tmp/vc-out --env-file /nonexistent/none "${refs[@]:0:$((cap * 2))}" 2>&1)" \
     && problem "$script with $cap refs exited 0 (should die at the fake .env)"
-  [[ "$out" == *".env not found"* ]] || problem "$script with $cap refs died before/after the env gate unexpectedly: $out"
+  [[ "$out" == *"NOVOADS_API_KEY not set"* ]] || problem "$script with $cap refs died before/after the env gate unexpectedly: $out"
 }
 check_script "skills/chatgpt-image-ad/scripts/generate_image.py" 4
 check_script "skills/nano-banana-image-ad/scripts/generate_image.py" 14
@@ -166,7 +170,7 @@ check_retired() { # <id>
     --prompt probe --aspect-ratio 1:1 --out /tmp/vc-out --env-file /nonexistent/none 2>&1)" \
     && problem "validate_image.py accepted --model $1, which is retired"
   [[ "$out" == *"$1 was retired"* ]] || problem "validate_image.py --model $1 was not refused as retired: $out"
-  [[ "$out" == *".env not found"* ]] && problem "validate_image.py --model $1 reached the env gate before refusing it"
+  [[ "$out" == *"NOVOADS_API_KEY not set"* ]] && problem "validate_image.py --model $1 reached the env gate before refusing it"
 }
 check_retired reve-2.1
 
@@ -236,7 +240,7 @@ check_prompt_cap() { # <script> <cap> [extra args...]
   out="$(python3 "$ROOT/$script" "$@" --prompt "$body" --aspect-ratio 1:1 \
     --out /tmp/vc-out --env-file /nonexistent/none 2>&1)" \
     && problem "$script with a prompt exactly at $cap exited 0 (should die at the fake .env)"
-  [[ "$out" == *".env not found"* ]] || problem "$script refused a prompt exactly at the $cap ceiling: $out"
+  [[ "$out" == *"NOVOADS_API_KEY not set"* ]] || problem "$script refused a prompt exactly at the $cap ceiling: $out"
 }
 check_prompt_cap "skills/chatgpt-image-ad/scripts/generate_image.py" 32000
 check_prompt_cap "skills/nano-banana-image-ad/scripts/generate_image.py" 50000

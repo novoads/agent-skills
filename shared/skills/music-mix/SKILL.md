@@ -59,7 +59,7 @@ If the cut is still moving, wait. Remixing is cheap; re-rendering the pipeline i
 **(a) Generated through the Novoads API — the default.** `POST /v1/music` on the
 `$NOVOADS_API_KEY` this pack already uses: no second account, no second bill. Price it
 with `POST /v1/estimates` `{"kind":"music"}` and get approval first, like every
-generation here — that arm takes the kind and nothing else. Then poll
+generation here — the kind alone prices it. Then poll
 `GET /v1/generations/{jobId}` to terminal, about 75 seconds. Fields, limits and failure
 modes: `novoads-api` skill, `reference.md` § `POST /music`.
 

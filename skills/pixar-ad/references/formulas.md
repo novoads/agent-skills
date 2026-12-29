@@ -579,4 +579,5 @@ Getting this backwards is why a beat gets re-rolled three times. A glitched
 action answered with more constraints glitches harder; an extra finger answered
 with a shorter prompt comes back with an extra finger.
 
-Two retries per beat either way. If the third attempt still fails, stop and ask.
+Two retries per beat either way, each one priced and asked for first (Gate 2). If
+the third attempt still fails, stop and ask.

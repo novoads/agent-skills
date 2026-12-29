@@ -1,6 +1,6 @@
 // clone-image-ad takes a STILL and returns finished ads, a reusable template, or
 // both. It is also where a bare "clone my competitors' ads" lands: statics are the
-// default, and it sweeps behind one veto line rather than asking which ad.
+// default, and it sweeps after one price line and a yes rather than asking which ad.
 {"intent":"here's a screenshot of their ad, give me three of the same for our app","expected_skill":"clone-image-ad"}
 {"intent":"turn this static into something I can reuse with any product","expected_skill":"clone-image-ad"}
 {"intent":"strip the brand out of this creative and leave me placeholders to fill","expected_skill":"clone-image-ad"}

@@ -22,6 +22,8 @@ description: >-
 
 # Novoads Claymation Ad
 
+*On GitHub to read about it? This file is for your agent. [Start here](../../README.md).*
+
 One product in. A 40 to 70 second hand-sculpted clay ad out, cut from five to
 eight separately rendered beats, with narration, music and captions.
 
@@ -50,8 +52,8 @@ door: still per-beat renders, still ffmpeg, still an assembly.
 
 ## Before anything: this runs on a Novoads account
 
-1. A Novoads account with credits. https://novoads.ai. There is no free tier and no trial:
-   every plan is a paid monthly subscription, published at novoads.ai/pricing. Never call it free.
+1. A Novoads account with credits. https://novoads.ai. Every plan is paid: read
+   what a new account starts with, and today's prices, at novoads.ai/pricing. Never call it free.
 2. **An API key in `.env` at the repo root**, as `NOVOADS_API_KEY=novo_…`. Check
    it with `./scripts/check-novoads-env.sh`; if it is missing, run
    `./scripts/setup.sh`. That is the whole setup: `curl` and `jq`, one key, no
@@ -332,17 +334,17 @@ slots that matter most here:
 Gates 2 through 8 are `pixar-ad`'s, unchanged, including:
 
 - **Gate 2** — price every kind once with `POST /v1/estimates`, multiply,
-  announce in one line, proceed.
+  show the total in one line, second tries on pictures included, wait for a yes. Past a
+  minute, count the transcript and the captions twice. A clip made again is a new price and a new yes.
 - **Gate 3** — every still before any clip, each chained on the cast sheet and
   the previous still by the `assetId` that `POST /v1/images` returns, then
   **STOP at the board gate**. At eight beats there are eight clips waiting behind
   it. This gate is worth more here than anywhere else in the family. A still that
   answers `status: "running"` (API 2.39.0) is polled at `GET /v1/generations/{jobId}` to a
-  terminal status, its id read from `outputAssetId` there, and never resubmitted: a
-  resubmit is a second charge.
-- **Gate 4** — clips in waves of at most ten. **Eight beats is one wave**: an
-  eleventh concurrent `POST /v1/videos` comes back `429` with
-  `details.reason: concurrency_limit`, and that is a real refusal, not a queue.
+  terminal status, its id read from `outputAssetId` there, never resubmitted: that is a second charge.
+- **Gate 4** — every clip at once. Twenty videos of an organization run at once;
+  one past that is accepted, charged, answers `queued` with `queue`, and starts by
+  itself: never send it again.
 - **Gate 5** — one voice, chosen once from `GET /v1/voices` and passed as
   `voiceId` on every `POST /v1/voiceovers`. **Gate 6** — generate the music bed.
   **Laying** it is the last thing that happens in the run and it belongs to
@@ -356,9 +358,7 @@ Gates 2 through 8 are `pixar-ad`'s, unchanged, including:
   as a flat `VO 100% / clip 28% / music 10%`. That recipe was written when every
   beat was a VO beat. This genre has a SYNC beat (beat 3), where the clip's own
   audio IS the dialogue, and 28% buries it under a caption spelling out words the
-  viewer cannot hear. One number cannot serve both cases, so this file states
-  none — and the bed's level is no longer a number at all, it is whatever the
-  mixer measures.
+  viewer cannot hear. So this file states no number, and the mixer measures the bed.
 - **Gate 8** — captions, and the **BLOCKING** caption gate.
   **A garbled brand name is a failed run, not a note in the report.**
 
@@ -408,7 +408,7 @@ Deliver in this order, no preamble:
 4. **CAST + STYLE LOCK** — the cast sheet text including the name and the terse
    tag, and the paragraph pasted into every prompt.
 5. **BEAT BOARD** — the table. At least one SYNC beat.
-6. **COST** — the `POST /v1/estimates` figures, announced in one line.
+6. **COST** — the `POST /v1/estimates` figures in one line, then wait for a yes.
 7. Then generate: cast sheet, all stills, **stop at the board gate**, clips, VO,
    music, composite the end card, assemble the voice mix, verify, caption, lay
    the bed with `music_mix.py`, and **read the captions against the script before
@@ -427,7 +427,7 @@ spends nothing.
 
 A finished **beat 3** (social validation) `POST /v1/videos` prompt: the SYNC beat,
 one action, style lock and material detail included, negatives at the end.
-`lib/generation/__tests__/claymation-storyboard-skill-prompts.test.ts` reads this
+A test on our side reads this
 exact block and runs it through the same rule engine `POST /v1/estimates` lints
 with.
 
@@ -475,7 +475,7 @@ skill's own:
 
 - **The clay turned into plastic by the end of the clip.** The most common
   failure here. The material detail block was thin or the negative block was
-  missing its anti-smoothing lines. Re-render with both, under a new
+  missing its anti-smoothing lines. Price it, ask, then re-render with both, under a new
   `idempotencyKey`, and add "clay texture held to the last frame" to the constraints.
 - **The eyes went wet.** A Pixar-style multi-catchlight eye leaked in. `no
   wet-eye highlights` in the negative block and `a single soft highlight, no wet

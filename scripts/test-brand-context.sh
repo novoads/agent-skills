@@ -161,7 +161,7 @@ $B set brand.logo refs/logo.png >/dev/null
 $B check clone-image-ad --mode ads --product-in-ad yes >/dev/null 2>&1
 check G1 "$?" "2" "a product ad still blocks without a real photo"
 
-# G2 -- ads mode, the ad has NO product. The founder's Creatify \$500-vs-\$1
+# G2 -- ads mode, the ad has NO product. A Creatify \$500-vs-\$1
 # static: a price comparison in type. Nothing to pin, so nothing to fabricate,
 # so nothing to ask for. Arcads refuses this ad outright; Kruse handles it by
 # only parameterising what the ad contains.

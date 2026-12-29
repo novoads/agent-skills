@@ -35,10 +35,11 @@ isn't one yet, say so and stop.
    the base's `jobId` (or its `assetId` if it was uploaded). It returns `text`,
    word-level `words[]` and `segments[]` — **timings in SECONDS**, which is what
    the EDL below takes — plus an `srt` you can ignore here. **Price it with the
-   transcript arm of `POST /v1/estimates` and quote that number**, never one from
-   this file. The meter is per minute of source, rounded up from a one-minute
-   minimum, and **a repeat of the same source is free**, so asking twice costs
-   once. No local install.
+   transcript arm of `POST /v1/estimates`, say that number in one line and wait
+   for a yes**, never one from this file. The meter is per minute of source, rounded up from a one-minute
+   minimum, and **a repeat of the same source is not charged**: when this file was already
+   read in this chat, send the same `jobId` or `assetId` with the same `languageCode`, and do
+   not ask again. A new upload of it is a new charge. No local install.
 
    *(The **captions** endpoint still cannot supply this — it burns subtitles into
    a new MP4 and returns no text or timings, verified 2026-08-04 and re-checked
@@ -49,8 +50,8 @@ isn't one yet, say so and stop.
    still works and is the path when there is no API key or no network. Note
    whisper reports timings in **milliseconds** where the API reports seconds, and
    `whisper-cli` with no model downloaded returns an EMPTY transcript rather than
-   an error — which reads exactly like a bad render. See README for the model
-   download.
+   an error — which reads exactly like a bad render. See `docs/setup.md` for
+   the model download.
 
    Placement is read from the transcript, not eyeballed.
 
@@ -76,7 +77,7 @@ isn't one yet, say so and stop.
    spends credits on a cut that may still change.
    **Price the set live first — `POST /v1/estimates` this session, the total
    shown against the user's balance, an explicit yes.** Four cutaways is four
-   charges, and a remembered price is not a price.
+   charges, and a remembered price is not a price. A total over the balance, or an estimate with `sufficient: false`: *Credits short* in the `novoads-api` skill says what to tell them; never offer fewer cutaways on your own.
    **Cast the base actor in every cutaway that shows a person:** pass the same
    `referenceAssetIds` the base used — Seedance re-casts every render, and a
    stranger's hands or skin breaks the ad (observed live 2026-08-04: Black base

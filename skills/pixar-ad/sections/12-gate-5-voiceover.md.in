@@ -46,7 +46,7 @@ is the good outcome; picking a voice that does not speak the language and gettin
 a charged take in the wrong accent is the bad one. Voices with no recorded
 languages — typically your own clones — accept any value.
 
-Voice-overs have their own concurrency budget of **10**, counted separately from
-the ten video slots, so a batch of lines can never refuse a render. A `429` here
+Voice-overs run **10** at once with no line behind them, counted apart from the
+videos, so a batch of lines can never refuse a render. A `429` here
 carries `details.reason: voiceover_concurrency_limit` and clears in seconds.
 

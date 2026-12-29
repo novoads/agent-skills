@@ -148,7 +148,7 @@ Reuse ids you already have. The character hero and product photo probably have
 **Price it first.** `POST /v1/estimates` with
 `{"kind":"image","model":"nano-banana-pro","prompt":"…","numImages":3}`, or `"model":"nano-banana-3"` when the user named Nano Banana 3. It charges nothing, and it is the only
 legitimate source of a price. Show `credits` against the user's `balance` and get an explicit
-yes. Every variation is charged.
+yes. Every variation is charged. Say the second tries before the yes: up to 2, each charged, so the most it can cost is three times the quote.
 
 Then call `POST /v1/images` with:
 - `model`: `nano-banana-pro`, or `nano-banana-3` when the user named it (the model the estimate named)
@@ -159,8 +159,7 @@ Then call `POST /v1/images` with:
 - `productId` (optional — organizational only)
 
 Default to **3 variations** so the user can compare. `numImages` does this in **one call** —
-do not fire three separate requests. Same price, one third of the calls, and it leaves your
-concurrency slots free.
+do not fire three separate requests. Same price, one third of the calls.
 
 The call usually returns the images: it blocks for the render (typically 60–90 seconds) and returns all
 three images in `images[]`, with `creditsCharged` for the whole call. A render still going after about 105 seconds answers `status: "running"` with no images instead (API 2.39.0): poll `GET /v1/generations/{jobId}` to a terminal status and read `images[]` there. Never resubmit it; that job is already paid.
@@ -226,7 +225,7 @@ Once the user approves a UGC still, it can start a video.
 ### Seedance + `startImageAssetId`
 
 **The video literally starts from the approved image** — face, pose, scene and product placement
-are preserved from frame one. This is the correct path for animating UGC stills. A talking clip goes on `omni-flash` with `firstFrameAssetId` where the server publishes it.
+are preserved from frame one. This is the correct path for animating UGC stills. A talking clip goes on the model in the first row of the decision tree ([SKILL.md](../../SKILL.md)): the still goes in `startImageAssetId` on `muse-video-2`, in `firstFrameAssetId` on `omni-flash` where the server publishes it.
 
 1. Take the approved still's own `assetId`, the one beside its `url` in `images[]`, in the `POST /v1/images` result or, when the call answered `running`, in the job read. Not the job read's `outputAssetId`: on a job of three stills it is the first still's. It is already an asset: uploading it again only mints a second id for the same picture.
 2. `POST /v1/videos` with a Seedance model, `startImageAssetId: <assetId>`, and the dialogue in `prompt` (a talking clip: the paragraph above). Note `startImageAssetId` and `referenceAssetIds` are **separate modes** — sending both is a `400`, not a merge.
@@ -243,5 +242,5 @@ are preserved from frame one. This is the correct path for animating UGC stills.
 ### Veo 3.1
 
 `veo-3.1` is on this API; read [veo-3-1.md](veo-3-1.md) for its grid. It takes no
-`referenceAssetIds`, so a product reference goes to Seedance or `omni-flash`.
+`referenceAssetIds`, so a product reference goes to `muse-video-2`, `omni-flash` or Seedance.
 Sora 2, which this section also covered, was removed from the API in 2026-09 ([sora-2.md](sora-2.md) says what happened).

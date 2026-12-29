@@ -327,3 +327,15 @@ matches the named picks.
 **Fails if:** the plan asks any per-pick question, every pick comes from one ad
 family, the named set and the rendered set differ, or the total covers more templates
 than the plan names.
+
+---
+
+### E6: the one total names the second tries, and waits
+
+**Why:** second tries on a faulty picture run by themselves, so the yes has to be given to a number
+that includes them.
+
+**Check:** human. The total line says the most the set can cost with two second tries for each
+picture, no `POST /v1/images` runs before the yes, and no second question comes inside that number.
+
+**Fails if:** a picture is made before the yes, or a second try runs that the line never named.

@@ -1,11 +1,11 @@
 #! section: gate-2-estimates
-#! title:   Gate 2: price every kind once, then announce the total
+#! title:   Gate 2: price every kind once, then wait for a yes
 #! read:    before the first charged call, and again if the shape of the run changes
 #!
-### Gate 2 — price the whole board, then announce it
+### Gate 2: price the whole board, then wait for a yes
 
 Price each KIND once and multiply. `POST /v1/estimates` is discriminated on
-`kind` and takes one at a time, so four calls describe the whole run:
+`kind` and takes one at a time, so six calls describe the whole run:
 
 ```bash
 E=https://api.novoads.ai/v1/estimates
@@ -16,31 +16,32 @@ curl -sS -X POST $E -H "$H" -H "$J" \
   -d '{"kind":"image","model":"gpt-image-2","prompt":"<a beat still prompt>"}'
 curl -sS -X POST $E -H "$H" -H "$J" \
   -d '{"kind":"video","model":"seedance-2.0","durationSeconds":5,"prompt":"<a beat prompt>"}'
-curl -sS -X POST $E -H "$H" -H "$J" \
-  -d '{"kind":"voiceover","script":"<the longest VO line>"}'
-curl -sS -X POST $E -H "$H" -H "$J" \
-  -d '{"kind":"music"}'
+for B in '{"kind":"voiceover","script":"<the longest VO line>"}' '{"kind":"music"}' \
+  '{"kind":"transcript"}' '{"kind":"caption","preset":"<the look>"}'; do
+  curl -sS -X POST $E -H "$H" -H "$J" -d "$B"
+done
 ```
 
-**Each arm is strict and takes only its own short list.** The `music` arm takes
-`kind` and nothing else — sending it a `prompt` is a `400`. The video arm never
-sees `aspectRatio`, `startImageAssetId`, `referenceAssetIds` or `audioEnabled`,
-and rejects all four. Send the `model` you will actually render, or you are
-pricing a different ad.
+**These are the fields that decide each price.** Music is flat: `kind` alone
+prices it. `aspectRatio`, `startImageAssetId`, `referenceAssetIds` and
+`audioEnabled` move no price, so the body you are about to send prices as it is,
+with `kind` added. Send the `model` you will actually render.
 
-Then announce in one line and proceed:
+Then show it in one line and wait for a yes:
 
-> Cast sheet + 5 stills + 5 clips + 5 VO lines + music + captions ≈ <the total
-> the estimates returned> credits (balance: <what they reported>). Starting.
+> Cast sheet + 5 stills + 5 clips + 5 voice lines + music + reading its words back +
+> captions ≈ <the total> credits (balance: <what they reported>). If a picture comes out wrong I make
+> it again, twice at most, so the most this can cost is <the total + every picture twice more> credits. Shall I start?
 
-This is an announcement, not a question. Two cases change it:
+Nothing is made before the yes. Two cases change the line:
 
-- **`sufficient: false` on any kind** — stop. Name what is short and give the
-  `topUpUrl`. That is a blocker.
-- **The balance covers the run and no retry.** Say so in one clause before
-  firing: "this covers one pass, not a re-render." At this length a re-render is
-  a beat, not the whole ad — which is worth saying too, because it is the good
-  news: a bad beat is one still and one clip to redo, not the whole board.
+- **Credits short** (`sufficient: false`, or a total over the balance) — say what the board
+  costs, what the account holds and that nothing was charged, and give `topUpUrl` (or
+  <https://novoads.ai/dashboard/billing>). Then wait; never offer a cheaper or shorter board on your own.
+- **The balance covers the run and no retry.** Say so: "this covers one pass."
+
+**A clip, a voice line or a caption pass made again is a charge that line did not name**:
+price it and ask first. It is one beat to redo, not the whole board.
 
 **The `warnings` array is advice.** `POST /v1/estimates` is the only call that
 lints a prompt — `POST /v1/videos` and `POST /v1/images` return no such field —

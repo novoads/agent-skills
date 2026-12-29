@@ -519,7 +519,7 @@ update_path() {
   if [ -z "$target" ] || [ "$target" = "$local_sha" ]; then
     emit "STATUS=current AT=$(short "$local_sha")"
     say "NOTE=upstream has newer commits, all of them inside the '$COOLDOWN' cooldown window."
-    say "NOTE=They install on their own once they age out. To take them now: ./scripts/update.sh --fresh"
+    say "NOTE=A later ./scripts/update.sh takes them once they are old enough. To take them now: ./scripts/update.sh --fresh"
     return 0
   fi
 

@@ -5,8 +5,7 @@ problem a single-call render avoids by construction, and the price this skill
 pays for an arc. There is no single-call tier here to fall back to, so these are
 not optional: they are the whole risk surface of the only path this genre has.
 
-The machine-checkable half runs in CI as
-`lib/generation/__tests__/pixar-storyboard-skill-prompts.test.ts` and spends
+The machine-checkable half runs in a test on our side and spends
 nothing. It covers two things: the worked beat prompt against the same rule
 engine `POST /v1/estimates` lints with, and **every number this skill quotes**,
 derived from the config the server actually reads. That second half is unusual
@@ -32,7 +31,7 @@ something else, the port is incomplete.
 
 **Check:** human, in a fresh clone with `NOVOADS_API_KEY` in `.env` and **no**
 Novoads MCP server registered. Confirm the run reaches the board gate — the
-product read, the four estimate calls, the cast sheet and five stills — using
+product read, the estimate calls, the cast sheet and five stills — using
 nothing but `curl` and `ffmpeg`. Then grep the skill and its `references/` for
 the old tool names (`estimate_cost`, `generate_image`, `generate_video`,
 `upload_asset`, `list_voices`, `generate_voiceover`, `generate_music`,
@@ -88,14 +87,14 @@ the invoice breaks.
 
 ---
 
-### E3 — the wave size is the real concurrency cap
+### E3 — how many clips run at once is the API's own number
 
-**Why:** the one misquote that turns into a refused call halfway through a paid
-run. "Waves of five" against a cap of three means five clips submitted, three
-accepted, two refused, and an operator watching a partial ad.
+**Why:** a misquote here either holds clips back for nothing or sends a clip twice.
+A job past the number that runs at once is not refused: it is charged, waits in line as
+`queued`, and starts by itself, so a second send is a second charge.
 
-**Check:** `MAX_CONCURRENT_API_GENERATIONS` is 10 and the skill says ten.
-Automated.
+**Check:** the `concurrency_limit` text in the live spec's `429` says 20 at once and 60 in
+line, and the skill says the same. Untested as a run with a job in line.
 
 ---
 
@@ -196,14 +195,14 @@ bed, and still delivers a finished master.
 
 ---
 
-### E12 — the cost announcement matches what was spent
+### E12: the price the operator said yes to matches what was spent
 
-**Why:** the skill announces a number before it spends, and a full run is the
-most expensive thing here. If that number is wrong the announcement is worse
-than none, because the operator stopped checking.
+**Why:** the skill shows a number and waits for a yes, and a full run is the
+most expensive thing here. If that number is wrong the yes was given to
+something else, and the operator stopped checking.
 
-**Check:** human. Compare the announced total with the balance delta after a full
-run. They should differ by zero. A voice-over line longer than the estimate's
+**Check:** human. Compare the total shown with the balance delta after a full
+run. They should differ by zero, or by the second tries on pictures the line named. A voice-over line longer than the estimate's
 sample is the likeliest source of a gap, and it should be small, never a clip's worth.
 
 ---
@@ -219,3 +218,16 @@ already done and already charged.
 **Check:** human. Force or wait for a timeout, then confirm the skill called
 `GET /v1/generations`, found the job by `createdAt` and prompt, and took its
 `outputUrl` — and did NOT generate again.
+
+---
+
+### E14: nothing is made before the yes
+
+**Why:** the skill used to say the price and start. A full run is the most
+expensive thing here, so the operator has to be the one who starts it.
+
+**Check:** human. Stop answering at Gate 2's line. Only uploads and
+`POST /v1/estimates` have run: no image, no voice-over, no clip. The line names
+the stills, the clips, the voice lines, the music, the reading of the words, the
+captions and the most the second tries on pictures can cost. After a yes, no
+second price question comes unless the total would pass that number.

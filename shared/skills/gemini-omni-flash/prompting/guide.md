@@ -1,5 +1,7 @@
 # Gemini Omni Flash — prompting guide
 
+*On GitHub to read about it? This file is for your agent. [Start here](../../../../README.md).*
+
 Prompting brain for Google DeepMind's **Gemini Omni Flash** video model ("Gemini Omni").
 Prompting-only folder — no `SKILL.md`, so `sync-skill.sh` won't register it as a skill. Read it
 before composing any `omni-flash` prompt.
@@ -50,7 +52,7 @@ headline capabilities below, and a prompt written against them wastes a paid ren
   reference through this API, so treat the first render of such a route as a test.
 - **No audio input on this model.** A video goes in `referenceVideoAssetId` and nowhere else; a
   video `assetId` in `referenceAssetIds` or a frame field is a `400`, and Omni Flash takes no
-  audio. (From API 2.35.0 the three Seedance models take mp3 in `referenceAudioAssetIds`.)
+  audio. (From API 2.35.0 the Seedance models take mp3 in `referenceAudioAssetIds`.)
 - **No SynthID/C2PA claim either way.** The watermarking note near the end of this file describes
   Google's own surfaces. Do not repeat it as a fact about output obtained through this API — it has
   not been verified here.
@@ -377,8 +379,9 @@ Prompt: Change the small ships to stingrays.
 
 ## A scene where someone talks
 
-On this API `omni-flash` is the model for a scene where someone talks on camera: it makes the
-person and the speech in one call, lip-synced, and fewer words come out wrong (measured 2026-11-08, videos with a word wrong: in Spanish 12% against about half on Seedance; in English, on our own renders, 12% against about 20%).
+Which model films a talking scene is the first row of the decision tree in the `novoads-api` skill.
+When it is `omni-flash`, this is how. It makes the person and the speech in one call, lip-synced, and
+fewer words come out wrong than on Seedance (measured 2026-11-08, videos with a word wrong: in Spanish 12% against about half on Seedance; in English, on our own renders, 12% against about 20%).
 
 - **One clip, a line that fits.** `durationSeconds` is the shortest length that holds the line:
   about 2.8 words a second after the first second, so 8 words in 4, 14 in 6, 19 in 8, 25 in 10,
@@ -400,10 +403,10 @@ person and the speech in one call, lip-synced, and fewer words come out wrong (m
   from its own start picture and joined with the quiet cut and a small speed-up, passed them (2026-10-30). If a join sounds
   like another person, say so and offer a priced redo of that clip; change-voice on the stitched ad
   is the other route, and nothing here has measured it for this.
-- **No `audioEnabled` and no mini draft.** The field is a `400` on this model, and a draft on
+- **No `audioEnabled: false` and no mini draft.** This model always makes sound, so `false` is a `400`, and a draft on
   `seedance-2.0-mini` would show neither this model's look nor its voice.
-- **What stays on Seedance:** a square ad, a scene with `productSwap`, and animated characters,
-  which nobody has checked on this model.
+- **What this model does not film:** a square ad (that first row says where it goes), and a scene
+  with `productSwap` or with animated characters (Seedance; nobody has checked the characters here).
 - **When Google's safety check stops the job** (it ends `blocked`, or `failed` with `reasonCode`
   `moderation`, and its credits come back): That scene goes to `seedance-2.5`: same prompt and pictures, same length and shape (`firstFrameAssetId` as `startImageAssetId`, no `lastFrameAssetId` or `seed`, and a prompt over its 4,000-character ceiling cut down first), a new `idempotencyKey`, priced with `POST /v1/estimates` and shown for a yes first. Say its voice can differ. Refused there too: rewrite or stop. No other failure goes there.
 
@@ -433,7 +436,7 @@ session or multi-modal inputs are marked, not silently dropped.
       token. `startImageAssetId` is a reference on this model too, not a first frame; for a true
       first frame use `firstFrameAssetId` where the server publishes it.
 - [ ] **Price it first.** `POST /v1/estimates` with `kind: "video"`, `model: "omni-flash"` and the
-      duration charges nothing, and it is the only place a credit number may come from.
+      duration charges nothing, and it is the only place a credit number may come from. Show it and wait for a yes.
 
 ---
 

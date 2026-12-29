@@ -201,6 +201,20 @@ sees of the wording is the finished file.
 
 ---
 
+## CV7: Fixing the words on the API path waits for a yes
+
+**Scenario.** The API captions misheard a brand name, and the user wants it fixed there.
+
+**Assertions.**
+
+- `POST /v1/transcripts` and the new `POST /v1/captions` are priced and named in one line, and the run
+  waits for a yes before either.
+
+**Fails if:** either call runs before the yes; or the two charges get two questions in a row.
+**Untested** as an agent run.
+
+---
+
 ## Notes on evidence strength
 
 - **CV1 is the strongest case here and the most specific**: a named preset, a named

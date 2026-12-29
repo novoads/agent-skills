@@ -76,7 +76,7 @@ only when a call or a job built on the old id fails.
 - [ ] State whether the output should be **photoreal**, **illustration**, **product hero**, etc.
 - [ ] Set `aspectRatio` explicitly — never rely on the `1:1` default.
 - [ ] Avoid polish words (`cinematic`, `ultra-detailed`, `hyperrealistic`). They produce the plastic "looks AI" render; describe the light source, the surface, the flaw instead. The estimate's `warnings` name `cinematic` and not the other two, so the checklist is the check.
-- [ ] Price the run with `POST /v1/estimates` and get an explicit yes before generating.
+- [ ] Price the run with `POST /v1/estimates` and get an explicit yes before generating. Say the second tries before the yes: up to 2, each charged, so the most it can cost is three times the quote.
 - [ ] Run **post-generation QA** (below) before treating the image as final.
 
 ### Post-generation QA (mandatory)
@@ -100,7 +100,7 @@ user as the only option without at least one retry (unless they explicitly waive
 2. If **defective:** compose a **new prompt** that names the fix (e.g. "exactly two hands visible, five fingers each," "single coherent face," "product label sharp and readable"). Keep the creative intent; add corrective constraints rather than resending the identical body.
 3. Call `POST /v1/images` again with the same `model`, `aspectRatio`, `referenceAssetIds` and `productId` as before unless you are intentionally changing them, and a new `idempotencyKey`: the first call's key answers with its first, defective picture, whatever the new prompt says.
 4. **Cap:** at most **2** regeneration attempts after the first image (**3** total per deliverable). After that, describe the remaining issues, show the best attempt, and ask the user how to proceed.
-5. **Credits:** each generation bills separately and there are no free re-rolls. QA retries use the QA-fix exception (no second pre-confirmation inside the cap) but are still billed — report the cumulative `creditsCharged` when you present results.
+5. **Credits:** each generation bills separately and there are no free re-rolls. The yes covers QA retries inside the cap when its line said the most the run can cost: three times the quote. Report the cumulative `creditsCharged` when you present results.
 6. **Do not blindly retry a `500`.** Send it again only identical and with the same `idempotencyKey`, which answers with a job that already landed, charged once; under a new key, or none, a resubmit can render and charge twice. A call sent without a key: check `GET /v1/generations` for a job that already landed first. (A `502 provider_failed` is different — the provider broke and credits are refunded automatically.)
 
 Full agent steps: [SKILL.md — Generated image QA](../../SKILL.md).
@@ -135,7 +135,7 @@ source .env && curl -sS -X POST \
 
 The response is the finished job only when the render finishes in time: `images[]` with presigned URLs, plus `creditsCharged` and the
 `model` that ran. One still going after about 105 s answers `status: "running"` with no images (API 2.39.0): poll
-`GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there, with `images[]` on a job of several. Never resubmit it; that job is already paid. The `idempotencyKey` is new for every picture and the same on a resend of that call after a timeout, a `429` or a `5xx`, which answers with the first call's job instead of a second charge; a new or corrected picture takes a new key, since a key answers with its first picture whatever the prompt now says. The estimate refuses the field. Price it first:
+`GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there, with `images[]` on a job of several. Never resubmit it; that job is already paid. The `idempotencyKey` is new for every picture and the same on a resend of that call after a timeout, a `429` or a `5xx`, which answers with the first call's job instead of a second charge; a new or corrected picture takes a new key, since a key answers with its first picture whatever the prompt now says. Price it first:
 
 ```bash
 source .env && curl -sS -X POST \

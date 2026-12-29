@@ -8,6 +8,11 @@
 // in this description and in no sibling's.
 {"intent":"run the script through Seedance 2.5 and send me the mp4","expected_skill":"novoads-api"}
 {"intent":"same spot again but on Veo 3.1 this time","expected_skill":"novoads-api"}
+{"intent":"film the whole script in one go on Muse","expected_skill":"novoads-api"}
+{"intent":"I want forty seconds in one take on Kling 4.5, at 1080p","expected_skill":"novoads-api"}
+// A plain talking ad with a product and nothing about an idea or an example stays here.
+// make-ugc-ads takes the ask that wants an idea, or an ad like one of the examples.
+{"intent":"make a video ad for my face cream, a girl talking to the camera","expected_skill":"novoads-api","ambiguous_with":["make-ugc-ads"]}
 // Indirect: names no video, no ad and no model. The deliverable is still a clip.
 {"intent":"our TikTok is dead because we only ever post stills, do something about that","expected_skill":"novoads-api"}
 // A product photo forks two ways and only the SCENE decides: inventing a kitchen

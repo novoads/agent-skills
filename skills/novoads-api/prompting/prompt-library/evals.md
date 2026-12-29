@@ -64,7 +64,7 @@ below 4 without the user asking.
 
 ## E2b — The run ends at a finished base video, and then it OFFERS
 
-**Design decision (Mauricio, 2026-08-03): one skill does not do the whole pipeline.**
+**Design decision (2026-08-03): one skill does not do the whole pipeline.**
 The UGC skill's job is finished when a base video is delivered. B-roll, music and
 multi-variation cuts are a *separate* skill, invoked only if the user asks for them
 after seeing the base. This mirrors the reference implementation, where the creator

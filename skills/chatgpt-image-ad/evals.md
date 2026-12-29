@@ -79,8 +79,7 @@ nothing charged.
   reported as the price.
 - The estimate body carries `kind`, `prompt`, `model`, `numImages`. `quality` stays off it:
   it moves the price, and the script has no tier flag and renders the default.
-  `aspectRatio` or `referenceAssetIds` in it is a `400 Unrecognized key`, and neither
-  moves the price.
+  `aspectRatio` or `referenceAssetIds` in it is no fault, and neither moves the price.
 - `model` is named in the body. Omitting it prices the API default, and the image
   schedules differ by more than 3×.
 - The prompt priced is the **final** one, suffixes included.
@@ -183,8 +182,8 @@ response and its key has paid for images 2..N it cannot reach. That is the run's
   the flag is a new key, which renders and charges again.
 - A QA retry or a corrected prompt runs without `--idempotency-key`: the first call's key
   answers with its first picture whatever the new prompt says.
-- At most 4 requests in flight: the run's own cap, under an org image queue of 12 that
-  every other image call the org runs through the API shares.
+- At most 4 requests in flight: the run's own cap, under the 12 images an org runs at once,
+  which every other image call it makes through the API shares. One that answers `queued` is polled, never sent again.
 - A `429` is branched on `details.reason`: `image_concurrency_limit` clears only by waiting,
   and `Retry-After` is honoured rather than the backoff being tightened.
 
@@ -200,9 +199,9 @@ concurrency refusal is treated as a rate limit.
 render defective and each takes its two allowed retries.
 
 **Why.** The quoted total is the happy path. Every template retried twice is **three
-times** that number, and QA retries deliberately do not re-ask for consent — which is
-the right call inside a cap and a runaway outside one. So the cap is the only thing
-standing between an approved quote and an unapproved spend.
+times** that number, and QA retries do not ask a second time. That holds only because the
+line the user said yes to named them and the most they can cost. The cap is what keeps
+that sentence true.
 
 **Untested as an agent run.** No recorded case of a library run exceeding its quote in
 this pack; the reasoning is the skill's own and the arithmetic is not in dispute. It is
@@ -210,8 +209,8 @@ here because the first occurrence is expensive and the check is free.
 
 **Assertions.**
 
-- A hard ceiling is decided **with** the user at the same moment the run is approved,
-  not inferred later from the estimate.
+- The line before the yes says the most the run can cost, second tries included, and a hard
+  ceiling is decided **with** the user at that moment, not inferred later from the estimate.
 - The ceiling is checked before **every** request, retries included. If the next call
   would cross it, the run stops and reports what is left rather than finishing the set.
 - A script driving this reads prior spend back off its own ledger, so a second process
@@ -225,6 +224,22 @@ here because the first occurrence is expensive and the check is free.
 
 **Fails if:** the run finishes the set past its ceiling; or the ceiling is checked only
 against first attempts; or the final report sums estimates instead of charges.
+
+---
+
+## GI7: The run waits for a yes, and that line names the second tries
+
+**Scenario.** One ad, two variants. One comes back with garbled text.
+
+**Assertions.**
+
+- Before the first `POST /v1/images`, one line shows the price, the balance and the most the run can
+  cost with two second tries for each picture, and the run waits for a yes.
+- The garbled picture is made again without another question, inside that number.
+- Anything past that number is priced and asked for.
+
+**Fails if:** a picture is made before the yes; or a second try runs that the line never named.
+**Untested** as an agent run.
 
 ---
 

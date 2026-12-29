@@ -144,10 +144,10 @@ strengths (named reference roles, lighting specifics, material specifics).
 ### Phase 4: Cost confirmation (MANDATORY)
 
 ```bash
-curl -sS -X POST "$NOVOADS_BASE_URL/v1/estimates" \
+curl -sS -X POST "${NOVOADS_BASE_URL:-https://api.novoads.ai}/v1/estimates" \
   -H "Authorization: Bearer $NOVOADS_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"kind":"image","model":"nano-banana-pro","prompt":"<final prompt>","numImages":<N>}'
+  -d '{"kind":"image","model":"nano-banana-pro","prompt":"<final prompt>","numImages":<how many>}'
 ```
 
 With `--model nano-banana-3`, send `"model":"nano-banana-3"` here instead: the estimate names the model the
@@ -156,14 +156,16 @@ script will send.
 It charges nothing, and it is the only legitimate source of a price. **Name the model in the estimate body** — the
 image models' schedules differ by more than 3×, so pricing the wrong one is a quote that
 disagrees with the invoice. Show the user `credits`, and whether `sufficient` is true against
-their `balance`. If it is false, say so and stop — the response carries `shortBy` and
-`topUpUrl`. Wait for an explicit yes before Phase 5.
+their `balance`. End the line with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
+N is three times the quote. Then wait for an explicit yes before Phase 5. If `sufficient` is false or a call answers `402`,
+say what those images cost, what the account holds and that nothing was charged for them, and give
+`topUpUrl`. Then wait: never retry, and never offer a cheaper or smaller version on your own.
 
 Three things to know about this call:
 
 - **It reads the image prompt too, and says so in `warnings`.** `POST /v1/estimates` returns the same advisory `warnings` array of craft notes on a `kind: "image"` call as it does on video, with rules of its own — `banned_polish` and `blank_label` both observed live on deployed spec 2.19.0 (verified live 2026-08-12). The older note here, that an image estimate came back with no `warnings` key at all, described the 2026-08-04 deployment and is retired. They are still **advisory**: none refuses the call, none changes `credits`, and they match substrings, so read each one, judge it against what your prompt actually says, and state your reasoning if you override it — never paste a suggested fix into a prompt it does not fit, and never drop one silently. The rewrite rules in Phase 3 remain the real check; this is a second opinion that costs nothing on a call you were making anyway.
-- **The body is strict.** This run sends `kind`, `prompt`, `model`, `numImages`; the arm also takes `language` and `resolution` (it moves the price; the script has no size flag and renders the default `2K`, so send it only for a direct `POST /v1/images` at that size). Sending `aspectRatio` or `referenceAssetIds` is a `400 Unrecognized key`: the estimate never sees them, and neither affects the price.
-- **It applies this model's own length ceiling, as the generation does.** The estimate's schema allows 50,000 characters, but the service then applies the named image model's own ceiling, as `POST /v1/images` does (50,000 here, the roomiest on the API; 32,000 on each GPT model, 10,000 on each Seedream 5 model and 5,000 on `seedream-5.5`), so an over-long image prompt is refused at the estimate, at no charge. It does **not** run moderation either, so a prompt it blessed can still come back `422 content_policy`.
+- **The body is strict.** This run sends `kind`, `prompt`, `model`, `numImages`; the arm also takes `language` and `resolution` (it moves the price; the script has no size flag and renders the default `2K`, so send it only for a direct `POST /v1/images` at that size). `aspectRatio` and `referenceAssetIds` may go along: neither affects the price, and a shape or a count the call refuses is refused here too, at no charge.
+- **It applies this model's own length ceiling, as the generation does.** The estimate's schema allows 50,000 characters, but the service then applies the named image model's own ceiling, as `POST /v1/images` does (50,000 here, the roomiest on the API; 32,000 on each GPT model, 5,000 on `seedream-5-pro` and `seedream-5.5` and 2,995 on `seedream-5-lite`), so an over-long image prompt is refused at the estimate, at no charge. It does **not** run moderation either, so a prompt it blessed can still come back `422 content_policy`.
 
 Estimate the **final** prompt, the one the script will send with the safety suffixes
 appended, or the quote will be short by roughly 1,500 characters' worth of prompt.
@@ -174,7 +176,7 @@ appended, or the quote will be short by roughly 1,500 characters' worth of promp
 ./skills/nano-banana-image-ad/scripts/generate_image.py \
   --prompt "<rewritten>" \
   --aspect-ratio <ratio> \
-  --n <N> \
+  --n <how many> \
   --image-ref <product.png> \
   [--image-ref <character.png>] \
   [--image-ref <style.png>] \
@@ -208,13 +210,14 @@ For each image, **read it** and inspect for:
 
 If defective: regenerate with a revised prompt explicitly correcting the issue (see
 `shared/skills/nano-banana-image-ad/prompting/guide.md` § Retry mode). **Cap at 2 retries.**
-Each retry is a fresh charge — there is no free re-roll — so no re-confirmation is needed
-within the cap, but report the extra credits at the end of the run. After the cap, stop and
-show the best attempt.
+Each retry is a fresh charge, there is no free re-roll, and the Phase 4 yes covers it,
+because that line said the most the run can cost. Report the extra credits at the end of the
+run. After the cap, stop and show the best attempt.
 
 ### Phase 7: Confirm and hand off
 
-Show all paths to the user. Ask "Use all / use these specific ones / regenerate / cancel."
+Show all paths to the user. Ask "Use all / use these specific ones / regenerate / cancel." A regenerate is a new
+charge: say its price and wait for a yes.
 
 Open the output folder (`open` on macOS, `xdg-open` on Linux) so the user sees the results
 without hunting for them.
@@ -237,11 +240,11 @@ write them to `./generated/run-<ts>.jsonl` for downstream consumption.
 |---|---|
 | `400 invalid_input` with `details.issues` | A malformed field. Most often more than **14** `referenceAssetIds` — that is this model's cap, and 4 is `gpt-image-2`'s, so do not carry the sibling's number here — a `numImages` above 4, or a prompt over this model's 50,000 characters. The refusal reads `Too big: expected array to have <=14 items`. Nothing was charged. |
 | `401 unauthorized` | Missing, malformed or revoked key. Send the user to <https://novoads.ai/dashboard/settings?tab=api>. |
-| `402 insufficient_credits` | `details` carries `required` and `available`. Tell the user the gap; do not retry. |
+| `402 insufficient_credits` | Nothing was charged. `details` carries `required`, `available`, `shortBy` and `topUpUrl`: Phase 4's rule. Do not retry. |
 | `403 forbidden` | `details.reason` says which: `plan_required`, `subscription_inactive`, or API access off for the account. |
 | `409 conflict` with `details.idempotencyKey` | A call with this key is still being made, and it is charged once at most. The script asks again with the same key after the `Retry-After`, else 15 s, for up to 120 s in all, and the first call's answer comes back once it is made; a `429` or `503` met in that time waits the same way. Still `409` after that: its answer was not recorded and that key keeps answering `409` for its 24 hours. Find the job where the stop says: `GET /v1/generations?kind=image&limit=50&updatedSince=` a minute before the time its key line gave (a day more for a key given with `--idempotency-key`), and every further page (`offset` while `hasMore`), a job created since then whose `promptPreview`, its prompt's first 120 characters, begins as this prompt does, and where several do, the one whose whole `prompt` in `GET /v1/generations/{jobId}` does. Poll it to its end: one still in progress may still be drawing, or may be waiting for the API to fail it and refund it, usually within about 30 minutes of the charge and at the latest about 2 hours after it, and no such job since then means nothing was charged. Once that job has failed or is not there, run it again without `--idempotency-key`: a new key, charged once. Sooner, the picture may stand charged twice. |
 | `422 content_policy` | Moderation blocked it. The estimate does not run moderation, so this can land on a prompt the estimate priced cleanly. Nothing was charged. Rewrite or stop. |
-| `429 rate_limited` | **Branch on `details.reason`.** `key_limit` / `organization_limit` / `client_limit` are paced by slowing down; `image_concurrency_limit` is not — only waiting frees a slot; `credit_balance_busy` means other paid calls of the organization held the credit balance at that moment (`Retry-After: 2`). Honor `Retry-After`. Nothing was charged, so the script waits it out (at most 60 s, the rest of a per-minute window) and sends the call once more by itself, with the same `idempotencyKey`; a second `429` stops it with the server's message. After the key's `409`, a `429` waits like the `409` and does not use that one resend. |
+| `429 rate_limited` | **Branch on `details.reason`.** `key_limit` / `organization_limit` / `client_limit` are paced by slowing down; `image_concurrency_limit` is not: 12 images run and 36 already wait in line, so only waiting helps (an image in line is no `429`: it is charged, answers `queued`, and the script polls it); `credit_balance_busy` means other paid calls of the organization held the credit balance at that moment (`Retry-After: 2`). Honor `Retry-After`. Nothing was charged, so the script waits it out (at most 60 s, the rest of a per-minute window) and sends the call once more by itself, with the same `idempotencyKey`; a second `429` stops it with the server's message. After the key's `409`, a `429` waits like the `409` and does not use that one resend. |
 | `403` on the presigned PUT | The signed headers weren't echoed byte for byte. Send the `headers` object from `POST /v1/uploads` exactly as returned. |
 | `500 internal_error` | The call may have landed. The script sends it once more with the same `idempotencyKey`, which answers with the first call's job if it was made, never a second charge, and does the same after a timeout, a dropped connection or another `5xx`. **If that fails too, do not run it again blindly**: run it again within 24 hours with `--idempotency-key` and the key it printed, which answers with that call's job if it was made, or draws it if it was not, charged once either way, or, where that call failed with its charge standing, `409` until its 24 hours pass, and the run then stops with where to find its job. Or look first where the stop says (`GET /v1/generations?kind=image&limit=50&updatedSince=`, every page, matched on `promptPreview` and `createdAt`, each match read whole): no such job since then means nothing was charged. After 24 hours the key draws and charges again, so look first. A run without the flag sends a new key: a second picture, charged again, if the first was made. |
 | `502 provider_failed` | The model provider failed. Credits are refunded automatically. On `reasonCode` `vendor_error`, `vendor_timeout` or none, the script sends it once more by itself with the same key: a new draw, charged once if it works, since a `502` whose credits all came back gives its key back; where they did not all come back, the key answers `409` and the script takes the `409` row's path, never a second charge. On `moderation` or an `input_image_*` code it stops, since the same picture fails the same way. It prints `reasonCode` where the job has one: read it before you send anything again (Status lifecycle in the `novoads-api` skill's `reference.md`). |

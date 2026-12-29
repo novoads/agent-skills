@@ -9,8 +9,10 @@ bad(){ printf '  FAIL  %-5s %s\n' "$1" "$2"; fail=$((fail+1)); }
 want(){ if [ "$2" = "$3" ]; then ok "$1" "$4"; else bad "$1" "$4 (want $3, got $2)"; fi }
 echo "placeholder lint"
 
-# A bogus env file so any network path would die anyway — these must die EARLIER,
-# on the lint, so a placeholder can never reach a paid call.
+# A bogus env file and no key in the environment, so any network path would die
+# anyway — these must die EARLIER, on the lint, so a placeholder can never reach a
+# paid call. The unset is needed: with no .env the script reads the environment.
+unset NOVOADS_API_KEY
 E=(--env-file /nonexistent/.env)
 
 for p in "Placeholder Name in bold" "a card reading Lorem ipsum dolor" \

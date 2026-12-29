@@ -17,7 +17,7 @@ Companion to `SKILL.md`. Read that first for the call sequence. This file is the
 - [POST /uploads](#post-uploads)
 - [POST /estimates](#post-estimates)
 - [POST /videos](#post-videos)
-  - [`audioEnabled`](#audioenabled) · [`startImageAssetId` and `referenceAssetIds` are two modes, not two fields](#startimageassetid-and-referenceassetids-are-two-modes-not-two-fields) · [`happywan`: a video in](#happywan-a-video-in) · [`omni-flash` inputs (API 2.30.0)](#omni-flash-inputs-api-2300) · [`resolution` is a price field, and `GET /models` sets it per model](#resolution-is-a-price-field-and-get-models-sets-it-per-model) · [`kling-v3-pro` (API 2.38.0)](#kling-v3-pro-api-2380) · [`productSwap`: an actor holds your product (API 2.42.0)](#productswap-an-actor-holds-your-product-api-2420)
+  - [`audioEnabled`](#audioenabled) · [`startImageAssetId` and `referenceAssetIds` are two modes, not two fields](#startimageassetid-and-referenceassetids-are-two-modes-not-two-fields) · [`happywan`: a video in](#happywan-a-video-in) · [`omni-flash` inputs (API 2.30.0)](#omni-flash-inputs-api-2300) · [`resolution` is a price field, and `GET /models` sets it per model](#resolution-is-a-price-field-and-get-models-sets-it-per-model) · [`kling-v3-pro` (API 2.38.0)](#kling-v3-pro-api-2380) · [`kling-v4.5`](#kling-v45) · [`productSwap`: an actor holds your product (API 2.42.0)](#productswap-an-actor-holds-your-product-api-2420)
 - [POST /images](#post-images)
   - [A slow render answers `running`: poll it (API 2.39.0)](#a-slow-render-answers-running-poll-it-api-2390) · [`preset`: upscale only (API 3.0.0)](#preset-upscale-only-api-300) · [Chain from `images[].assetId`, never from `images[].url`](#chain-from-imagesassetid-never-from-imagesurl) · [`sourceAssetId` — editing an image (spec 2.10.0, the GPT models only)](#sourceassetid--editing-an-image-spec-2100-the-gpt-models-only) · [The response can be the only copy of images 2..N](#the-response-can-be-the-only-copy-of-images-2n)
 - [POST /captions, POST /videos/{jobId}/captions](#post-captions-post-videosjobidcaptions)
@@ -47,7 +47,7 @@ Companion to `SKILL.md`. Read that first for the call sequence. This file is the
 - [Status lifecycle](#status-lifecycle)
 - [Limits](#limits)
 - [Errors](#errors)
-  - [The shape of a 400](#the-shape-of-a-400) · [The causes of a 429](#the-causes-of-a-429) · [The 500 rule](#the-500-rule)
+  - [The shape of a 400](#the-shape-of-a-400) · [The causes of a 429](#the-causes-of-a-429) · [The causes of a 503](#the-causes-of-a-503) · [The 500 rule](#the-500-rule)
 - [Known discrepancies](#known-discrepancies)
 - [Prompt rules](#prompt-rules)
 
@@ -158,7 +158,7 @@ Response `201`:
 
 ## POST /estimates
 
-Discriminated on `kind`, and strict. Any field not listed is a 400.
+Discriminated on `kind`, and strict: it takes the body of the call it prices, with `kind` added, and a name neither of them has is a `400`. The table lists the fields that move the price.
 
 **There are more than two arms.** `kind: "caption"` prices `POST /captions`, `kind: "transcript"` prices `POST /transcripts`, `kind: "voiceover"` prices `POST /voiceovers`, `kind: "voice-change"` prices `POST /voice-changes`, `kind: "background-removal"` prices [`POST /background-removals`](#post-background-removals) (a `jobId` or an `assetId`, at most one; API 2.41.0), `kind: "motion-control"` prices [`POST /videos/animate-actor`](#post-videosanimate-actor) (`drivingVideoAssetId` required, `characterOrientation` and `resolution` as on the render; API 2.43.0) and `kind: "assembly"` prices [`POST /assemblies`](#post-assemblies) — see those sections for their fields and for the reason a sourceless quote is the minimum charge on the three that read the length of an optional source. Which arms a deployment publishes is flag-dependent (`music`, `transcript`, `voiceover` and `voice-change` each have their own, and `motion-control` appears only where `POST /videos/animate-actor` is offered); read the live `openapi.json` `discriminator.mapping` rather than counting them here.
 
@@ -168,10 +168,10 @@ Discriminated on `kind`, and strict. Any field not listed is a 400.
 |---|---|---|
 | `kind` | required, `"video"` | required, `"image"` |
 | `prompt` | required | required, and refused beside a `preset`, which takes none (API 2.40.0) |
-| `model` | `seedance-2.0` (default), `seedance-2.5`, `seedance-2.0-mini`, `omni-flash`, `veo-3.1`, `kling-v3-pro` (API 2.38.0), `kling-v4`, `wan-3.0` (API 2.53.0), `magi-2`, `happywan`, `muse-video-2`. `sora-2` was removed in 2026-09: naming it is a `400` `invalid_input` | `gpt-image-2.6-sunburst` (API 2.57.0; the default since 2.58.0), `gpt-image-2.6-flare` (API 2.57.0), `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2`, `nano-banana-3`, `nano-banana-pro`, `seedream-5.5`, `seedream-5-lite`, `seedream-5-pro` (API 2.39.0). `reve-2.1` is retired (API 2.48.0): naming it answers `400` `invalid_input`, `details.reason: "model_retired"`, not a price |
+| `model` | `seedance-2.0` (default), `seedance-2.5`, `seedance-2.6`, `seedance-2.0-mini`, `omni-flash`, `veo-3.1`, `kling-v3-pro` (API 2.38.0), `kling-v4`, `kling-v4.5`, `wan-3.0` (API 2.53.0), `magi-2`, `happywan`, `muse-video-2`. `sora-2` was removed in 2026-09: naming it is a `400` `invalid_input` | `gpt-image-2.6-sunburst` (API 2.57.0; the default since 2.58.0), `gpt-image-2.6-flare` (API 2.57.0), `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2`, `nano-banana-3`, `nano-banana-pro`, `seedream-5.5`, `seedream-5-lite`, `seedream-5-pro` (API 2.39.0). `reve-2.1` is retired (API 2.48.0): naming it answers `400` `invalid_input`, `details.reason: "model_retired"`, not a price |
 | `preset` | n/a | `upscale` in place of `model`, the only value since API 3.0.0: the quote of that render. Send it alone: `numImages`, `prompt`, `model`, `quality`, `resolution`, `outputFormat`, `frameCount`, `frameDurationMs` and `sourceAssetId` beside a `preset` are a `400`. The retired `image-to-ad` and `product-to-ad` are a `400` `invalid_input` here too. See [`preset`](#preset-upscale-only-api-300) |
-| `productSwap` | `true` prices the swap and the render together, Seedance family only, refused on any other model (API 2.42.0). See [`productSwap`](#productswap-an-actor-holds-your-product-api-2420) | n/a |
-| `referenceVideoAssetIds`, `sourceJobId`, `sourceVideoAssetId`, `sourceTask`, `extendDirection` | `happywan`'s video in, where the OpenAPI document lists them: the same fields and rules as on `POST /videos`, sent here because every second of video sent in moves its price. The files are measured the same way as on the render, and the quote is the same price. See [`happywan`: a video in](#happywan-a-video-in) | n/a |
+| `productSwap` | `true` prices the swap and the render together, Seedance family only (not `seedance-2.6`), refused on any other model (API 2.42.0). See [`productSwap`](#productswap-an-actor-holds-your-product-api-2420) | n/a |
+| `referenceVideoAssetIds`, `sourceJobId`, `sourceVideoAssetId`, `sourceTask`, `extendDirection` | `happywan`'s video in, where the OpenAPI document lists them: the same fields and rules as on `POST /videos`, sent here because every second of video sent in moves its price. `referenceVideoAssetIds` prices the clips on `seedance-2.6` too ([below](#seedance-video-and-audio-references-api-2350)). The files are measured the same way as on the render, and the quote is the same price. See [`happywan`: a video in](#happywan-a-video-in) | n/a |
 | `durationSeconds` | 2 to 45 since `happywan` (3 to 30 before it; 3 since API 2.38.0) | n/a |
 | `resolution` | `360p` `480p` `720p` `1080p` `4k`, **range-checked per model** | spelled exactly (`4k` is a `400`): `1K` `2K` `4K` on `nano-banana-pro` (API 2.36.0) and `nano-banana-3`, and `1.5K` `2K` on `seedream-5.5`, default `2K`; **moves the price** (API 2.36.0) |
 | `numImages` | n/a | 1 to 4 |
@@ -182,13 +182,13 @@ Discriminated on `kind`, and strict. Any field not listed is a 400.
 
 Every model in both lists prices here, `veo-3.1` included (verified live, 2026-08-02, when `sora-2`, since removed, priced too; `seedance-2.5` added to the enum in deployed spec `2.13.0`, 2026-08-07; `kling-v3-pro` and the two Seedream 5 models in API 2.38.0 and 2.39.0, read off their PRs, not probed; `wan-3.0` in API 2.53.0, read off the deployed spec, not probed).
 
-**The `2 to 45` span is the OUTER bound across the whole set, and one model renders all of it: `happywan`, at `480p` only.** Only `seedance-2.5`, `kling-v4`, `magi-2`, `happywan` and `muse-video-2` go past 15 seconds, and only `happywan` past 30; asking `seedance-2.0` for 20 is a `400` here rather than a quote for something it cannot render. The spec says so in the field's own description — read `GET /v1/models` for the per-model grid.
+**The `2 to 45` span is the OUTER bound across the whole set, and one model renders all of it: `happywan`, at `480p` only.** Only `seedance-2.5`, `seedance-2.6`, `kling-v4`, `kling-v4.5`, `magi-2`, `happywan` and `muse-video-2` go past 15 seconds, and only `kling-v4.5` (at `480p` and `1080p`) and `happywan` (at `480p`) past 30; asking `seedance-2.0` for 20 is a `400` here rather than a quote for something it cannot render. The spec says so in the field's own description — read `GET /v1/models` for the per-model grid.
 
 **`resolution` is accepted here because it moves the price** (not on `veo-3.1`, one flat price at every tier, so its `720p` is never a saving) — on `seedance-2.0`, `480p` is ≈two-thirds of the `720p` base, `1080p` is ≈2x it and `4k` ≈5x (read off the deployed spec 2.60.0, 2026-11-07). Like `durationSeconds`, the enum in the table is the schema's union and **not** what any one model accepts: the service range-checks it against the named model, so a tier outside the named model's `resolutions` in `GET /models` comes back `400` rather than a quote (verified live 2026-08-04, when mini's only tier was `720p`). Full per-model table and the mini caveat under *POST /videos → `resolution`*.
 
 There is **no `styleFamily`** on either arm. The field was deleted from the whole API in spec `2.0.0`, and both arms are strict, so a body carrying it comes back `400 (root): Unrecognized key: "styleFamily"` (verified live, 2026-08-02).
 
-There is **no `audioEnabled`** on either arm, and that is deliberate rather than an omission: the field does not move the price, so this endpoint does not take it. Sending it is `400 Unrecognized key: "audioEnabled"` even on `seedance-2.0`, where the *generation* call accepts it (verified live, 2026-08-02). Price the render without it; send it on `POST /videos`.
+**`audioEnabled` does not move the price.** The video arm takes it as `POST /videos` does, so the body you are about to send prices as it is, and a model whose sound is always on answers `400` to `false` here too.
 
 **`durationSeconds` is validated against the *named model's* grid here, not against the 2–45 span in the table.** Same behavior as the prompt ceiling: on 2026-08-02, before it was removed from the API, `{"model":"sora-2","durationSeconds":11}` came back `400 durationSeconds must be one of 4, 8, 12 for sora-2.` while `8` priced cleanly (verified live). So the call that charges nothing catches an out-of-grid duration before the paid one does — one more reason to run it every time. On `happywan` the size counts too: 40 seconds at `720p` is a `400` `invalid_input` whose `details.code` is `invalid_duration` and whose message names `480p`, before any charge.
 
@@ -205,15 +205,15 @@ Response:
 
 **`warnings` never refuses the call and never changes `credits`** — and it false-positives. See *Prompt rules* below before you act on one.
 
-Pass `model` explicitly. **At four seconds the video schedules already span about 44x across the set, and about 180x across every cell the deployment publishes** (the cheapest four-second render against the longest, largest one; both figures are derived by the API itself and printed in the `model` field's description, and they move with the schedules). Image schedules differ by more than 3x. Pricing the wrong model is a quote that disagrees with the invoice.
+Pass `model` explicitly. **At four seconds the video schedules already span more than 45x across the set, and more than 340x across every cell the deployment publishes** (API 3.54.24) (the cheapest four-second render against the longest, largest one; both figures are derived by the API itself and printed in the `model` field's description, and they move with the schedules). Image schedules differ by more than 3x. Pricing the wrong model is a quote that disagrees with the invoice.
 
 **The schema's 20,000-character `prompt` ceiling is not the one that binds.** The service applies the *named model's* limit here too, so a 5,000-character prompt priced as `seedance-2.0` is rejected at the estimate, which charges nothing, exactly as the paid call would reject it. Omit `model` and it is judged as `seedance-2.0`. Only `omni-flash`, `wan-3.0` and `happywan` genuinely accept 20,000; `magi-2` stops at 15,000 and `kling-v3-pro` at 2,500.
 
 This endpoint refuses a churned organization with a 403, on purpose. `sufficient` is a claim that the generation would go through, so answering `true` to an account whose generation would then be refused is a quote that disagrees with the invoice.
 
-**Two things the estimate cannot see.** It never receives `aspectRatio`, `startImageAssetId`, `referenceAssetIds` or `productId`, because none of them moves the price. One asset does move a price, the video `happywan` is sent, so on that model the estimate takes those fields (the table above) and measures the files. And it **skips moderation**, deliberately — running it would pay for a moderation call on every estimate for a verdict that almost never differs. So the one gap left is a prompt that prices clean here and fails moderation: `422` at generation. Nothing is charged in that case either, except on `happywan` and `muse-video-2`, where a refusal by the model's own check comes after the charge and is refunded.
+**Two things the estimate does not check.** It looks up no id: `startImageAssetId`, `referenceAssetIds` and `productId` may stay in the body, and a wrong one shows only at the call. Two do move a price, the video `happywan` is sent and the clips `seedance-2.6` is sent, so on those two models the estimate measures the files (the table above). And it **skips moderation**, deliberately — running it would pay for a moderation call on every estimate for a verdict that almost never differs. So two gaps are left: an id that does not exist, refused at the call, and a prompt that prices clean here and fails moderation: `422` at generation. Nothing is charged in either case, except on `happywan`, `muse-video-2` and `seedance-2.6`, where a refusal by the model's own check comes after the charge and is refunded.
 
-**What this endpoint does with the prompt, exactly.** The price does not depend on it at all — that comes from the model and the duration, resolution or image count, and on `happywan` the seconds of video sent in. The prompt is checked for two things: the named model's character ceiling, which is a hard `400`; and the craft rules, which are **advisory** and come back in `warnings` without affecting the price or the outcome. See *Prompt rules* below — they false-positive, so they are read and judged, not applied.
+**What this endpoint does with the prompt, exactly.** The price does not depend on it at all — that comes from the model and the duration, resolution or image count, and on `happywan` and `seedance-2.6` the seconds of video sent in. The prompt is checked for two things: the named model's character ceiling, which is a hard `400`; and the craft rules, which are **advisory** and come back in `warnings` without affecting the price or the outcome. See *Prompt rules* below — they false-positive, so they are read and judged, not applied.
 
 ---
 
@@ -223,13 +223,13 @@ Per-model request bodies, all `.strict()`.
 
 **Shared by the five models before `kling-v3-pro` in the table below** (Kling's body: [its own section](#kling-v3-pro-api-2380)): `model`, `prompt`, `durationSeconds`, `aspectRatio`, `language`, `startImageAssetId`, `productId`. Only `model` and `prompt` are required. Beyond that the variants differ, and every difference is a `400` rather than a dropped field:
 
-- **`referenceAssetIds`**: the three Seedance variants, since API 2.30.0 `omni-flash`, since API 2.53.0 `wan-3.0` (up to 9), and `happywan` and `muse-video-2` (up to 9 each, pictures only). `veo-3.1` and `kling-v3-pro` have no such field.
-- **`referenceVideoAssetIds`, `referenceAudioAssetIds`**: the three Seedance variants, since API 2.35.0. See [Seedance video and audio references](#seedance-video-and-audio-references-api-2350). `happywan` takes `referenceVideoAssetIds` too, up to 3 clips, and refuses `referenceAudioAssetIds` (`reference_mode`): it takes no sound yet. See [`happywan`: a video in](#happywan-a-video-in).
+- **`referenceAssetIds`**: the four Seedance variants, since API 2.30.0 `omni-flash`, since API 2.53.0 `wan-3.0` (up to 9), and `happywan` and `muse-video-2` (up to 9 each, pictures only). `veo-3.1`, `magi-2`, `kling-v3-pro`, `kling-v4` and `kling-v4.5` have no such field.
+- **`referenceVideoAssetIds`, `referenceAudioAssetIds`**: the four Seedance variants, since API 2.35.0 (`seedance-2.6` prices the clips). See [Seedance video and audio references](#seedance-video-and-audio-references-api-2350). `happywan` takes `referenceVideoAssetIds` too, up to 3 clips, and refuses `referenceAudioAssetIds` (`reference_mode`): it takes no sound yet. See [`happywan`: a video in](#happywan-a-video-in).
 - **`sourceJobId` or `sourceVideoAssetId`, with `sourceTask` and `extendDirection`**: `happywan` only, where the OpenAPI document lists them: a finished video made longer at one end, or changed with words. See [`happywan`: a video in](#happywan-a-video-in).
-- **`referenceVideoAssetId`, `firstFrameAssetId`, `lastFrameAssetId`, `seed`**: `omni-flash` only, and the last three only where the server publishes them. See [`omni-flash` inputs](#omni-flash-inputs-api-2300). Four exceptions: `kling-v3-pro` (API 2.44.0, [its section](#kling-v3-pro-api-2380)), `kling-v4`, `wan-3.0` (API 2.53.0) and `happywan` also take `lastFrameAssetId`, beside the `startImageAssetId` it requires.
+- **`referenceVideoAssetId`, `firstFrameAssetId`, `lastFrameAssetId`, `seed`**: `omni-flash` only, and the last three only where the server publishes them. See [`omni-flash` inputs](#omni-flash-inputs-api-2300). Six exceptions: `kling-v3-pro` (API 2.44.0, [its section](#kling-v3-pro-api-2380)), `kling-v4`, `kling-v4.5`, `wan-3.0` (API 2.53.0), `happywan` and `seedance-2.6` also take `lastFrameAssetId`, beside the `startImageAssetId` it requires.
 - **`resolution`**: only on a model whose `resolutions` in `GET /models` lists more than one value. See [`resolution`](#resolution-is-a-price-field-and-get-models-sets-it-per-model).
-- **`audioEnabled`**: the three Seedance variants, `kling-v3-pro` (API 2.38.0), `wan-3.0` (API 2.53.0), `magi-2` and `happywan`. See below.
-- **`productSwap`**: the Seedance family, since API 2.42.0. See [`productSwap`](#productswap-an-actor-holds-your-product-api-2420).
+- **`audioEnabled`**: the four Seedance variants, `kling-v3-pro` (API 2.38.0), `wan-3.0` (API 2.53.0), `magi-2` and `happywan`. See below.
+- **`productSwap`**: the Seedance family but not `seedance-2.6`, since API 2.42.0. See [`productSwap`](#productswap-an-actor-holds-your-product-api-2420).
 
 There is **no `styleFamily`** on any variant. It was deleted from the API in spec `2.0.0` along with the blocking prompt rules it scoped, and the variants are strict, so sending it is a `400`.
 
@@ -237,35 +237,37 @@ There is **no `styleFamily`** on any variant. It was deleted from the API in spe
 |---|---|---|---|---|---|
 | `seedance-2.0` | 4–15, any integer (**5**) | `16:9` (default) `9:16` `1:1` `4:3` `3:4` `21:9` | ≤9 images; video and audio (2.35.0) | yes | 4,000 |
 | `seedance-2.5` | **4–30, any integer** (**5**) | same | ≤9 images; video and audio (2.35.0) | yes | 4,000 |
+| `seedance-2.6` | **4–30, any integer** (**5**) | same | ≤9 images, up to 3 clips and 3 sounds beside them, or a start frame with an optional end frame (not both); the clips count in the price | yes | 4,000 |
 | `seedance-2.0-mini` | 4–15, any integer (**10**) | same | ≤9 images; video and audio (2.35.0) | yes | 4,000 |
 | `omni-flash` | 4, 6, 8, 10, 12, 15 (**8**); 12 and 15 from text, 1 to 3 images or a first frame alone | `9:16` (default) `16:9` | images + 1 video (2.30.0), limit in the OpenAPI document | — | 20,000 |
 | `veo-3.1` | 4, 6, 8 (**8**) | `9:16` (default) `16:9` | — | — | 4,000 |
 | `kling-v3-pro` (2.38.0) | 3–15, any integer | `16:9` `9:16` `1:1` | start frame, and an end frame beside it (2.44.0) | yes | 2,500 |
-| `kling-v4` | 3 to 30, any integer (**5**) | `16:9` `9:16` (default) `1:1` | start frame, and an optional end frame beside it; no `referenceAssetIds` | always on (`audioEnabled` is a `400`) | 4,000 |
+| `kling-v4` | 3 to 30, any integer (**5**) | `16:9` `9:16` (default) `1:1` | start frame, and an optional end frame beside it; no `referenceAssetIds` | always on (`audioEnabled: false` is a `400`) | 4,000 |
+| `kling-v4.5` | **3 to 45, any integer** (**5**), at both sizes | `9:16` (default) `16:9` `1:1` `4:3` `3:4` `21:9` | start frame, and an optional end frame beside it; no `referenceAssetIds`, clips or sounds; a start or end picture under 300 px on a side is a `400` `invalid_input` (`details.code` `start_picture_too_small`), before any charge | always on (`audioEnabled: false` is a `400`) | 4,000 |
 | `wan-3.0` (2.53.0) | 4–15, any integer (**5**) | `9:16` (default) `16:9` `1:1` `4:3` `3:4` | ≤9 images, or a start frame with an optional end frame (not both) | yes | 20,000 |
 | `magi-2` | 4 to 30, any integer (**5**) | `16:9` (default) `9:16` `1:1` `4:3` `3:4` `21:9`; no `21:9` with a start picture | start frame only; no end frame, no `referenceAssetIds` | yes, same price on or off | 15,000 |
 | `happywan` | 2 to 45 at `480p`, 2 to 30 at `720p`, 2 to 15 at `1080p`, any integer (**5**) | `9:16` (default) `16:9` `1:1` `4:3` `3:4` `21:9` | ≤9 images, or a start frame with an optional end frame (not both); beside the images up to 3 video clips, never beside frames, and no audio reference yet; or a finished video to make longer or change ([a video in](#happywan-a-video-in)); a reference picture over 8,000 px on a side is a `400` `invalid_input` (`details.code` `picture_too_large`), and a picture the send cannot prove is this workspace's own (an old or outside one) a `400` `invalid_input` (`details.code` `picture_not_own`; upload it as an asset), both before any charge | yes, same price on or off | 20,000 |
-| `muse-video-2` | 4 to 30, any integer (**5**) | `9:16` (default) `16:9` `1:1` `4:3` `3:4` `21:9` | ≤9 images, or a start frame (not both); no end frame (`lastFrameAssetId` is a `400` `invalid_input`, `details.code` `end_frame_not_sold`), no video or audio references; every picture sent together under 11 MB, more a `400` `invalid_input` (`details.code` `picture_too_large`), and a picture the send cannot prove is this workspace's own a `400` `invalid_input` (`details.code` `picture_not_own`; upload it), all before any charge | always on (`audioEnabled` is a `400`) | 4,000 |
+| `muse-video-2` | 4 to 30, any integer (**5**) | `9:16` (default) `16:9` `1:1` `4:3` `3:4` `21:9` | ≤9 images, or a start frame (not both); no end frame (`lastFrameAssetId` is a `400` `invalid_input`, `details.code` `end_frame_not_sold`), no video or audio references; every picture sent together under 11 MB, more a `400` `invalid_input` (`details.code` `picture_too_large`), and a picture the send cannot prove is this workspace's own a `400` `invalid_input` (`details.code` `picture_not_own`; upload it), all before any charge | always on (`audioEnabled: false` is a `400`) | 4,000 |
 
-Defaults that bite: **with no start picture, the three Seedance variants default to `16:9`**, where `omni-flash`, `veo-3.1`, `wan-3.0`, `kling-v4`, `happywan` and `muse-video-2` default to `9:16` and `magi-2` to `16:9`; read `kling-v3-pro`'s default from the OpenAPI document rather than assuming either. **With a start picture (`startImageAssetId`; on `omni-flash`, `firstFrameAssetId`, where the server publishes it) and no `aspectRatio`, the picture's shape decides** (API 2.65.0): `kling-v3-pro` and `kling-v4` keep the picture's own proportions, from 2:5 to 5:2 (past them, the nearest of their three shapes), and every other model takes the one of its shapes nearest the picture. Send `aspectRatio` and it holds on every model. **When a start picture is not the video's shape, AI adds background around the whole picture to fit, the picture itself kept whole** (API 2.68.0), before anything is charged; it changes no price and no estimate. Send `pictureFit: "border"` beside the start picture for a soft border instead, with no AI call (on this call only: `POST /estimates` refuses the field); the border also stands in whenever the AI cannot run in time, as on a busy server, past the workspace's daily limit, on a failure, or with no answer within about 25 seconds. A start and an end picture that both need it go the same way: both extended, or both bordered. A picture seen for the first time can add up to about 25 seconds before the answer, on top of any busy-server wait; the same picture and shape again adds none. On a busy server, a request on `kling-v3-pro`, `kling-v4` or `seedance-2.5` with `aspectRatio` sent or with a picture past 2:5 to 5:2, one on `magi-2` or `happywan` whose start picture needs a border or an upright copy (a phone photo stored sideways, say), `aspectRatio` sent or not, and on any model with a picture past its largest side or file size, waits up to 30 seconds for its picture, after any wait for the AI's background, and past that answers `503` `start_picture_busy`, nothing charged ([Errors](#errors)); every other request waits up to 15 seconds for its border and past that goes with the picture as it was: `kling-v3-pro`, `kling-v4` and `seedance-2.5` then keep the picture's own shape, and the other models' providers may cut it to the shape. On duration, `seedance-2.0` and `seedance-2.5` default to 5 and mini to 10, `omni-flash` to 8, `wan-3.0` to 5, and **`veo-3.1` to 8, which is also its maximum** — the only model here that defaults to its ceiling. An out-of-grid `durationSeconds` is rejected, never rounded. Set both fields explicitly on any ad.
+Defaults that bite: **with no start picture, the four Seedance variants default to `16:9`**, where `omni-flash`, `veo-3.1`, `wan-3.0`, `kling-v4`, `kling-v4.5`, `happywan` and `muse-video-2` default to `9:16`, and `magi-2` and `kling-v3-pro` to `16:9`. **With a start picture (`startImageAssetId`; on `omni-flash`, `firstFrameAssetId`, where the server publishes it) and no `aspectRatio`, the picture's shape decides** (API 2.65.0): `kling-v3-pro` and `kling-v4` keep the picture's own proportions, from 2:5 to 5:2 (past them, the nearest of their three shapes), and every other model takes the one of its shapes nearest the picture. Send `aspectRatio` and it holds on every model. **When a start picture is not the video's shape, AI adds background around the whole picture to fit, the picture itself kept whole** (API 2.68.0), before anything is charged; it changes no price and no estimate. Send `pictureFit: "border"` beside the start picture for a soft border instead, with no AI call; the border also stands in whenever the AI cannot run in time, as on a busy server, past the workspace's daily limit, on a failure, or with no answer within about 25 seconds. A start and an end picture that both need it go the same way: both extended, or both bordered. A picture seen for the first time can add up to about 25 seconds before the answer, on top of any busy-server wait; the same picture and shape again adds none. On a busy server, a request on `kling-v3-pro`, `kling-v4` or `seedance-2.5` with `aspectRatio` sent or with a picture past 2:5 to 5:2, one on `magi-2`, `happywan`, `seedance-2.6` or `kling-v4.5` whose start picture needs a border or an upright copy (a phone photo stored sideways, say), `aspectRatio` sent or not, and on any model with a picture past its largest side or file size, waits up to 30 seconds for its picture, after any wait for the AI's background, and past that answers `503` `start_picture_busy`, nothing charged ([Errors](#errors)); every other request waits up to 15 seconds for its border and past that goes with the picture as it was: `kling-v3-pro`, `kling-v4` and `seedance-2.5` then keep the picture's own shape, and the other models' providers may cut it to the shape. On duration, `seedance-2.0` and `seedance-2.5` default to 5 and mini to 10, `omni-flash` to 8, every other model to 5, and **`veo-3.1` to 8, which is also its maximum** — the only model here that defaults to its ceiling. An out-of-grid `durationSeconds` is rejected, never rounded. Set both fields explicitly on any ad.
 
-**`seedance-2.5` is one of five models here that render past 15 seconds** (`kling-v4` is one other: 3 to 30, sound always on, no `referenceAssetIds`, `resolution` `720p` or `1080p`, default `1080p`; `magi-2` a third: 4 to 30, `1080p` only, sound on unless `audioEnabled: false`, a start frame at most, no `referenceAssetIds`; `happywan` the fourth and the longest: 2 to 45 at `480p`, 2 to 30 at `720p` (its default) and 2 to 15 at `1080p`, up to 9 reference pictures or a start frame with an optional end frame, sound on unless `audioEnabled: false`; `muse-video-2` the fifth: 4 to 30, `720p` only, up to 9 reference pictures or a start frame, no end frame, sound always on), and its grid is the same continuous integer range Seedance has always had — 4, 5, 6 … 29, 30, with no gaps. It is otherwise shaped exactly like `seedance-2.0`: same six aspect ratios, same `16:9` default with no start picture, same 9 reference images, same `audioEnabled` toggle, same 4,000-character prompt ceiling. **The one place it is narrower is `resolution`** — see that section.
+**`seedance-2.5` is one of seven models here that render past 15 seconds** (`kling-v4` is one other: 3 to 30, sound always on, no `referenceAssetIds`, `resolution` `720p` or `1080p`, default `1080p`; `magi-2` a third: 4 to 30, `1080p` only, sound on unless `audioEnabled: false`, a start frame at most, no `referenceAssetIds`; `happywan` the fourth: 2 to 45 at `480p`, 2 to 30 at `720p` (its default) and 2 to 15 at `1080p`, up to 9 reference pictures or a start frame with an optional end frame, sound on unless `audioEnabled: false`; `muse-video-2` the fifth: 4 to 30, `720p` only, up to 9 reference pictures or a start frame, no end frame, sound always on; `seedance-2.6` the sixth: 4 to 30, `720p`, `1080p` or `4k`, up to 9 reference pictures, or a start frame with an optional end frame; `kling-v4.5` the seventh and the longest at `1080p`: 3 to 45, `480p` or `1080p`, a start frame with an optional end frame, sound always on), and its grid is the same continuous integer range Seedance has always had — 4, 5, 6 … 29, 30, with no gaps. It is otherwise shaped exactly like `seedance-2.0`: same six aspect ratios, same `16:9` default with no start picture, same 9 reference images, same `audioEnabled` toggle, same 4,000-character prompt ceiling. **The one place it is narrower is `resolution`** — see that section.
 
 ### `audioEnabled`
 
-A boolean on **the three Seedance variants** (`seedance-2.0`, `seedance-2.5` and `seedance-2.0-mini`, default `true`), since API 2.38.0 **`kling-v3-pro`**, since API 2.53.0 **`wan-3.0`**, and **`magi-2`** and **`happywan`**, so omitting it renders exactly what the endpoint rendered before the field existed. It controls the synchronized sound effects, ambient sound and lip-synced speech the model generates from the prompt.
+A boolean on **the four Seedance variants** (`seedance-2.0`, `seedance-2.5`, `seedance-2.6` and `seedance-2.0-mini`, default `true`), since API 2.38.0 **`kling-v3-pro`**, since API 2.53.0 **`wan-3.0`**, and **`magi-2`** and **`happywan`**, so omitting it renders exactly what the endpoint rendered before the field existed. It controls the synchronized sound effects, ambient sound and lip-synced speech the model generates from the prompt.
 
 Send `false` for a clip that is meant to be silent: a pipeline laying its own voice-over in post otherwise pays for a voice track it throws away, and a product cutaway built to run muted comes back with sound effects nobody hears.
 
-**It does not change the price**, the length, or anything else about the grid — both Seedance providers charge the same either way, which is why `POST /estimates` refuses the field.
+**It does not change the price**, the length, or anything else about the grid — both Seedance providers charge the same either way. `POST /estimates` takes the field and answers the same number.
 
 Verified live 2026-08-02, each probe pinned with an out-of-grid `durationSeconds` so no body could be valid and none could charge:
 
 | Sent to | Result |
 |---|---|
 | `seedance-2.0`, `seedance-2.0-mini` (and `seedance-2.5`, from its published variant) | accepted — the only complaint was the pinned duration |
-| `omni-flash`, `veo-3.1`, `sora-2` (since removed from the API) | `400 Unrecognized key: "audioEnabled"` |
-| `POST /estimates`, any model | `400 Unrecognized key: "audioEnabled"` |
+| `omni-flash`, `veo-3.1` | a `400` then; today `true` is taken and `false` is a `400`, because their sound is always on |
+| `POST /estimates`, any model | a `400` then; today the same answer as the call it prices |
 
 **Keep the prose silence clause in the prompt as well.** The flag mutes the render; the clause (`a silent product film with no spoken dialogue`) stops the model staging a talking shot in the first place — an actor mouthing nothing, billed in full. They do different jobs and the belt-and-suspenders pair is deliberate.
 
@@ -281,18 +283,20 @@ Confirmed against the deployed spec `2.0.0` on 2026-08-02 (the `1.2.0`-era note 
 |---|---|---|
 | What the model does with it | Animates the image as the **first frame**; on `omni-flash`, a reference the model may place anywhere | **Composites** the images as visual references — a character, a product, a wardrobe, a setting |
 | How many | 1 | Up to **9** on Seedance, `wan-3.0`, `happywan` and `muse-video-2`; on `omni-flash`, the field's `maxItems` in the OpenAPI document |
-| Which models | every video model | the three Seedance variants, since API 2.30.0 `omni-flash`, since API 2.53.0 `wan-3.0`, `happywan`, and `muse-video-2`. The `veo-3.1` and `kling-v3-pro` variants omit the field, and both are strict (`400 Unrecognized key`, verified live on `veo-3.1` 2026-08-02, read off the spec for `kling-v3-pro`) |
+| Which models | every video model | the four Seedance variants, since API 2.30.0 `omni-flash`, since API 2.53.0 `wan-3.0`, `happywan`, and `muse-video-2`. The `veo-3.1`, `magi-2` and Kling variants omit the field, and all are strict (`400 Unrecognized key`, verified live on `veo-3.1` 2026-08-02, read off the spec for `kling-v3-pro`) |
 | Addressed in the prompt | no | yes: `@Image1`, `@Image2` … in the order you send them |
 
 **Sending both is a 400**, not a merge: they select different modes on the provider.
 
-**Images only in this field** — `image/jpeg`, `image/png`, `image/webp`. `POST /uploads` also accepts video, and a video `assetId` here is an error rather than a reference. A video goes in `omni-flash`'s `referenceVideoAssetId`, or, on the three Seedance variants since API 2.35.0, in `referenceVideoAssetIds` (audio in `referenceAudioAssetIds`); see the next section. On `happywan` it goes in `referenceVideoAssetIds` too, or in `sourceVideoAssetId` as the video it works on; see [`happywan`: a video in](#happywan-a-video-in).
+**Images only in this field** — `image/jpeg`, `image/png`, `image/webp`. `POST /uploads` also accepts video, and a video `assetId` here is an error rather than a reference. A video goes in `omni-flash`'s `referenceVideoAssetId`, or, on the four Seedance variants since API 2.35.0, in `referenceVideoAssetIds` (audio in `referenceAudioAssetIds`); see the next section. On `happywan` it goes in `referenceVideoAssetIds` too, or in `sourceVideoAssetId` as the video it works on; see [`happywan`: a video in](#happywan-a-video-in).
 
 An `@ImageN` token pointing past the end of the array is refused **before the charge** — an unresolvable reference is a content failure at the provider, and a 400 is a better answer than a refunded render. That check runs only when references are sent: in a call with `startImageAssetId`, or with no reference at all, nothing refuses an `@Image1`, the call is charged, and what the model does with the token is unmeasured, so write no token there.
 
 ### Seedance video and audio references (API 2.35.0)
 
-**Video and audio references on Seedance (API 2.35.0).** `seedance-2.0`, `seedance-2.5` and `seedance-2.0-mini` take `referenceVideoAssetIds` (mp4 only) and `referenceAudioAssetIds` (mp3 only) beside `referenceAssetIds` (images). Read the per-kind maxima and the total-file cap from the OpenAPI document (`GET /v1/openapi.json`: each field's `maxItems` and description, which also state the summed-seconds and total-file caps; `GET /v1/models` does not publish them) rather than typing them; over a per-kind maximum is a request validation error, and over the total is `reference_count`. The summed video seconds and the summed audio seconds are each capped, and measured server side before any charge (`reference_duration`); the other refusals are `reference_kind`, `reference_mode` and `reference_unreadable`. They cannot be combined with `startImageAssetId`, and an audio reference needs at least one image or video reference beside it (from API 2.37.0 audio alone is `reference_mode`, refused before any charge). References do not change the price: quote it with `POST /v1/estimates` all the same, WITHOUT the reference fields (the estimate arm lists `referenceVideoAssetIds` and `referenceAudioAssetIds` only while `happywan`'s video in is open, and they are there for `happywan`, whose price counts the seconds; see the next section). A measurement that runs past the server's deadline is `reference_unreadable` (try again in a few minutes; a 400 with no retry field and no `Retry-After` header); a field the model does not publish is `reference_field`. A busy organization gets `429 rate_limited` with `Retry-After`. `omni-flash` keeps its own single `referenceVideoAssetId`.
+**Video and audio references on Seedance (API 2.35.0).** `seedance-2.0`, `seedance-2.5` and `seedance-2.0-mini` take `referenceVideoAssetIds` (mp4 only) and `referenceAudioAssetIds` (mp3 only) beside `referenceAssetIds` (images). Read the per-kind maxima and the total-file cap from the OpenAPI document (`GET /v1/openapi.json`: each field's `maxItems` and description, which also state the summed-seconds and total-file caps; `GET /v1/models` does not publish them) rather than typing them; over a per-kind maximum is a request validation error, and over the total is `reference_count`. The summed video seconds and the summed audio seconds are each capped, and measured server side before any charge (`reference_duration`); the other refusals are `reference_kind`, `reference_mode` and `reference_unreadable`. They cannot be combined with `startImageAssetId`, and an audio reference needs at least one image or video reference beside it (from API 2.37.0 audio alone is `reference_mode`, refused before any charge). References do not change the price: quote it with `POST /v1/estimates` all the same, WITHOUT the reference fields (the estimate lists them for `happywan` and `seedance-2.6`, whose prices count the seconds; see the next section). A measurement that runs past the server's deadline is `reference_unreadable` (try again in a few minutes; a 400 with no retry field and no `Retry-After` header); a field the model does not publish is `reference_field`. A busy organization gets `429 rate_limited` with `Retry-After`. `omni-flash` keeps its own single `referenceVideoAssetId`.
+
+**On `seedance-2.6` the clips do change the price**, so its estimate carries `referenceVideoAssetIds`: each clip's seconds, rounded up to a whole second, join the seconds you ask for, the clips count as at least two thirds of the video's length, and the price is never under the same video's without a clip. A sound is not priced. An estimate whose prompt names a clip it was not sent answers with the warning `clip_seconds_not_priced`: the price left the clips out, so send them and price it again before you quote. It takes MP4 or MOV clips (up to 3, each at least 2 seconds, 15 together) and MP3, WAV or M4A sounds (the same), named in the prompt `@Video1` and `@Audio1` onward, never beside a start frame. The other refusals are in the OpenAPI document (read 2026-12-24, API 3.38.19).
 
 ### `happywan`: a video in
 
@@ -301,7 +305,7 @@ Where the OpenAPI document (`GET /v1/openapi.json`) lists the fields below, `hap
 | Field | What it is |
 |---|---|
 | `referenceVideoAssetIds` | Up to 3 clips from `POST /uploads`, MP4 or MOV, each 2 to 45 seconds and at most 45 seconds in all, addressed `@Video1` onward in the order you send them. They go beside up to 9 pictures in `referenceAssetIds`, never beside a start or end picture (`reference_mode`) and never beside a source (`source_mode`) |
-| `sourceJobId` | The `jobId` of a finished video job made through this API, 2 to 45 seconds long; a `jobId` from the dashboard answers `404` `source_not_found`. Its own file is sent, never a captioned copy |
+| `sourceJobId` | The `jobId` of a finished video job of your workspace, made through this API or in the Novoads app (`GET /generations` lists both), 2 to 45 seconds long. Its own file is sent, never a captioned copy |
 | `sourceVideoAssetId` | An uploaded video (`POST /uploads`), 2 to 45 seconds long, instead of `sourceJobId`. Send one of the two, never both (`source_mode`) |
 | `sourceTask` | What it does with the source. `extend` makes it longer: `durationSeconds` is then the NEW seconds (2 or more), with the whole video at most 45 seconds. `edit` changes it with the words in `prompt` and keeps its length, so `durationSeconds` beside it is refused (`source_mode`). No check of ours has shown a change of style come out as asked, so never promise one |
 | `extendDirection` | With `extend` only (`source_mode` otherwise): `after`, the default, puts the new seconds after the source, and `before` before it. One end a job: `both` is not open yet and is refused before any charge (`source_mode`) |
@@ -314,14 +318,14 @@ Every file is measured on our side before anything is charged, within the worksp
 - A side under 240 px, or a shape past 8:1: `reference_shape`, `source_shape`.
 - A file that cannot be read, or not measured within 30 seconds (try again in a few minutes): `reference_unreadable`, `source_unreadable`.
 - An extend whose whole video would pass 45 seconds: `source_too_long_to_extend`.
-- A source it cannot use: `source_not_found` (`404`: no video this API made has that `jobId`; one made in the dashboard, another workspace's and a caption job answer it alike), `source_running` or `source_unfinished` (`409`: still rendering, or it ended without a finished video), `source_not_stored` (`409`: it finished, and its video is not stored yet), `unsupported_source` (a background removal's `jobId`, or an upload that is not a video) or `upload_incomplete` (`404`: an upload whose `PUT` never finished). An `assetId` outside your workspace answers the plain `404`, with no code.
+- A source it cannot use: `source_not_found` (`404`: your workspace has no video job with that `jobId`; another workspace's answers it alike), `source_running` or `source_unfinished` (`409`: still rendering, or it ended without a finished video), `source_not_stored` (`409`: it finished, and its video is not stored yet), `unsupported_source` (a background removal's `jobId`, or an upload that is not a video) or `upload_incomplete` (`404`: an upload whose `PUT` never finished). An `assetId` outside your workspace answers the plain `404`, with no code.
 - More seconds rendered than the size's longest: `invalid_duration`.
 - A clip that is not an MP4 or MOV upload: `reference_kind`.
 - A `@VideoN` or `@AudioN` in `prompt` that names a file not sent (beside a source, `@Video1` is the source and the only one): `reference_token`.
 - `sourceTask` or `extendDirection` with no source: `source_missing`. A source with no `sourceTask`: `source_mode`.
 - A clip beside a start or end picture, or a sound: `reference_mode`. Beside a source, `aspectRatio`, a start or end picture or a clip; `sourceJobId` and `sourceVideoAssetId` together; `durationSeconds` on an edit; `extendDirection` without an extend; and `both`: `source_mode`.
 
-**The price counts every second of video sent in**, where Seedance's references add nothing to theirs. Each file's measured seconds, rounded to the nearest whole second (the seconds sent in counted to at most 45 in all), are priced at `happywan`'s own rate for the size you render, beside the seconds it makes, and the sum is rounded up once, to the next whole credit. So an extend pays for the source and the new seconds, an edit for the source's seconds sent in and the same length made, and a clip from reference clips for the clips' seconds on top of its own. Quote it with `POST /estimates` carrying the same video fields: it reads the same files the same way and returns the same price.
+**The price counts every second of video sent in**, where the references of the other Seedance models add nothing (`seedance-2.6` counts its clips too). Each file's measured seconds, rounded to the nearest whole second (the seconds sent in counted to at most 45 in all), are priced at `happywan`'s own rate for the size you render, beside the seconds it makes, and the sum is rounded up once, to the next whole credit. So an extend pays for the source and the new seconds, an edit for the source's seconds sent in and the same length made, and a clip from reference clips for the clips' seconds on top of its own. Quote it with `POST /estimates` carrying the same video fields: it reads the same files the same way and returns the same price.
 
 **What comes back.** With `after` or `before` the job's video is the whole: the source and the new seconds joined on our side, and `durationSeconds` on `GET /generations/{jobId}` is that whole file's measured length; the seconds made, which the price counts, are the new seconds alone. An edit comes back as the changed video, at the source's length. A source copy that fails after the charge answers `503` `unavailable`, `details.reason` `model_unavailable`, with the credits refunded ([Errors](#errors)).
 
@@ -357,11 +361,14 @@ Verified live 2026-08-04 against deployed spec **2.6.0**; `seedance-2.5`'s row r
 |---|---|---|
 | `seedance-2.0` | `480p`, `720p`, `1080p`, `4k` | `720p` |
 | `seedance-2.5` | `480p`, `720p`, and `1080p` since API 2.28.0 where `GET /models` lists it; never `4k` | `720p` |
+| `seedance-2.6` | `720p`, `1080p`, `4k`; never `480p` | `720p` |
 | `seedance-2.0-mini` | `480p`, `720p` since API 2.34.0 (before it, **none**: the variant had no such property) | `720p` |
 | `omni-flash` | depends on the server: `360p`, `720p`, `1080p` where `GET /models` lists them (API 2.29.0), plus `4k` only where it lists that too (API 2.31.0), else **none** | `720p` |
 | `veo-3.1` | `720p`, `1080p` since API 2.34.0 (before it, **none**, 1080p fixed) | read `defaultResolution` |
 | `wan-3.0` | `480p`, `720p`, `1080p` (API 2.53.0), each tier its own schedule | `720p` |
 | `kling-v3-pro` | **none**: one resolution, and the body has no such field | read `defaultResolution` |
+| `kling-v4` | `720p`, `1080p`, each its own schedule | `1080p` |
+| `kling-v4.5` | `480p`, `1080p`, each its own schedule; never `720p` | `1080p` |
 | `magi-2` | **none**: `1080p` only, and the body has no such field | `1080p` |
 | `happywan` | `480p`, `720p`, `1080p`, each its own price and its own longest length: 45 seconds at `480p`, 30 at `720p`, 15 at `1080p` (longer is a `400` `invalid_input` with `details.code` `invalid_duration`, before any charge) | `720p` |
 | `muse-video-2` | **none**: `720p` only, and the body has no such field | `720p` |
@@ -381,7 +388,7 @@ For mini the tiers are their own schedule: quote the tier with `POST /estimates`
 | `1080p` | ≈2x | ≈1.7x, where `GET /models` lists it (API 2.28.0): quote it |
 | `4k` | ≈5x | **not accepted** |
 
-**`480p` changed on 2026-08-07.** It used to cost the same as `720p`, so there was no reason to ask for it. The family-wide reprice that shipped alongside `seedance-2.5` put it at roughly half then (the table above has today's words) — a price *decrease* on live models, so nothing that rendered yesterday costs more today, but a workflow that skipped `480p` on the old advice should reconsider it. **It is reachable on the three Seedance variants (mini since API 2.34.0) and on `wan-3.0`**; `omni-flash` lists no `480p`, and `veo-3.1` starts at `720p`.
+**`480p` changed on 2026-08-07.** It used to cost the same as `720p`, so there was no reason to ask for it. The family-wide reprice that shipped alongside `seedance-2.5` put it at roughly half then (the table above has today's words) — a price *decrease* on live models, so nothing that rendered yesterday costs more today, but a workflow that skipped `480p` on the old advice should reconsider it. **It is reachable on `seedance-2.0`, `seedance-2.5` and `seedance-2.0-mini` (mini since API 2.34.0) and on `wan-3.0`, `happywan` and `kling-v4.5`**; `omni-flash` lists no `480p`, and `veo-3.1` starts at `720p`.
 
 Those are ratios, not a rate card — they exist so you can warn a user that `4k` is a five-fold decision before they ask for it. **The number they approve still comes from `POST /estimates`**, and this repo holds no rate table (see SKILL.md gate 2).
 
@@ -409,7 +416,16 @@ Kling 3.0, where `GET /models` lists it: the server publishes the model only whe
 
 **An end frame (API 2.44.0).** `lastFrameAssetId` is an image the clip ends on, sent beside `startImageAssetId`, the image it opens on: the dashboard's start and end mode. An end frame without a start image is a `400 invalid_input` before any charge; a video as the end frame is refused by kind, and another organization's asset is not found. The end frame does not change the price: quote the cell with `POST /estimates` as for any Kling render, and the charge equals the quote.
 
-**The shortest `durationSeconds` any model publishes is now 2, on `happywan`.** Kling's 3-second cell moved the outer bound on `POST /estimates` and in the OpenAPI document from 4 to 3, and `happywan`'s 2-second cell moved it to 2. Only `kling-v3-pro`, `kling-v4` and `happywan` take 3, and only `happywan` takes 2; every other model refuses them with a `400` before anything is charged, because each body is validated against its own model's grid.
+**The shortest `durationSeconds` any model publishes is now 2, on `happywan`.** Kling's 3-second cell moved the outer bound on `POST /estimates` and in the OpenAPI document from 4 to 3, and `happywan`'s 2-second cell moved it to 2. Only the three Kling models and `happywan` take 3, and only `happywan` takes 2; every other model refuses them with a `400` before anything is charged, because each body is validated against its own model's grid.
+
+### `kling-v4.5`
+
+Kling 4.5, where `GET /models` lists it: the longest video this API makes at `1080p`. Its grid is in the tables above. It films from words alone, from a start picture, or from a start and an end picture (`lastFrameAssetId` needs `startImageAssetId`). It takes no reference pictures, clips or sounds, and its sound is always on.
+
+- **The size moves the price.** It films at `1080p` when you send no `resolution`. `480p` is its draft size and costs less. A `720p` is a `400`.
+- **With a start picture and no `aspectRatio`**, the video takes the one of the six shapes nearest the picture.
+- **Refusals that charge nothing:** a start or end picture under 300 px on a side (`400`, `start_picture_too_small`), and `503` `model_unavailable` when the model cannot take a job just now ([Errors](#errors)).
+- **What our own eight test films showed** (December 2026): every word was said, and in a talk of 30 to 45 seconds one or two words sounded a little off, so listen to a long one whole before you hand it over. The waits are in [Status lifecycle](#status-lifecycle).
 
 ### `productSwap`: an actor holds your product (API 2.42.0)
 
@@ -442,7 +458,7 @@ On the Seedance family (the models whose body in the OpenAPI document lists the 
 
 **The five GPT models are one grid.** `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare` and `gpt-image-2` publish the same six aspect ratios, the same cap of 4 reference images, the same 32,000-character prompt ceiling, the same `quality` and `outputFormat` fields (except `gif`, with `frameCount` and `frameDurationMs`, which only the two 2.6 ids take) and the same `sourceAssetId` edit arm. So switching between them changes the `model` value and nothing else in the body, unless the body asks for a GIF. The four 2.5 and 2.6 ids charge the same as each other at each `quality`, so moving among those four does not re-price the call; `gpt-image-2` has its own schedule, which differs at `high`. Quote any of them with `POST /estimates`. Within each pair what differs is speed against fidelity: Flare is fast and is the one to reach for on most images; Sunburst is slower and keeps fine detail and labels exact. On our own ten-prompt comparison the two 2.5 models were judged even on label text, logo geometry and product shape, so treat the difference as a latency-versus-detail preference rather than a quality ranking, and do not promise a customer a better render from either one, or from 2.6 over 2.5.
 
-**The prompt ceiling is per model too, since deployed spec 2.16.0.** It was 4,000 on all three of the models that existed then; now the GPT models take 32,000, `nano-banana-pro` and `nano-banana-3` 50,000, each Seedream 5 model 10,000 (API 2.39.0) and `seedream-5.5` 5,000; `reve-2.1`, the one that kept 4,000, is retired (API 2.48.0). The 2.5 and 2.6 ids arrived after the split and have never carried 4,000. Read off the live per-model request schemas and verified on 2026-08-08. The consequence worth knowing is the reverse of the reference cap's: a prompt written for one model is not automatically sendable to another, and a run that switches `model` to a Seedream 5 model can be refused on length alone with nothing else changed. The refusal is a `400` and charges nothing.
+**The prompt ceiling is per model too, since deployed spec 2.16.0.** It was 4,000 on all three of the models that existed then; now the GPT models take 32,000, `nano-banana-pro` and `nano-banana-3` 50,000, `seedream-5-pro` and `seedream-5.5` 5,000 and `seedream-5-lite` 2,995 (deployed spec 3.38.19); `reve-2.1`, the one that kept 4,000, is retired (API 2.48.0). The 2.5 and 2.6 ids arrived after the split and have never carried 4,000. Read off the live per-model request schemas and verified on 2026-08-08. The consequence worth knowing is the reverse of the reference cap's: a prompt written for one model is not automatically sendable to another, and a run that switches `model` to a Seedream 5 model can be refused on length alone with nothing else changed. The refusal is a `400` and charges nothing.
 
 **`POST /estimates` applies these numbers too.** The estimate's schema allows 50,000 characters, but the service then applies the named image model's own ceiling, as `POST /images` does, so an over-long image prompt is refused at the estimate, at no charge.
 
@@ -559,7 +575,7 @@ Burns styled subtitles into a video and returns a `jobId`. **Asynchronous and ch
 | Field | `POST /captions` | `POST /videos/{jobId}/captions` |
 |---|---|---|
 | `preset` | **required**, one of the listed styles | **required**, one of the listed styles |
-| `jobId` | in the body — a video this API generated | **in the path** |
+| `jobId` | in the body — a finished video of your workspace | **in the path** |
 | `assetId` | in the body — a video you uploaded | not expressible |
 
 Both bodies are strict (`additionalProperties: false`). **Exactly one of `jobId` and `assetId`** on `POST /captions`; sending both is a `400` rather than a guess, because captioning the wrong one of two sources still bills for it. The path form exists because an `assetId` contains slashes and cannot be a path segment.
@@ -574,7 +590,7 @@ Response `202`: `jobId`, `status`, `creditsCharged`, `model`. `model` is always 
 
 `GET /caption-presets` → `{ "presets": [{ "id", "tier", "credits" }] }`. **Three tiers** — `basic`, the costlier `dynamic`, and `look` (TikTok's and Instagram's own type; not taken in `POST /assemblies`). The `credits` field on each entry is that preset's per-billed-minute rate and is the only place to read it; this file deliberately does not restate the numbers, because a rate copied into a skill file goes stale without anything going red. The `dynamic` nine are `glass`, `whisper`, `glide`, `glide2`, `fusion`, `terminal`, `handwritten`, `backdrop`, `backdrop2`.
 
-The meter is `rate x whole minutes, rounded up, minimum one`, **doubled again above the 1080p tier, measured on the SHORT edge** — a portrait `1080x1920` is 1080p held sideways and is *not* doubled; a true 4K source is. Duration and resolution are read from the file at request time, not declared. A clip from `POST /videos` is ≤45s (`happywan` reaches 45 at `480p`; `seedance-2.5`, `kling-v4`, `magi-2` and `muse-video-2` reach 30; every other model stops at 15), so it bills exactly one minute; a talking actor runs up to 180 seconds and bills once per started minute. An `omni-flash` render at `4k`, where `GET /models` lists that tier, is a true 4K source, so its captions bill doubled; the caption arm of `POST /estimates` prices it.
+The meter is `rate x whole minutes, rounded up, minimum one`, **doubled again above the 1080p tier, measured on the SHORT edge** — a portrait `1080x1920` is 1080p held sideways and is *not* doubled; a true 4K source is. Duration and resolution are read from the file at request time, not declared. A clip from `POST /videos` is ≤45s (`happywan` reaches 45 at `480p`, `kling-v4.5` 45 at both its sizes; `seedance-2.5`, `seedance-2.6`, `kling-v4`, `magi-2` and `muse-video-2` reach 30; every other model stops at 15), so it bills exactly one minute; a talking actor runs up to 180 seconds and bills once per started minute. An `omni-flash` render at `4k`, where `GET /models` lists that tier, is a true 4K source, so its captions bill doubled; the caption arm of `POST /estimates` prices it.
 
 **`POST /estimates` has a third arm for this:** `{ "kind": "caption", "preset", jobId | assetId }`. `preset` is required; the source is optional but **name it for anything over a minute**, because a sourceless quote is the one-minute minimum. A sourceless quote therefore returns exactly that preset's tier rate for one minute — verified live 2026-08-04 against `basic` (`casper`) and `dynamic` (`glass`), each matching its own entry in `GET /caption-presets`. No prompt, so no `warnings`.
 
@@ -583,10 +599,10 @@ The meter is `rate x whole minutes, rounded up, minimum one`, **doubled again ab
 | Code | Cause |
 |---|---|
 | `400` | Both source fields, a still passed as `assetId`, or a file that cannot be measured. **A source we cannot measure charges nothing** — unpriceable is unbillable. |
-| `402` | Not enough credits; `details` carries `required` and `available`. |
-| `404` | No such job or asset **for this organization**, or an upload that never completed. A `jobId` from the dashboard answers 404 identically to one that does not exist — a distinguishable response would be a way to probe what else the account holds. |
+| `402` | Not enough credits, and nothing was charged; `details` carries `required`, `available`, `shortBy`, `topUpUrl` and `plan`. What to say: *Credits short* in [SKILL.md](SKILL.md). |
+| `404` | No such job or asset **for this organization**, or an upload that never completed. A `jobId` of a finished video made in the Novoads app works here too; another workspace's answers 404 as one that does not exist. |
 | `409` | The source job has not succeeded yet, **or it was rendered with `audioEnabled: false`**. No speech to transcribe, and an empty result you were charged for is worse than a refusal. |
-| `429` | `details.reason: caption_concurrency_limit` — **10** concurrent caption jobs, counted **separately** from the 10-generation `concurrency_limit`, so a batch of captions can never block the next render. |
+| `429` | `details.reason: caption_concurrency_limit`: **10** caption jobs run at once and up to 30 more wait in line (`queued`, with `queue`); this answer comes only past that, nothing charged. Counted **separately** from `concurrency_limit`, so a batch of captions can never block the next render. |
 
 **Re-captioning the same video in the same preset is idempotent and free**: the second call returns the *first* job's id and charges nothing, enforced by a database constraint, so two identical requests racing cannot double-charge. **A different preset on the same video is a new job and a new charge** — style iteration is not free.
 
@@ -608,7 +624,7 @@ Measured 2026-08-04: a 15-second ad comes back in about a second, a 5-minute sou
 
 | Field | Type | Notes |
 |---|---|---|
-| `jobId` | string, optional | A video this API generated. **Exactly one of `jobId` / `assetId`.** |
+| `jobId` | string, optional | A finished video of your workspace, made through this API or in the Novoads app. **Exactly one of `jobId` / `assetId`.** |
 | `assetId` | string, optional | A video you uploaded with `POST /uploads`. **Video only, and that is now a refusal rather than an impossibility**: since `2.21.0` uploads mint `audio/mpeg` and `audio/wav` ids too, and this endpoint names them and refuses them. Exactly one. |
 | `languageCode` | string, optional | `en` `es` `pt` `fr` `de` `it` `zh` `ja` `ko` `ar` `hi`. **Omit it.** Auto-detect is the right default; forcing the wrong language does not fail, it returns a confidently wrong transcript. Note the local `caption-video` path has the OPPOSITE default (it forces English), so do not assume parity. |
 
@@ -643,8 +659,7 @@ and never sees the picture. The rate itself comes from the estimate arm below, n
 
 **`POST /estimates` has its own arm:** `{ "kind": "transcript", jobId | assetId }`. Source is
 optional; name it for anything over a minute, because a sourceless quote is the one-minute
-minimum. The arm is **strict and narrower than the generate body** — sending `languageCode` to
-the estimate is a `400`, because it does not move the price.
+minimum. `languageCode` may stay in the body: it does not move the price.
 
 **Transcribing the same source twice is free.** The second call returns the stored transcript
 with `creditsCharged: 0`. So a client that times out and retries is not billed twice, and two
@@ -668,10 +683,10 @@ file's words for free. If you replace media in place and need it re-read, upload
 | Code | Cause |
 |---|---|
 | `400` | Both source fields or neither; an unknown key; a source **over the 10-minute cap** (named in the message); or the flag being off on this deployment. **Nothing is charged** for any of those — they are all decided before the debit. One 400 is the exception and arrives *after* it: a container whose declared duration disagrees with its real contents is caught during audio extraction, so it is charged and then refunded. |
-| `402` | Not enough credits; `details` carries `required` and `available`. |
-| `404` | No such job or asset **for this organization**, or an upload that never completed. **Also a video generated outside this API** — a dashboard `jobId` answers 404 identically to one that does not exist, because a distinguishable response would be a way to probe what else the account holds. **Also a CAPTION job's id**: a caption's output is not a transcript source, and the message says so — pass the jobId of the ORIGINAL video. (An `assetId` that names a still rather than a video is a `400`, not a 404 — nothing is missing, it is the wrong kind.) |
+| `402` | Not enough credits, and nothing was charged; `details` carries `required`, `available`, `shortBy`, `topUpUrl` and `plan`. What to say: *Credits short* in [SKILL.md](SKILL.md). |
+| `404` | No such job or asset **for this organization**, or an upload that never completed. **Also a CAPTION job's id**: a caption's output is not a transcript source, and the message says so — pass the jobId of the ORIGINAL video. (An `assetId` that names a still rather than a video is a `400`, not a 404 — nothing is missing, it is the wrong kind.) |
 | `409` | Several causes, and **whether you are charged depends on which** — the message always says so. *Before the debit, nothing is charged:* the source job has not succeeded, it has no stored file yet, its stored file could not be read just now (retryable), it has **no audio stream at all** (every b-roll clip is this shape), or a transcript of this source is **already in flight** (the message names the job to poll). *After the debit, charged and then refunded:* the track exists but carries **only room tone**, so no speech was detected — the pre-charge check reads streams, and a stream of silence is still a stream — or the audio could not be extracted. |
-| `429` | `details.reason: transcript_concurrency_limit` — **10** concurrent transcripts, counted separately from both the 10-generation `concurrency_limit` and the caption ceiling. |
+| `429` | `details.reason: transcript_concurrency_limit` — **10** concurrent transcripts, counted separately from both the video `concurrency_limit` and the caption ceiling. A transcript answers in the call, so it never waits in line. |
 | `502` | The transcriber failed. **Read the message for the money**, which is not always the same sentence: `Credits were refunded.` means the reversal already landed, while `The refund did not go through on this attempt and has been queued; your credits will be returned automatically.` means it has **not** come back yet and a backstop will return it. |
 
 ### What it does not do
@@ -714,13 +729,13 @@ The body is strict: an unknown key is a `400`, not a shrug.
 
 Response `202`: `jobId`, `status`, `creditsCharged`, `model`. `model` is a **fixed internal identifier** for the music renderer, identical on every music job, and deliberately absent from `GET /models`, which answers what this API renders *video* with. Do not branch on its value.
 
-**`POST /estimates` has a fourth arm for this, and it takes nothing but the kind:**
+**`POST /estimates` has a fourth arm for this, and the kind alone prices it:**
 
 ```json
 { "kind": "music" }
 ```
 
-Sending `prompt` alongside it is a `400` (`Unrecognized key: "prompt"`) — the price is **flat per request**, so there is nothing to price on. Verified live 2026-08-04: the arm returns a `credits` number and **no `warnings` key**, because there is no visual prompt to advise about. Take the fee from that call.
+The song's `prompt` may go along and changes nothing: the price is **flat per request**. Verified live 2026-08-04: the arm returns a `credits` number and **no `warnings` key**, because there is no visual prompt to advise about. Take the fee from that call.
 
 **Mind the kind asymmetry, it is deliberate:** you *estimate* `kind: "music"` and you *poll* a job whose `kind` is `"audio"`. The estimate names the operation; the job names its output. Neither is a typo to be fixed.
 
@@ -731,8 +746,8 @@ Sending `prompt` alongside it is a `400` (`Unrecognized key: "prompt"`) — the 
 | Code | Cause |
 |---|---|
 | `400` | Missing/over-long `prompt`, an over-long **composed** prompt, an unknown key, or music disabled on this deployment. Nothing is charged. |
-| `402` | Not enough credits; `details` carries `required` and `available`. |
-| `429` | Concurrency ceiling — a music job consumes one of the **10** shared generation slots, the same pool as video. |
+| `402` | Not enough credits, and nothing was charged; `details` carries `required`, `available`, `shortBy`, `topUpUrl` and `plan`. What to say: *Credits short* in [SKILL.md](SKILL.md). |
+| `429` | `details.reason: music_concurrency_limit`: **10** songs are made at once and up to 30 more wait in line (`queued`, with `queue`); this answer comes only past that, nothing charged. Counted apart from the video places. |
 | `502` | The provider refused or failed. Terminal, and refunded. |
 
 A prompt the provider's own classifier refuses comes back as terminal status **`blocked`**, not `failed` — rephrase it rather than retrying it, because a retry buys the same refusal.
@@ -856,10 +871,10 @@ quotes is a script that endpoint accepts.
 | Code | Cause |
 |---|---|
 | `400` | Validation, a script over the cap, a language the voice does not speak, or voice-over being off on this deployment. Nothing charged. |
-| `402` | Not enough credits; `details` carries `required` and `available`. |
+| `402` | Not enough credits, and nothing was charged; `details` carries `required`, `available`, `shortBy`, `topUpUrl` and `plan`. What to say: *Credits short* in [SKILL.md](SKILL.md). |
 | `404` | No such voice, **or one this organization may not use** — deliberately indistinguishable, because telling them apart would let a caller enumerate other organizations' clones. |
 | `422` | Moderation refused the script. Nothing charged. |
-| `429` | `details.reason: voiceover_concurrency_limit` — **10** in flight, its own queue. |
+| `429` | `details.reason: voiceover_concurrency_limit`: **10** at once, counted apart. A voice-over answers in the call, so it never waits in line. |
 | `502` | The provider failed. Credits refunded automatically. |
 
 Credits are charged before the provider call and refunded automatically if it fails.
@@ -879,14 +894,14 @@ day** — every number in this section is from that run. Gated on a per-deployme
 it is off the path and the `voice-change` estimate arm are both absent from
 `GET /openapi.json` and the path answers `400`, not `404`.
 
-Takes a video this API rendered, or a video **or audio file** you uploaded, and returns
+Takes a video made with Novoads, here or in the app, or a video **or audio file** you uploaded, and returns
 **the finished audio** with the speech re-performed by a voice you choose. `200`, not `202`:
 the provider returns bytes rather than a job id. That is the default; `output: "video"`
 returns the finished video as a polled job instead — [Video out](#video-out), below.
 
 | Field | Required | Notes |
 |---|---|---|
-| `jobId` | one of the two | a video this API generated |
+| `jobId` | one of the two | a finished video or sound of your workspace, made through this API or in the Novoads app |
 | `assetId` | one of the two | a file you uploaded. **Video or audio** (`audio/mpeg`, `audio/wav`) — the only endpoint here whose source may be audio alone; audio uploads also go to `POST /assemblies`, Seedance's `referenceAudioAssetIds` and a talking actor's `recordingAssetId` |
 | `voiceId` | **yes** | no default, and **no substitution, ever**. From `GET /voices` |
 | `productId` | no | organizational only |
@@ -959,10 +974,10 @@ that minimum quotes higher.
 | Code | Cause |
 |---|---|
 | `400` | Validation, a source **past the 5-minute cap** (named), voice changes being off on this deployment, an **audio upload with `output: "video"`**, or `output` sent where video out is not enabled for the workspace (the message says to omit it). Nothing charged. |
-| `402` | Not enough credits; `details` carries `required` and `available`. |
+| `402` | Not enough credits, and nothing was charged; `details` carries `required`, `available`, `shortBy`, `topUpUrl` and `plan`. What to say: *Credits short* in [SKILL.md](SKILL.md). |
 | `404` | No such job or asset for this organization, **or no such voice** — the voice cases are deliberately indistinguishable from "not yours". A voice that went inactive *after* the request started lands here too, with the credits refunded. |
 | `409` | The source job has not succeeded yet, it has **no audio to convert**, or **a conversion of this source in this voice is already in flight** — the message names that job id, so poll it or retry in a moment and the stored audio comes back without a second charge. Anything charged before a `409` is refunded. On video out, a retry of a change still rendering is not a `409`: it answers `202` with `status: "running"`. |
-| `429` | `details.reason: voice_change_concurrency_limit` — **10** in flight, its own queue, counted apart from renders, captions, transcripts and narration. |
+| `429` | `details.reason: voice_change_concurrency_limit`: **10** at once, counted apart from renders, captions, transcripts and narration. Past 10 a video voice change waits in line (`queued`, with `queue`) and this answer comes only when 30 already wait; an audio one is not held in line and gets it when no place frees in a short while. Nothing charged. |
 | `500` | **Do not blindly retry**: this endpoint charges, and a failure can land after the debit. Call `GET /generations` first. |
 | `502` | The provider failed. Credits refunded automatically. |
 
@@ -996,7 +1011,7 @@ Removes the background of a video (API 2.41.0). **Asynchronous and charged**, li
 
 | Field | |
 |---|---|
-| `jobId` | A video this API generated: the `jobId` from `POST /videos`. |
+| `jobId` | A finished video of your workspace, made through this API or in the Novoads app. |
 | `assetId` | A video you uploaded with `POST /uploads`. A video, not a still. |
 
 Send **exactly one** of the two.
@@ -1056,7 +1071,7 @@ Puts one finished ad together from parts you already have (API 2.56.0). It joins
 | `productId` | Files the job under a product. Organizational only |
 | `idempotencyKey` | The same key within 24 hours returns the first job instead of charging again |
 
-Price it first: `POST /estimates` with `{ "kind": "assembly", ... }` and the same fields, leaving out `productId` and `idempotencyKey`, which the estimate refuses. A part that cannot be read answers `400` and a job you name that has not finished answers `409`, both with nothing charged, and a job that fails gives its credits back. Assemblies have their own concurrency ceiling (`429`, `details.reason` `assembly_concurrency_limit`). Where a deployment does not offer the path, it is absent from `GET /v1/openapi.json`: read the live spec for every field above.
+Price it first: `POST /estimates` with `{ "kind": "assembly", ... }` and the same fields, `productId` and `idempotencyKey` included: neither moves the price. A part that cannot be read answers `400` and a job you name that has not finished answers `409`, both with nothing charged, and a job that fails gives its credits back. Assemblies have their own ceiling: 3 at once, more wait in line (`queued`, with `queue`), and only when 9 already wait does the call answer `429` `assembly_concurrency_limit`, nothing charged. Where a deployment does not offer the path, it is absent from `GET /v1/openapi.json`: read the live spec for every field above.
 
 ## GET /generations
 
@@ -1140,7 +1155,7 @@ The catalog: per model `id`, `displayName`, `kind`, `endpoint`, `credits`, `repr
 
 **`resolutions[]` is the authority on which tiers a model takes.** Live on 2026-08-04, plus `seedance-2.5` from deployed spec `2.13.0` on 2026-08-07: `seedance-2.0` returns `["480p","720p","1080p","4k"]`; **`seedance-2.5` returned `["480p","720p"]`** (API 2.28.0 adds `1080p` where the deployment renders it, and deployed spec 2.59.0 lists it); `sora-2`, since removed, returned `["720p"]`; `seedance-2.0-mini` returned `["720p"]` and `veo-3.1` `["1080p"]` until API 2.34.0, which lists `480p` and `720p` for mini and `720p` and `1080p` for Veo; **`omni-flash` depends on the server** (API 2.29.0; `4k` since 2.31.0): `["360p","720p","1080p","4k"]` or `["360p","720p","1080p"]` where the server enables them, else `["720p"]`. `4k` is there only when the list carries it, so never assume it. Read it instead of hardcoding a set — a value outside a model's list is a `400`, not a downscale. **Send `resolution` only when the model's list has more than one value.** A model whose list has one value has no `resolution` key, and a body carrying it is a `400`, that one value included: for those, `resolutions[]` reports what they render, not something you may send.
 
-**`durationsSeconds` is the same kind of authority for length**, and since 2.13.0 the entries no longer agree with each other: `happywan` publishes 2 to 45, `seedance-2.5`, `kling-v4`, `magi-2` and `muse-video-2` up to 30, and every other model stops at or below 15. Read the model's own array rather than assuming a family shares a grid. `happywan`'s array holds every length one of its sizes takes, so check the size too: its row adds `longestSecondsByResolution`, each size's longest (`{"480p": 45, "720p": 30, "1080p": 15}` today), so 31 to 45 only at `480p` and 16 to 30 at `480p` or `720p`.
+**`durationsSeconds` is the same kind of authority for length**, and since 2.13.0 the entries no longer agree with each other: `happywan` publishes 2 to 45, `kling-v4.5` 3 to 45, `seedance-2.5`, `seedance-2.6`, `kling-v4`, `magi-2` and `muse-video-2` up to 30, and every other model stops at or below 15. Read the model's own array rather than assuming a family shares a grid. `happywan`'s array holds every length one of its sizes takes, so check the size too: its row adds `longestSecondsByResolution`, each size's longest (`{"480p": 45, "720p": 30, "1080p": 15}` today), so 31 to 45 only at `480p` and 16 to 30 at `480p` or `720p`.
 
 **`credits` prices `representativeOutput`, and that unit is not the same across models** — one model's representative output is 5 seconds of video, another's is 10. Comparing the two `credits` numbers directly compares different things. For a real comparison, price both at `POST /v1/estimates` with the same `durationSeconds`.
 
@@ -1157,9 +1172,9 @@ queued -> running -> finalizing -> succeeded
 
 **Poll for terminal, not for `succeeded`.** A loop waiting only on `succeeded` never exits on a failed job.
 
-**A job that stopped says why in `reasonCode`, where that is known, and its `error` can be one general line, so read the field before you send anything again.** `moderation` is a content refusal: change the prompt or the picture. The one exception is an `omni-flash` job, where it means Google's safety check stopped the scene: that scene goes to `seedance-2.5` first, as a new paid job priced at `POST /v1/estimates` (the skill's *Download and hand it over* step has the rule), and a refusal there is the one to rewrite. `input_image_size`, `input_image_format` and `input_image_shape` mean the model refused a picture for that reason: a new upload of the same bytes has the same size, format and shape, so send a file that fixes it. `input_image_unreadable` means the model could not open a picture the job sent it, and sending the same id fails the same way: upload the picture again or use another. `vendor_error`, `vendor_timeout` or no `reasonCode` at all name no other cause: the render failed or never came back, and another try may work (on a video call, under a new `idempotencyKey`), so on a job built on an old id make that try with a new upload. On `POST /images` a job that fails inside the call answers `502` `provider_failed` with `details.jobId` and, where the reason is known, the same field at `details.reasonCode`.
+**A job that stopped says why in `reasonCode`, where that is known, and its `error` can be one general line, so read the field before you send anything again.** `moderation` is a content refusal: change the prompt or the picture. The one exception is an `omni-flash` job, where it means Google's safety check stopped the scene: that scene goes to `seedance-2.5` first, as a new paid job priced at `POST /v1/estimates` (the skill's *Download and hand it over* step has the rule), and a refusal there is the one to rewrite. A talking ad that stopped on `muse-video-2` has its own rule in the same step. `line_timeout`: the job waited at least 30 minutes for a place among your running jobs of its kind and never started; nothing stays charged; send it again when fewer run. `prompt_read_as_edit`: Seedance read the prompt as an edit of a video; describe the whole new scene without words like edit, replace or remove. `audio_not_made`: the model could not make the sound of a video edit; change the prompt or the video sent, or send it without reference pictures. `input_image_size`, `input_image_format` and `input_image_shape` mean the model refused a picture for that reason: a new upload of the same bytes has the same size, format and shape, so send a file that fixes it. `input_image_unreadable` means the model could not open a picture the job sent it, and sending the same id fails the same way: upload the picture again or use another. `vendor_error`, `vendor_timeout` or no `reasonCode` at all name no other cause: the render failed or never came back, and another try may work (on a video call, under a new `idempotencyKey`), so on a job built on an old id make that try with a new upload. On `POST /images` a job that fails inside the call answers `502` `provider_failed` with `details.jobId` and, where the reason is known, the same field at `details.reasonCode`.
 
-`queued` means charged and submitted but not yet rendering. It is normal, not a stall. A video-out voice change is different: it is charged once the job finds speech in the source, not at `queued` ([Video out](#video-out)).
+`queued` means charged and submitted but not yet rendering. It is normal, not a stall. When the job waits in line for a place among your organization's running jobs of its kind, the read also carries `queue`: `position` (1 is the next to start) and `estimatedStartSeconds`. It starts by itself; read it again after those seconds, and never send it a second time. A video-out voice change is different: it is charged once the job finds speech in the source, not at `queued` ([Video out](#video-out)).
 
 Measured on production renders (all providers, succeeded only, p10 to p90):
 
@@ -1167,23 +1182,26 @@ Measured on production renders (all providers, succeeded only, p10 to p90):
 |---|---|---|---|
 | `seedance-2.0` | 3 to 8 minutes | ~5 minutes | **~171s, ~171s, ~154s** (2026-08-02/03, n=3) |
 | `seedance-2.5` | not published | — | — |
+| `seedance-2.6` | not published | — | — |
 | `seedance-2.0-mini` | 2 to 3 minutes | ~2.3 minutes | — |
-| `omni-flash` | not published | — | — |
+| `omni-flash` | half in about 2 minutes, 97 of 100 in 5 (our own 16-second ads, December 2026) | ~2 minutes | see below |
 | `veo-3.1` | not published | — | — |
-| `kling-v3-pro` | not published | | |
+| `kling-v3-pro`, `kling-v4` | not published | | |
+| `kling-v4.5` | not published | | see below |
 | `wan-3.0` | not published | | |
 | `magi-2` | not published | | |
 | `happywan` | not published | — | see below |
-| `muse-video-2` | not published | | see below |
-| `sora-2` (removed from the API in 2026-09) | not published | — | **~123s** (2026-08-02, n=1) |
+| `muse-video-2` | by day, half in 3 minutes, 85 of 100 in 5, 92 in 10, 97 in 20 (our own 16-second ads, December 2026) | 3 minutes | see below |
 
-The right-hand column is `createdAt` → first observed `succeeded` at 15-second poll granularity, so it is an upper bound on a handful of renders — not a distribution, and not a contradiction of the fleet range next to it. **Quote the fleet range where there is one and say the number is a range.** Both renders anyone here has actually timed came back under three minutes, so "about five minutes" is a promise the API did not make: a user told five who waits nine has been misled, and the p90 says nine happens.
+The right-hand column is `createdAt` → first observed `succeeded` at 15-second poll granularity, so it is an upper bound on a handful of renders — not a distribution, and not a contradiction of the fleet range next to it. **Quote the fleet range where there is one and say the number is a range.** A user told five minutes who waits nine has been misled, so say the slow case too.
 
-For `seedance-2.5`, `omni-flash`, `veo-3.1`, `kling-v3-pro`, `wan-3.0` and `magi-2` there is no published range at all. Say the wait is unknown rather than borrowing another model's — and for `seedance-2.5` specifically, do not borrow `seedance-2.0`'s on the strength of the shared family name: a thirty-second render is six times the output of the five-second clips those numbers were measured on.
+For `seedance-2.5`, `seedance-2.6`, `veo-3.1`, `kling-v3-pro`, `kling-v4`, `wan-3.0` and `magi-2` there is no published range at all. Say the wait is unknown rather than borrowing another model's — and for `seedance-2.5` specifically, do not borrow `seedance-2.0`'s on the strength of the shared family name: a thirty-second render is six times the output of the five-second clips those numbers were measured on.
 
 `happywan` has no published range either, but a longer clip takes longer, and our paid checks timed it: about 3 to 5 minutes for 2 to 8 seconds, about 10 for 15 seconds at `1080p`, 15 for 45 seconds at `480p` and 21 for 30 seconds at `720p`. Each long one was timed on one clip, so quote them as rough, never as a promise, and keep polling a long one.
 
-`muse-video-2` has no published range either, and our paid check timed it from the send to the file: about 1 to 2 minutes for 5 to 10 seconds, about 4.5 for 5 seconds from 9 reference pictures, 3.5 for 30 seconds and 7 for one 24-second clip. Each long one was timed on one clip, so quote them as rough, never as a promise, and keep polling a long one.
+`muse-video-2`: the row above is for ads sent from 04:00 to 21:00 UTC. From 21:00 to 04:00 UTC it is often slow or fails, and some days it is slow by day too. A failed video's credits come back by themselves, and a job that is `running` past ten minutes has not hung. An earlier check of ours timed other lengths, one clip each: about 4.5 minutes for 5 seconds from 9 reference pictures, 3.5 for 30 seconds and 7 for 24. Quote them as rough, never as a promise.
+
+`kling-v4.5` has no published range, and our own test films took, one each: about 2 minutes for 3 seconds, 2.5 to 3 for 5, about 4 for 13, about 7 for 45 at `480p` and about 8 for 30 at `1080p`.
 
 About 4% of `seedance-2.0` renders run past 10 minutes. Failures are usually reported faster than successes, but their tail is much worse, so a wait that is far past p90 is more likely a slow success than a silent failure.
 
@@ -1196,12 +1214,16 @@ About 4% of `seedance-2.0` renders run past 10 minutes. Failures are usually rep
 | Requests per key | 60 per minute |
 | Requests per organization | 180 per minute, across every key it holds |
 | Requests per client address, pre-authentication | 1,200 per minute |
-| Concurrent **video** generations per organization | 10 since API 2.51.0, 5 before (`429`, `error.code` `rate_limited`, `details.reason` `concurrency_limit`, `Retry-After` 15s) |
-| Concurrent **image** generations per organization | **12** (`429`, `details.reason` `image_concurrency_limit`) — its own budget since spec `2.12.0`, not carved out of the 10 above |
-| Concurrent **caption** jobs per organization | 10 (`429`, `details.reason` `caption_concurrency_limit`) — a separate budget from the 10 above |
-| Concurrent **transcript** jobs per organization | 10 (`429`, `details.reason` `transcript_concurrency_limit`), where `POST /transcripts` is offered — again its own budget |
-| Concurrent **voice-over** jobs per organization | 10 (`429`, `details.reason` `voiceover_concurrency_limit`), where `POST /voiceovers` is offered — again its own budget |
-| Concurrent **voice-change** jobs per organization | 10 (`429`, `details.reason` `voice_change_concurrency_limit`), where `POST /voice-changes` is offered — again its own budget |
+| **Video** generations at once per organization | 20; up to 60 more wait in line (`queued`, with `queue`) and start by themselves; past that `429`, `error.code` `rate_limited`, `details.reason` `concurrency_limit`, nothing charged (API 3.54). A `happywan` job that sends a video in never waits: past 20 it is refused |
+| **Images** at once | 12, up to 36 more in line (`image_concurrency_limit`) |
+| **Captions** at once | 10, up to 30 more in line (`caption_concurrency_limit`) |
+| **Songs** at once | 10, up to 30 more in line (`music_concurrency_limit`) |
+| **Talking actors** at once | 6, up to 18 more in line (`talking_actor_concurrency_limit`) |
+| **Assemblies** at once | 3, up to 9 more in line (`assembly_concurrency_limit`) |
+| **Post-productions** at once | 3, up to 9 more in line (`post_production_concurrency_limit`) |
+| **Transcripts**, **voice-overs** and **competitor-ad sweeps** at once | 10 each, no line: they answer in the call, and past the limit they are refused (`transcript_concurrency_limit`, `voiceover_concurrency_limit`, `competitor_ads_concurrency_limit`) |
+| **Analyses** at once | 4, no line (`analysis_concurrency_limit`) |
+| **Voice changes** at once | 10 (`voice_change_concurrency_limit`). Video out: up to 30 more in line. Audio out: no line |
 | Source duration, `POST /voice-changes` | 5 minutes (`400`, named, nothing charged) |
 | JSON request body | about 309 KB (six bytes per character of the longest prompt, plus 16 KB) |
 | Upload size | 100 MB |
@@ -1216,7 +1238,7 @@ Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateL
 
 Concurrency detail worth knowing: the count covers the organization's **API surface only** (the API and the connector), so dashboard renders do not consume an integration's slots. A row that never finishes stops counting on its own, so a stuck job cannot jam an organization permanently, but the wait depends on the queue: 5 minutes for an analysis, 30 for a caption, transcript, sweep, voice-over or voice change, and up to about two hours from its send for a video, an image or a talking actor the provider still reports as running. Reads, estimates and uploads are not affected by it.
 
-The video and image budgets are counted by two queries that cannot see each other's rows, and that separation runs **both ways**: a batch of images in flight never refuses a `POST /videos`, and ten videos rendering never refuse a `POST /images`. Before `2.12.0` images spent video slots and both halves of that were false. So do not treat a `429` on one as a reason to stop calling the other — branch on `details.reason`, which is exactly what it is for.
+Each kind of job is counted apart, **both ways**: a batch of images never holds up a `POST /videos`, and twenty videos rendering never hold up a `POST /images`. So do not treat a `429` on one as a reason to stop calling the other — branch on `details.reason`, which is exactly what it is for.
 
 The CDN in front of this API can cut a long request at around 125 seconds, which is why video generation is asynchronous, and why since API 2.39.0 an image render that outlasts its bounded wait answers `running` and is collected by polling instead of holding the request open.
 
@@ -1236,16 +1258,16 @@ Envelope, on every failure:
 |---|---|---|
 | `invalid_input` | 400 | **Refused before any charge.** `details.issues` names each bad field; a refusal with a name of its own carries `details.code` (`upload_incomplete`, `reference_kind`, the others the spec lists) or `details.reason` (`model_retired`) instead, and its `message` says what to do. See below. |
 | `unauthorized` | 401 | Missing, malformed or revoked key. Carries `WWW-Authenticate: Bearer`. |
-| `insufficient_credits` | 402 | `details` has `required` and `available`, in credits. |
+| `insufficient_credits` | 402 | Nothing was charged, and every `402` says so. `details` has `required`, `available` and `shortBy`, in credits, `topUpUrl` (where to buy credits, or where to update the card when the plan's last payment did not go through) and `plan` (`{ id, name }`, or null). What to say: *Credits short* in [SKILL.md](SKILL.md). |
 | `forbidden` | 403 | `details.reason` is `plan_required` or `subscription_inactive`, or the API is not enabled for that organization. |
 | `not_found` | 404 | No such object **for this organization**. Deliberately indistinguishable from someone else's object. |
 | `method_not_allowed` | 405 | Real path, wrong verb. Carries an `Allow` header. |
 | `conflict` | 409 | Includes `/watch` on an unfinished job. On `POST /videos` and `POST /images`, the same `idempotencyKey` while its first call is still running: a video submission while it is being accepted (one with a start picture can first wait up to 30 seconds for it to be prepared, after up to about 25 seconds for the AI's background on a picture seen for the first time), a picture while it is being made (the call waits up to about 105 seconds for it). Nothing charged a second time; send it again in a moment with the same key and the first answer comes back, and if it still answers `409` after two minutes, find its job with `GET /generations` and poll it (a picture's: `?kind=image&limit=50&updatedSince=` a minute before its first send, every page, matched on `promptPreview` and `createdAt`, each match read whole: see `idempotencyKey` under POST /images): a picture job still in progress then may be waiting for the API to fail it and refund it, usually within about 30 minutes of the charge and at the latest about 2 hours after it, and no such job since then means nothing was charged. A picture's key then answers `409` for its 24 hours: draw it again with a new key once that job has failed or is not there; sooner, it may stand charged twice. |
-| `content_policy` | 422 | Moderation, and the **only** refusal of a prompt for what it says. Nothing charged, but on `happywan` and `muse-video-2` a refusal by the model's own check at the send (`details.reason` `content_blocked`) comes after the charge and is refunded, and one during the render ends the job `failed`, refunded. |
-| `rate_limited` | 429 | **Nineteen causes** (API 2.82.5), ten of them broken out. See below. |
+| `content_policy` | 422 | Moderation, and the **only** refusal of a prompt for what it says. Nothing charged, but on `happywan`, `muse-video-2` and `seedance-2.6` a refusal by the model's own check at the send (`details.reason` `content_blocked`) comes after the charge and is refunded, and one during the render ends the job `failed`, refunded. |
+| `rate_limited` | 429 | **Twenty-five causes** (API 3.54.24). See below. |
 | `internal_error` | 500 | **Do not blindly retry.** See below. |
 | `provider_failed` | 502 | Credits refunded automatically. On `POST /images`, `details.jobId` names the job and `details.reasonCode` says why, where that is known ([Status lifecycle](#status-lifecycle)). |
-| `unavailable` | 503 | A capacity guard refused it for now; `details.reason` names which. On `POST /videos`, `start_picture_busy`: the server was too busy to prepare the start or end picture within 30 seconds (`details.field`, `details.assetId`), after up to about 25 seconds for the AI's background on a picture seen for the first time, nothing wrong with the request and nothing charged. Wait the seconds in `Retry-After` (also `error.details.retryAfterSeconds`), then send the same request again with the same `idempotencyKey`, which was given back. On `happywan` and `muse-video-2`, `model_unavailable` ("HappyWan is unavailable right now", "Muse Video 2 is unavailable right now") means the model cannot be started now: nothing charged, or the credits refunded when the send failed after the charge; offer another model or try later. A source video whose copy fails after the charge answers `model_unavailable` too, the credits refunded ([`happywan`: a video in](#happywan-a-video-in)). |
+| `unavailable` | 503 | Refused for now, and nothing stays charged; `details.reason` names which of [the causes of a 503](#the-causes-of-a-503) it is. Wait the seconds in `Retry-After` (also `error.details.retryAfterSeconds`), then send the same request again with the same `idempotencyKey`, which was given back. |
 
 ### The shape of a 400
 
@@ -1269,27 +1291,40 @@ response may carry more than the spec names. `details.inFlight` on a concurrency
 `details.limit`, `details.remainingSeconds` and `details.retryAfterSeconds` on the reasons the spec lists
 them for, are the extras it does name. Do not branch on an undocumented `details` key.
 
-**The deployed spec names nineteen reasons** (counted off `2.82.5`, 2026-11-15). Ten are broken
-out below, nine in the table and `credit_balance_busy` under it; the other nine are
-`competitor_ads_concurrency_limit`, `analysis_concurrency_limit`,
-`analysis_hourly_limit`, `voice_change_daily_cap`, `talking_actor_concurrency_limit`,
-`talking_actor_preview_limit`, `reference_check_concurrency_limit`,
-`assembly_concurrency_limit` and `post_production_concurrency_limit`. Read the live spec's `429`
-description if you meet one that is not here — this table is a working set, not the contract.
+**The spec names twenty-five reasons** (API 3.54.24, 2026-12-28): the twenty-four in the table, and
+`credit_balance_busy` under it. Read the live spec's `429` description if you meet one that is not here.
+
+**Most kinds of job have a line.** A job past the number that runs at once is accepted and charged like any other, answers `queued` with
+`queue`, and starts by itself. Its `429` comes only when the line is full too, and then nothing was charged.
 
 | `details.reason` | Cause | What to do |
 |---|---|---|
-| `concurrency_limit` | **10 video** generations already in flight for the organization (API 2.51.0, up from 5); `details.inFlight` says how many | Wait for one to reach a terminal state, then submit. A longer backoff does not help; a finished job does. Generation endpoints only, and music shares this queue with video; images have their own queue below. |
-| `image_concurrency_limit` | **12 image generations already in flight** for the organization (verified against the deployed spec `2.12.0`, 2026-08-06) | Same shape: wait, do not slow down. Counted **separately** from `concurrency_limit` in both directions — images never block a render, renders never block an image. |
-| `caption_concurrency_limit` | **10 caption jobs already in flight** for the organization (verified in spec 2.6.0, 2026-08-04) | Same shape as above: wait, do not slow down. Counted **separately** from `concurrency_limit`, deliberately — a batch of captions can never block your next render, and vice versa. |
-| `transcript_concurrency_limit` | **10 transcripts already in flight** for the organization, where `POST /transcripts` is offered (verified against the deployed spec `2.12.0`, 2026-08-06) | Wait. A transcript is synchronous, so this bounds how many you can hold open at once and is often the first ceiling a batch meets. |
-| `voiceover_concurrency_limit` | **10 voice-overs already in flight** for the organization, where `POST /voiceovers` is offered (verified against the deployed spec `2.12.0`, 2026-08-06) | Wait — but on a two-second TTS call, not on your renders. Easy to misread as "stop generating video" when renders are legitimately in flight; they are unrelated queues. |
-| `voice_change_concurrency_limit` | **10 voice changes already in flight** for the organization, where `POST /voice-changes` is offered (verified against the deployed spec `2.21.0`, 2026-08-12) | Wait. Audio out is synchronous like transcripts, so this bounds how many conversions you can hold open at once rather than how fast you may ask. Its own queue: a batch of conversions never blocks a render, a caption or a narration line. |
+| `concurrency_limit` | **20 video** generations run for the organization and 60 already wait; `details.inFlight` says how many run | Wait the `Retry-After`, which is when the soonest should end, then send the same call again. A longer backoff does not help; a finished job does. |
+| `image_concurrency_limit` | **12 images** run and 36 already wait | Same. Images never hold up a video, and videos never hold up an image. |
+| `caption_concurrency_limit` | **10 captions** run and 30 already wait. A copy of captions already paid for, which charges nothing, has its own limit of 2 and no line | Same. |
+| `music_concurrency_limit` | **10 songs** are being made and 30 already wait | Same. |
+| `voice_change_concurrency_limit` | **10 voice changes** run, and for video out 30 already wait. An audio change has no line | Same. |
+| `talking_actor_concurrency_limit` | **6 talking actors** render and 18 already wait | Same. |
+| `assembly_concurrency_limit` | **3 assemblies** run and 9 already wait | Same. |
+| `post_production_concurrency_limit` | **3 post-productions** run and 9 already wait | Same. |
+| `transcript_concurrency_limit` | **10 transcripts** are open. No line: a transcript answers in the call | Wait for one to end. Often the first ceiling a batch meets. |
+| `voiceover_concurrency_limit` | **10 voice-overs** are open. No line | Wait for a voice-over of about two seconds, not for your videos. |
+| `competitor_ads_concurrency_limit` | **10 sweeps** are open. No line | Wait about ten seconds. |
+| `analysis_concurrency_limit` | **4 analyses** run. No line | Wait; each ends in well under a minute. |
+| `reference_check_concurrency_limit` | As many video or audio reference checks run as may (`details.limit`), on a `POST /videos` that sends clips or sounds | Wait the `Retry-After`, a few minutes. |
+| `analysis_hourly_limit` | The hour's analyses are used | Wait the `Retry-After`. Nothing is running to wait for. |
+| `voice_change_daily_cap` | This source would pass the day's 15 minutes of voice-change sound (UTC); `details.remainingSeconds` says what is left | Send a shorter source that fits, or wait for 00:00 UTC. |
+| `silent_files_day_limit` | The organization sent 400 minutes of files with no speech in them today (UTC), every endpoint together | A new file is not listened to until 00:00 UTC. What was read before still answers. |
+| `talking_actor_voice_day_limit` | The day's new voices for talking actors are used (`details.limit`); each talking-actor video paid for that day adds 3 | Wait for 00:00 UTC. |
+| `talking_actor_recording_day_limit` | The day's 100 recordings sent in place of a script are used; each talking-actor video paid for that day adds 3 | Wait for 00:00 UTC. |
+| `post_production_day_limit` | The day's 300 new polished copies are used | Wait for 00:00 UTC. The same request again still answers with its own copy. |
+| `product_cutout_day_limit` | Our check stopped this photo and name twice today, or 10 of the organization's cut-outs today, and one more for each that came out | Send another photo of the product, or wait for 00:00 UTC. |
+| `talking_actor_preview_limit` | Not answered by any `/v1` endpoint | Nothing. |
 | `key_limit` | 60 requests per minute on this key | Honor `Retry-After`. The `X-RateLimit-*` trio tracks this ceiling and only this one. |
 | `organization_limit` | 180 requests per minute across every key the organization holds | Honor `Retry-After`. `X-RateLimit-*` will still show room on your key — correct, not a broken limiter. Minting another key does not raise it. |
 | `client_limit` | 1,200 requests per minute from one address, **pre-authentication** | Honor `Retry-After`. Carries no `X-RateLimit-*` trio. |
 
-**`credit_balance_busy` is one of the nineteen, and not a ceiling** (API 2.80.5): none of your jobs
+**`credit_balance_busy` is one of the twenty-five, and not a ceiling** (API 2.80.5): none of your jobs
 has to finish first. Several calls of the organization that charge
 credits reached the balance at the same moment, and this one could not get its turn in time. Nothing
 was charged and nothing was made: wait the `Retry-After` (2 seconds, also
@@ -1299,7 +1334,22 @@ has one. The picture scripts do that by themselves: once, or for as long as they
 
 An agent that reads only "429 means slow down" backs off on the wrong axis when the real problem is jobs in flight — and, with several separate concurrency queues, it may be backing off the wrong queue entirely. Branch on `details.reason`.
 
-**The in-flight count is per organization, not per key or per session**, so `concurrency_limit` is the ordinary outcome of running several workflows at once — two agents each holding five renders open is an eleventh submission refused, with neither of them individually misbehaving (observed live 2026-08-12 across parallel callers on one org, under the old ceiling of five). **Nothing is charged on the refusal**: the row is never created, so there is no job to find and no credit to reclaim. A render clears in roughly two minutes at the short durations, so resubmit the same body after one — the fix is a finished job, and minting a second key does not buy a slot.
+**The count is per organization, not per key or per session**, so two agents that each run ten videos fill the twenty places, and the next one waits in line with neither of them doing anything wrong. **Nothing is charged on a `429`**: there is no job to find and no credit to get back. A second key does not buy a place.
+
+### The causes of a 503
+
+`error.code` is `unavailable`. Nothing stays charged on any of these.
+
+| `details.reason` | Where | What it means and what to do |
+|---|---|---|
+| `start_picture_busy` | `POST /videos` | The server was too busy to prepare the start or end picture within 30 seconds (`details.field`, `details.assetId`), after up to about 25 seconds for the AI's background on a picture seen for the first time. Nothing is wrong with the request: send it again after the `Retry-After`. |
+| `model_unavailable` | `POST /videos` on `seedance-2.6`, `kling-v4.5`, `magi-2`, `muse-video-2` and `happywan` | The model cannot take a job just now; credits already taken are refunded at once. Send it again later, or use another model. With `details.cause` `workspace_full`, your organization already has 10 videos being made at that model's service, on any of its models, and `Retry-After` says how long to wait. A `happywan` source video whose copy fails answers it too ([`happywan`: a video in](#happywan-a-video-in)). |
+| `pictures_busy` | `POST /images`, `POST /product-cutouts`, `POST /actors` | Other pictures of this organization are being read at the moment. Try again in a few seconds. |
+| `storage_unavailable` | `POST /images`, `POST /product-cutouts` | The photo could not be read from storage just now. Try again. |
+| `server_restarting` | `POST /images` | The server restarts for an update. Try again in a few seconds. |
+| `image_capacity` | `POST /images` | The picture service was full. The credits were taken and given back at once. Try again in a few seconds. |
+| `deadline`, `caller_gone` | the calls that start a paid job | The call took too long on our side, or its caller hung up, and it stopped before its charge (`details.step` says where). Send it again after 2 seconds. |
+| any other | one endpoint only, such as `voice_change_capacity` on a voice change or `recording_busy` on a talking actor | That operation's `503` text in the OpenAPI document says it. Wait, then send it again. |
 
 ### The 500 rule
 

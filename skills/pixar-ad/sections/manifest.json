@@ -48,7 +48,7 @@
     {
       "id": "gate-2-estimates",
       "file": "07-gate-2-estimates.md.in",
-      "title": "Gate 2: price every kind once, then announce the total",
+      "title": "Gate 2: price every kind once, then wait for a yes",
       "trigger": "before the first charged call, and again if the shape of the run changes"
     },
     {
@@ -72,7 +72,7 @@
     {
       "id": "gate-4-clips",
       "file": "11-gate-4-clips.md.in",
-      "title": "Gate 4: the clips in waves of ten, and the per-clip QA",
+      "title": "Gate 4: the clips all at once, and the per-clip QA",
       "trigger": "after the operator approves the board"
     },
     {

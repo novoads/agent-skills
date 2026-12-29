@@ -28,7 +28,10 @@ ads = [{"adArchiveId": f"id{i}", "pageName": f"Page {i}",
         "collationCount": 1 if i % 2 else None,
         "startDate": f"2026-{(i % 12) + 1:02d}-01",
         "adLibraryUrl": f"https://facebook.com/ads/library/?id={i}",
+        "pageId": str(100 + i),
         "bodyText": f"copy for ad {i}", "isActive": True} for i in range(1, 15)]
+# The way the API sends them: most copies first, then newest.
+ads.sort(key=lambda a: (a["collationCount"] or -1, a["startDate"]), reverse=True)
 json.dump({"query": "arcads.ai", "mediaType": "image", "ads": ads},
           open(sys.argv[1], "w"))
 PY
@@ -60,6 +63,12 @@ $R "$WORK/sweep.json" --top 1 2>/dev/null | grep -oE 'Page [0-9]+' | head -1 > "
 first_in_page=$(grep -o '<strong>Page [0-9]*</strong>' "$WORK/p.html" | head -1 | sed 's/<[^>]*>//g')
 want P3 "$first_in_page" "$(cat "$WORK/first.txt")" "page and list agree on the first pick"
 
+# P3b -- and so when a page has the searched name: its ad is the newest, which run length puts last.
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); d['ads'][0]['pageName']='Arcads AI'; json.dump(d,open(sys.argv[2],'w'))" "$WORK/sweep.json" "$WORK/named.json"
+$M "$WORK/named.json" --out "$WORK/named.html" >/dev/null 2>&1
+want P3b "$(grep -o '<strong>[^<]*</strong>' "$WORK/named.html" | grep -v creatives | head -1)" "<strong>Arcads AI</strong>" "the page puts the searched name first too"
+has  P3c "with the pages named like your search on top" "$WORK/named.html" "and says so, in the list's own words"
+
 # P4 -- SECURITY. Scraped page names and ad copy are third-party text.
 python3 - "$WORK/xss.json" <<'PY'
 import json, sys
@@ -81,7 +90,7 @@ hasnt P4d "javascript:"               "$WORK/x.html" "a javascript: url is dropp
 has P5 "no file downloaded" "$WORK/p.html" "a missing file becomes a placeholder"
 
 # P5b -- a grid of placeholders DIAGNOSES itself. Twelve empty cards read as a
-# broken tool rather than an empty folder; the founder hit exactly that on a demo
+# broken tool rather than an empty folder; a user hit exactly that on a demo
 # built before any download, and asked why the ads were missing.
 $M "$WORK/sweep.json" --media-dir "$WORK/nothing" --out "$WORK/none-md.html" >"$WORK/nm.out" 2>&1
 has P5b "None of the 12 creatives are on disk" "$WORK/none-md.html" "an empty grid says why on the page"
@@ -108,6 +117,10 @@ hasnt P8 "impressions:" "$WORK/p.html" "no impression figure appears"
 
 # P9 -- a dead collationCount is named on the page, not just in the chat.
 has P9 "run length only" "$WORK/p.html" "a dead signal is stated on the page"
+
+# P9b -- every card opens Meta's own list of its page. It names the most seen ads,
+# which no order on this page can do for a list that lost Meta's.
+want P9b "$(grep -o 'view_all_page_id=1[0-9][0-9]"' "$WORK/p.html" | sort -u | wc -l | tr -d ' ')" "12" "each card links its own page's most seen ads"
 
 # P10 -- brand tokens, both themes. A picker that ignores the palette is a
 # different product's page.
@@ -153,8 +166,8 @@ case "$(head -1 "$WORK/abs.out")" in /*) ok P17 "the printed path is absolute" ;
   *) bad P17 "the printed path is relative" ;; esac
 
 # P18 -- the script never claims the page opened, and never opens it. A remote
-# sandbox, an SSH session and a CI box all have no browser the user can see; the
-# founder hit exactly this and asked why nothing appeared.
+# sandbox, an SSH session and a CI box all have no browser the user can see; a
+# user hit exactly this and asked why nothing appeared.
 hasnt P18  "open in your browser" "$WORK/abs.out" "stdout does not claim a browser opened"
 $M "$WORK/sweep.json" --media-dir "$WORK/media" --out "$WORK/abs.html" 2>"$WORK/abs.err" >/dev/null
 has   P18b "in the conversation"  "$WORK/abs.err" "it tells the caller to show them inline instead"

@@ -134,7 +134,7 @@ skill cannot link to this file without pointing at something half its readers do
 not have. Moving those rules here would make them *less* reachable, not more.
 
 What actually stops them drifting is not a pointer, it is a check:
-`lib/generation/__tests__/skill-craft-doctrine.test.ts` in `novoads.ai` is scoped
+a test on our side, and it is scoped
 to the **doctrine**, not to a skill. It discovers every skill file that takes a
 position on a rule and holds all of them to it, so a new skill restating the flat
 mix recipe fails on the commit that adds it. That test is the reason rule 2 has

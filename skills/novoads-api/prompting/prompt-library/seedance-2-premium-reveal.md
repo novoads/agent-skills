@@ -222,7 +222,7 @@ This style maps naturally to a **3-clip product launch series**:
 | **B: The features** | "Here's what makes it special" | Feature 1 → Feature 2 → Feature 3 | Close-ups on each feature detail, texture shots |
 | **C: The lineup** | "Available in X sizes/colors" | "In all-new sizes" or "X colors" | Side-by-side comparison, variant reveal |
 
-Each clip stands alone as a 15-second ad; together they tell a launch story. Three clips is three separate generations at three separate charges — price the set at `POST /v1/estimates` and show the total before submitting any of them. **Upload the product photo once**: the same `assetId` carries all three, and re-uploading it would add a step and change nothing the model sees.
+Each clip stands alone as a 15-second ad; together they tell a launch story. Three clips is three separate generations at three separate charges — price the set at `POST /v1/estimates`, show the total and wait for a yes before submitting any of them. **Upload the product photo once**: the same `assetId` carries all three, and re-uploading it would add a step and change nothing the model sees.
 
 ---
 
@@ -258,7 +258,7 @@ Each clip stands alone as a 15-second ad; together they tell a launch story. Thr
 
 This style has no dialogue, so **send `"audioEnabled": false` on the generation call.** The field is live on `seedance-2.0` and `seedance-2.0-mini` (default `true`) and renders the clip silent. Without it you are paying for a speech track on a film that has nobody in it — and worse, Seedance can invent a narrator over a product reveal that was never meant to have one.
 
-**It does not change the price**, which is why `POST /v1/estimates` refuses the field. Price the render without it, generate with it.
+**It does not change the price**: `POST /v1/estimates` answers the same number with it or without it.
 
 **Do not drop the prose silence clause when you set the flag — keep both.** They do different jobs:
 
@@ -356,7 +356,7 @@ The call:
 }
 ```
 
-Price it first. The estimate takes only what its arm lists, and `aspectRatio` or `referenceAssetIds` there is a `400`:
+Price it first. These fields decide the price; the call's other fields may stay in and change nothing:
 
 ```json
 {

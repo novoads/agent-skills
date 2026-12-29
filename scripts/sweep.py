@@ -11,7 +11,7 @@ sequentially", justified by "the call returns in about ten seconds, so there is
 nothing to win by fanning out". That number came from a single probe, a live run
 of three competitors took minutes, and the sequential habit itself was inherited
 from the RETIRED browser version, which serialised to avoid bot detection while
-driving Chrome at Meta. Apify does the scraping now and the API has its own
+driving Chrome at Meta. The API does the search now and it has its own
 ceiling of ten concurrent sweeps, deliberately separate from the render budget.
 Nine of those ten slots were sitting idle.
 
@@ -30,8 +30,11 @@ Exit codes:
   3  at least one sweep or download failed; the rest still completed
 """
 
+from __future__ import annotations  # macOS ships Python 3.9, which cannot read "str | None" without it
+
 import argparse
 import concurrent.futures
+import http.client
 import json
 import os
 import re
@@ -74,11 +77,20 @@ def post(path: str, body: dict, key: str) -> tuple[int, dict, dict]:
         with urllib.request.urlopen(req, timeout=SWEEP_TIMEOUT) as r:
             return r.status, json.loads(r.read().decode()), dict(r.headers)
     except urllib.error.HTTPError as e:
-        raw = e.read().decode(errors="replace")
+        try:
+            raw = e.read().decode(errors="replace")
+        except (OSError, http.client.HTTPException):
+            raw = "The answer broke off. Look in GET /v1/generations before you run it again."
         try:
             return e.code, json.loads(raw), dict(e.headers)
         except json.JSONDecodeError:
             return e.code, {"error": {"code": "unparseable", "message": raw[:300]}}, dict(e.headers)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        # No answer in time, a dropped line, or half an answer. The sweep may still have run and been charged.
+        # Say the cause, but never the text of a bad-header error: it holds the key.
+        why = getattr(e, "reason", None) or type(e).__name__
+        return 0, {"error": {"code": "no_answer", "message": f"No answer ({why}). It may be charged: "
+                             "look in GET /v1/generations before you run it again."}}, {}
 
 
 def retry_after(headers: dict, payload: dict) -> int:
@@ -90,6 +102,22 @@ def retry_after(headers: dict, payload: dict) -> int:
     if isinstance(d.get("retryAfterSeconds"), (int, float)):
         return int(d["retryAfterSeconds"])
     return RETRY_FALLBACK_SECONDS
+
+
+def api_key(root: Path) -> str:
+    """The key: from the environment, else from `.env` at the repo root, where setup saves it.
+
+    A variable that is set but empty stays empty. It is how a caller says "no key", and falling
+    back to the file there would spend on somebody's account.
+    """
+    if "NOVOADS_API_KEY" in os.environ:
+        return os.environ["NOVOADS_API_KEY"].strip()
+    env = root / ".env"
+    for raw in env.read_text().splitlines() if env.is_file() else []:
+        name, _, value = raw.strip().partition("=")
+        if name.strip() == "NOVOADS_API_KEY":
+            return value.strip().strip('"').strip("'")
+    return ""
 
 
 def media_url(ad: dict) -> str | None:
@@ -145,6 +173,7 @@ def sweep_one(query: str, media: str, country: str, count: int,
 
     ads = payload.get("ads") or []
     failed = []
+    dests = []
     for ad in ads:
         url = media_url(ad)
         if not url:
@@ -152,7 +181,8 @@ def sweep_one(query: str, media: str, country: str, count: int,
         aid = ad.get("adArchiveId")
         is_video = (ad.get("media") or {}).get("kind") == "video"
         ext = ".mp4" if is_video else ".jpg"
-        if not download(url, d / f"{slug}-{aid}{ext}"):
+        dests.append(d / f"{slug}-{aid}{ext}")
+        if not download(url, dests[-1]):
             failed.append(str(aid))
         # A video's poster frame, fetched alongside it. It is a few KB and it is
         # the ONLY way a video candidate can appear in an embedded page: twelve
@@ -164,9 +194,10 @@ def sweep_one(query: str, media: str, country: str, count: int,
             download(poster, d / f"{slug}-{aid}-poster.jpg")
 
     # Count what is ON DISK. Every other number here is a claim: the loop's own
-    # successes, the response's length, a memory of what went by.
-    landed = len([f for f in d.iterdir() if f.suffix in (".mp4", ".jpg")])
-    expected = len([a for a in ads if media_url(a)])
+    # successes, the response's length, a memory of what went by. Only the ads of this sweep: a
+    # poster is not an ad, and neither is a file that an earlier sweep left in the folder.
+    landed = len([f for f in dests if f.is_file()])
+    expected = len(dests)
     if failed:
         (d / ".failed").write_text("\n".join(failed) + "\n")
 
@@ -203,7 +234,7 @@ def main() -> int:
         print("total, get a yes, then pass --yes.", file=sys.stderr)
         return 1
 
-    key = os.environ.get("NOVOADS_API_KEY", "")
+    key = api_key(Path(__file__).resolve().parent.parent)
     if not key or key.startswith("novo_your"):
         print("error: NOVOADS_API_KEY is unset or still the placeholder.", file=sys.stderr)
         print("Create one at https://novoads.ai/dashboard/settings?tab=api", file=sys.stderr)
@@ -245,6 +276,8 @@ def main() -> int:
         if r["code"] == "provider_failed":
             print(f"{r['slug']}: the scrape failed and the credits were REFUNDED. "
                   f"This is not an empty result.")
+        elif r["code"] == "no_answer":
+            print(f"{r['slug']}: no answer, so a charge for it is NOT in the total above.")
     print()
     print("Next: ./scripts/rank-ads.py <dir>/sweep.json and "
           "./scripts/make-picker.py <dir>/sweep.json")

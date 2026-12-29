@@ -281,7 +281,7 @@ The call — `@Image1` first, `@Image2` second, because the tokens resolve by ar
 
 If you only have the product photo, drop `@Image2`, describe the person in the sentence, and send one reference. A token pointing past the end of the array is refused before anything is charged — which is the cheap failure, but it is still a failure, so keep the prompt and the array in step.
 
-Price it first. The estimate takes only what its arm lists; `referenceAssetIds` and `aspectRatio` are a `400` there:
+Price it first. These fields decide the price; the call's other fields may stay in and change nothing:
 
 ```json
 {

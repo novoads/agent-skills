@@ -126,8 +126,9 @@ based on. Ask: "Use this, edit it, or start over?" Loop until approved.
 
 ### Phase 4: Price it
 
-`POST /v1/estimates` with `{"kind":"image","model":"gpt-image-2","prompt":"<final>","numImages":<N>}`.
-Free. Show the user `credits` and whether it fits their `balance`, and wait for an explicit yes.
+`POST /v1/estimates` with `{"kind":"image","model":"gpt-image-2","prompt":"<final>","numImages":<how many>}`.
+Free. Show the user `credits` and whether it fits their `balance`, end the line with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
+(N is three times the quote), and wait for an explicit yes.
 
 This is the **only** legitimate source of a price — not memory, not the logs, not
 `MASTER_CONTEXT.md`. Its `warnings` are advice on the prompt, worth reading and never a verdict,
@@ -136,7 +137,7 @@ price, not after.
 
 Price the **assembled** prompt including the safety suffixes, and remember the estimate body is
 strict: this run sends `kind`, `prompt`, `model`, `numImages`. `quality` moves the price, but the
-script has no tier flag and renders the default, so leave it off. It never sees `aspectRatio` or references, and neither changes the price.
+script has no tier flag and renders the default, so leave it off. `aspectRatio` and references may go along, and neither changes the price.
 
 ### Phase 5: Generate
 
@@ -144,7 +145,7 @@ script has no tier flag and renders the default, so leave it off. It never sees 
 ./skills/chatgpt-image-ad/scripts/generate_image.py \
   --prompt "<rewritten>" \
   --aspect-ratio <ratio> \
-  --n <N> \
+  --n <how many> \
   --image-ref <product.png> \
   [--image-ref <style-board.png>] \
   --out ./generated \
@@ -156,13 +157,13 @@ The call blocks for the render, typically 60–90 seconds. A render still going 
 Each line on stdout is JSON for one image (`variant`, `path`, `job_id`, `width`, `height`,
 `aspect_ratio`, `model`, `credits_charged`). Display the paths to the user.
 
-If any image comes back below 1024 on either side, regenerate it (the script logs a warning to
-stderr but still emits the JSON line). If the call failed, stop and report the error from stderr.
+If any image comes back below 1024 on either side, tell the user its size (the script logs a warning
+to stderr but still emits the JSON line). If the call failed, stop and report the error from stderr.
 
 ### Phase 6: Confirm variants
 
 Show all paths and ask: "Use all / use these specific ones / regenerate / cancel." One
-confirmation covers all selected images. Open the output folder so the user can see them.
+confirmation covers all selected images. A regenerate is a new charge: say its price and wait for a yes. Open the output folder so the user can see them.
 
 ### Phase 7: Hand off
 
@@ -185,8 +186,8 @@ Common gpt-image-2 defects + their fix prompts:
 - **UI proportion drift** (e.g. iOS dialog too small) → "The iOS dialog occupies the central 70% of the canvas width."
 
 **Retry cap: 2 regeneration attempts** (3 total including the first). Every retry is a fresh
-charge — there is no free re-roll — so keep the cap and report the extra credits at the end of
-the run. If defects remain after the cap, stop, show the best attempt, and ask the user how to
+charge, there is no free re-roll, and the Phase 4 yes covers it, because that line said the most
+the run can cost. Keep the cap and report the extra credits at the end of the run. If defects remain after the cap, stop, show the best attempt, and ask the user how to
 proceed.
 
 ## Out of scope — fail clearly

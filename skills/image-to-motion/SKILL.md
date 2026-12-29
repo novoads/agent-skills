@@ -56,8 +56,8 @@ Vague prompts produce vague motion. Specific prompts produce the shot you pictur
 **Pack version.** Every `/v1` response carries `X-Novoads-Pack-Version`; mention a newer pack at <https://github.com/novoads/agent-skills> only when that header names a version NEWER than this file's `metadata.packVersion` — equal or older is nothing to say, and it is never a reason to stop.
 
 No account yet? **<https://novoads.ai/?utm_source=claude-code&utm_medium=github&utm_campaign=skill-pack>**
-There is no free tier and no trial: every plan is a paid monthly subscription,
-published at novoads.ai/pricing. Never call it free.
+Every plan is paid. What a new account starts with, and what each plan costs today, is at
+novoads.ai/pricing: read it there, never from memory. Never call it free.
 
 **Every HTTP mechanic here belongs to the pack, not to this skill.** Auth, strict bodies,
 status codes, the poll loop, concurrency and error envelopes are written out once in
@@ -78,10 +78,10 @@ The estimate charges nothing. There are no rates in this file on purpose: a writ
 silently and a quote that disagrees with the invoice is worse than no quote. **N takes is N
 charges** — say the multiplication out loud before it happens.
 
-It does not see everything the render sees. `aspectRatio`, `startImageAssetId` and
-`referenceAssetIds` are not on the estimate body, so a clean quote is not proof the
-generation body is valid: the two-modes `400` below is invisible here and moderation runs
-only at generation. A clean estimate prices the call, it does not bless it.
+It does not see everything the render sees. It takes the whole body of the call, and it looks
+up no picture, so a clean quote is not proof the generation is accepted: a wrong
+`startImageAssetId` or `referenceAssetIds` shows only there, and moderation runs only at
+generation. A clean estimate prices the call, it does not bless it.
 
 The pack's other spending gate, the one where a spoken line is approved on its own, does not
 apply here: nothing speaks. That is one gate fewer, not permission to skip the cost gate.
@@ -234,16 +234,16 @@ cost gate did not price.
   so price the duration you actually need rather than the one the grid allows. Never rank it
   against other models from memory: which cell is dearest moves with the schedules, and
   the estimate is the only thing that knows.
-- `aspectRatio` — `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`. No default applies here, because this skill always sends a still: send the field and it holds; leave it out and the still decides, the video taking the one of those six nearest its shape. Either way, when the still is not the video's shape, AI adds background around the whole still to fit, the still itself kept whole, which changes no price and no estimate. For a plain soft border instead, send `pictureFit: "border"` (on this call only: the estimate refuses it). The border also stands in when the AI cannot run in time, and on a busy server, with `aspectRatio` left out, a still within 2:5 to 5:2, 6,000 px and 30 MB that is not bordered within 15 seconds goes as it was, and the video keeps the still's own shape. A still within 2% of the shape goes as it is. The AI's background on a still seen for the first time can add up to about 25 seconds before the answer, on top of any busy-server wait (below); the same still and shape again adds none.
+- `aspectRatio` — `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`. No default applies here, because this skill always sends a still: send the field and it holds; leave it out and the still decides, the video taking the one of those six nearest its shape. Either way, when the still is not the video's shape, AI adds background around the whole still to fit, the still itself kept whole, which changes no price and no estimate. For a plain soft border instead, send `pictureFit: "border"`. The border also stands in when the AI cannot run in time, and on a busy server, with `aspectRatio` left out, a still within 2:5 to 5:2, 6,000 px and 30 MB that is not bordered within 15 seconds goes as it was, and the video keeps the still's own shape. A still within 2% of the shape goes as it is. The AI's background on a still seen for the first time can add up to about 25 seconds before the answer, on top of any busy-server wait (below); the same still and shape again adds none.
 - `resolution` — `480p`, `720p` or, where `GET /v1/models` lists it (API 2.28.0), `1080p`.
   **`4k` belongs to other models** and is a `400` here.
 - `audioEnabled` — `false` unless sound is wanted.
 - **Four takes gives useful choice.** There is no variations-per-call field, so that is four
   submissions of the identical payload, any `idempotencyKey` new on each, and **four charges** —
-  which is why it belongs inside the cost gate rather than after it. At most **ten** generations
-  may be in flight per organization; an eleventh comes back `429` with
-  `details.reason: concurrency_limit`, which means wait for a slot rather than lengthen the
-  backoff. With `aspectRatio` sent, or with a still past 2:5 to 5:2, 6,000 px or 30 MB, a busy
+  which is why it belongs inside the cost gate rather than after it. **Twenty** videos of an organization
+  run at once; one past that is accepted, charged, answers `queued` with `queue`, and starts by
+  itself: never send it again. Only when 60 already wait does a call answer `429` with
+  `details.reason: concurrency_limit`, nothing charged: wait the `Retry-After`. With `aspectRatio` sent, or with a still past 2:5 to 5:2, 6,000 px or 30 MB, a busy
   server can also take up to 30 seconds to prepare the still, after any wait for the AI's
   background, and past that answers `503` `unavailable` with `details.reason: start_picture_busy`,
   nothing charged: wait the seconds in `Retry-After` (also `error.details.retryAfterSeconds`),
@@ -257,7 +257,7 @@ a **terminal** status, then `GET /v1/generations/{jobId}/watch` for the file int
 unknown rather than lending it `seedance-2.0`'s range. Full sequence in
 [`novoads-api/SKILL.md`](../novoads-api/SKILL.md).
 
-If the still needs building or rebuilding first, generate it before animating. A crisp, correctly-composed, correctly-lettered source frame is the foundation of the whole shot — the video stage carries forward what it is handed. Both [`chatgpt-image-ad`](../chatgpt-image-ad/SKILL.md) (`gpt-image-2`) and [`nano-banana-image-ad`](../nano-banana-image-ad/SKILL.md) (`nano-banana-pro`) are available, and the decision tree between them is in [OVERVIEW.md](../../shared/skills/image-ad-prompting/OVERVIEW.md); when it matters, run the same prompt through both and compare rather than assuming. `POST /v1/images` usually answers with the finished still. One still going after about 105 seconds answers `status: "running"` with no images instead (API 2.39.0): poll `GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there. Never resubmit it: that job is already paid, and a resubmit is a second charge. Either way, the finished image's `assetId` goes straight into `startImageAssetId` with no download-and-re-upload hop.
+If the still needs building or rebuilding first, generate it before animating, and put its price in the same line as the clip's, second tries included, so one yes covers both. A crisp, correctly-composed, correctly-lettered source frame is the foundation of the whole shot — the video stage carries forward what it is handed. Both [`chatgpt-image-ad`](../chatgpt-image-ad/SKILL.md) (`gpt-image-2`) and [`nano-banana-image-ad`](../nano-banana-image-ad/SKILL.md) (`nano-banana-pro`) are available, and the decision tree between them is in [OVERVIEW.md](../../shared/skills/image-ad-prompting/OVERVIEW.md); when it matters, run the same prompt through both and compare rather than assuming. `POST /v1/images` usually answers with the finished still. One still going after about 105 seconds answers `status: "running"` with no images instead (API 2.39.0): poll `GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there. Never resubmit it: that job is already paid, and a resubmit is a second charge. Either way, the finished image's `assetId` goes straight into `startImageAssetId` with no download-and-re-upload hop.
 
 Both of those generators auto-append three always-on guard clauses to whatever prompt you
 hand them — no platform chrome, an 84% edge-safe zone, no glyph soup inside body text — so do
@@ -276,10 +276,10 @@ describes is `happywan`, in [novoads-api](../novoads-api/SKILL.md), which also m
 If the ask is to restyle a clip, say this skill does not and point there; no paid check of ours
 has shown a whole new look (hand drawn, anime) come out of that edit, so promise none. A **timed
 multi-scene switch** is different and is still reachable — it needs no video input, only a
-prompt that describes each scene and when it changes. `omni-flash` is the model for it, and
-its guide is [gemini-omni-flash](../../shared/skills/gemini-omni-flash/prompting/guide.md).
+prompt that describes each scene and when it changes. Where nobody talks, `omni-flash` is the model for it, and
+its guide is [gemini-omni-flash](../../shared/skills/gemini-omni-flash/prompting/guide.md); where someone talks, the first row of the decision tree in [novoads-api](../novoads-api/SKILL.md) names the model.
 **Its grid is not the one above**: 20,000-character prompt ceiling, `durationSeconds` one of the lengths `GET /v1/models` lists
-(4, 6, 8, 10, 12 or 15 today; 12 and 15 from text alone, 1 to 3 pictures or a first frame alone), `aspectRatio` `9:16` (default) or `16:9` and nothing else, **no `audioEnabled`**: the variant omits it and the body is strict, so sending it is a `400`.
+(4, 6, 8, 10, 12 or 15 today; 12 and 15 from text alone, 1 to 3 pictures or a first frame alone), `aspectRatio` `9:16` (default) or `16:9` and nothing else, **sound always on**: `audioEnabled: false` is a `400`.
 Since API 2.30.0 it also takes `referenceAssetIds`, which this skill does not send. Read its grid before you carry any field across.
 
 ### Uploading the still
@@ -330,7 +330,7 @@ When something is off, add specificity rather than emphasis. Naming the object, 
 1. **Price it live before every render**, from `POST /v1/estimates` in this session, and
    **send `prompt`** — it is required, and a body without it is a `400`. No rate lives in
    this file.
-2. **N takes is N charges**, said out loud before the first one fires.
+2. **N takes is N charges**, said out loud before the yes, and nothing fires before the yes.
 3. **`4k` does not exist on this model**, and `1080p` only where `GET /v1/models` lists it.
    Read the list before you offer it.
 4. **Never send `startImageAssetId` and `referenceAssetIds` together.** Separate modes.

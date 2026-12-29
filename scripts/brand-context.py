@@ -28,6 +28,8 @@ Exit codes
   2  `check` found something missing (the blocking case)
 """
 
+from __future__ import annotations  # macOS ships Python 3.9, which cannot read "str | None" without it
+
 import argparse
 import re
 import sys
@@ -123,11 +125,11 @@ def clone_image_requirements(mode: str, product_in_ad: str | None,
         # currency: the source asserts that a specific named human said a
         # specific thing. Two of the four real Arcads statics are exactly this.
         return {"blocking": ["__testimonial__"], "optional": CLONE_IMAGE_OPTIONAL}
-    # A claim does NOT block. Founder's call, 2026-08-10, and the reasoning is
-    # sound: a number on a rendered ad is something a human catches at a glance,
-    # and a gate that stops the work also stops the person who would have caught
-    # it from ever seeing the ad. `brand.claims` stays OPTIONAL — used when
-    # present to make the substitution real, never demanded.
+    # A claim does NOT block, on purpose (2026-08-10): a number on a rendered ad
+    # is something a human catches at a glance, and a gate that stops the work
+    # also stops the person who would have caught it from ever seeing the ad.
+    # `brand.claims` stays OPTIONAL — used when present to make the substitution
+    # real, never demanded.
     #
     # What replaces the gate is a label. A figure that crosses silently is the
     # one nobody checks; a listed one is a decision. See the note printed on the

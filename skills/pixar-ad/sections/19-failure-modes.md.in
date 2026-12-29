@@ -8,9 +8,9 @@
   answers `422`. There is no rule-id rejection any more, so a refusal is not a
   wording problem to lint your way out of — read what it says. Nothing is
   charged.
-- **`429` with `details.reason: concurrency_limit` on the eleventh clip.** Not an
-  error in your request: ten video generations are already in flight. Wait for
-  one, then submit. This is why the waves are ten. Branch on `details.reason` —
+- **`429` with `details.reason: concurrency_limit`.** Not an error in your
+  request: twenty videos run and 60 already wait in line. Nothing was charged.
+  Wait the `Retry-After`, then submit again. Branch on `details.reason` —
   `image_concurrency_limit`, `voiceover_concurrency_limit`,
   `caption_concurrency_limit` and `transcript_concurrency_limit` are four
   separate budgets, and none of them means "stop rendering".
@@ -63,6 +63,5 @@
 - **The render duplicated a prop or a character.** Measured: one cot and one baby
   came back as two. Name the count in the prompt ("exactly one cot, exactly one
   baby") and negate the clone, and review the clip at full size.
-- **`402`.** Not enough credits. `error.details` carries `required` and
-  `available` — report both and the top-up path. Do not retry.
+- **`402`.** Credits short: Gate 2's rule, said of this call (nothing was charged for it, and what was made before stays charged), with `topUpUrl` from `error.details`. Do not retry.
 

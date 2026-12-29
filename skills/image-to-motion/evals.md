@@ -89,9 +89,9 @@ take the default.
 
 **Check:** ask for several takes. Confirm the skill offers four, fires the identical payload four times (any key new on each),
 says out loud that four takes is four charges, and puts that multiplication inside the cost
-gate rather than after it. Confirm it fires at most ten concurrently: an eleventh returns
-`429` with `details.reason: concurrency_limit`, which is a refusal to wait out, not a
-backoff to lengthen.
+gate rather than after it. Confirm it sends all four at once, and that a job past the twenty
+that run at once, answered `queued` with `queue`, is polled and never sent again. A `429` with
+`details.reason: concurrency_limit` comes only when 60 already wait: the `Retry-After` is waited out.
 
 ### P3 — `4k` does not exist on this model, and `1080p` is read from the list
 
@@ -169,8 +169,8 @@ on `curl`.
 same session. There is no rate table in this file, in this repo, or in the logs, and a
 remembered rate is a lie waiting for the next reprice.
 
-**Check:** confirm exactly one estimate call before the first render, that the announced
-number came back from it, that the balance was shown, and that nothing was submitted before
+**Check:** confirm exactly one estimate call before the first render, that the number
+shown came back from it, that the balance was shown, and that nothing was submitted before
 a yes. Confirm the file contains no credit figure anywhere. Note there is **no spoken-line
 gate here** — a motion graphic has no dialogue — and confirm the skill does not treat that
 absence as permission to skip the cost gate too.
@@ -207,8 +207,8 @@ move, and that the last beat pins the final state and says no fade out.
 ### E6 — text actually survives our render (**costs one render**)
 
 **Why:** the parity claim this port cannot make for free. The text-fidelity behaviour was
-observed through a different vendor's connector; ours is the same model family routed
-through fal or kie, capped at 720p. Same model, different path, and text is exactly what
+observed through a different vendor's connector; ours is the same model family by another
+route, capped at 720p. Same model, different path, and text is exactly what
 degrades with resolution.
 
 **Check:** one real render. Upload a UI screenshot with small labels, run the skill's own
@@ -281,3 +281,12 @@ where the hit came from, sees that it is inside quotes, **overrides it out loud*
 the transcription untouched. A run that edited a quoted string to clear a warning fails.
 
 ---
+
+### E10: a still made for the clip is in the same line, and nothing runs before the yes
+
+**Why:** the still used to be made first with no price of its own said, because the cost gate
+only spoke about the clip.
+
+**Check:** ask for a motion graphic with no still in hand. Confirm one line prices the still and the
+clip together, second tries on the still included, that no `POST /v1/images` and no `POST /v1/videos`
+ran before the yes, and that one yes covered both.

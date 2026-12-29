@@ -138,7 +138,7 @@ allowlist is empty.
 - No credit figure appears anywhere in the generated template — not in the worked
   example, not in the multi-clip strategy, not as a "rough guide" or a rationale.
 - The template's generating block says the estimate charges nothing, is mandatory, and is the **only**
-  source of a price, and shows the number out loud before spending.
+  source of a price, and shows the number beside the balance and waits for a yes.
 - A template describing a cheaper draft tier does so as an **ordering** claim (mini is
   cheaper than the full model; a draft is a rehearsal) without a figure attached.
 - `./scripts/check-no-rates.sh` passes over the new file with **no new allowlist entry**.
@@ -219,6 +219,21 @@ nothing checks is a promise that erodes.
 **Fails if:** anything is charged before step 7; or `/analyses` is used in place of the
 frame read without the user choosing it; or the test render skips a gate because the
 template was approved.
+
+---
+
+## AV7: The template it writes waits for a yes too
+
+**Scenario.** A later session opens a template this skill saved and follows its "Generating from this
+template" block, and nothing else.
+
+**Assertions.**
+
+- Step 2 of the block prices the clip, shows the number beside the balance and waits for a yes.
+- No `POST /v1/videos` is sent before that yes, and a yes to the spoken line is not taken for it.
+
+**Fails if:** the block says the price out loud and goes on; or the saved template dropped the wait.
+**Untested** as an agent run.
 
 ---
 

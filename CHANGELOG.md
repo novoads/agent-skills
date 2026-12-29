@@ -12,6 +12,128 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Added
+
+**`make-ugc-ads`: twelve finished ads to start from.** "Make one like Croissant Hair, for my hair mask"
+keeps the idea of that ad, writes it new for what you sell and films it in one call. The skill's folder
+holds each ad's script, the request it was filmed with and its actor, and
+[docs/examples.md](docs/examples.md) plays all twelve with sound: four UGC ads, three talking faces, three
+street interviews and two podcasts. Ideas, the script and the film request need no key. These ads are
+filmed on Muse Video 2 in every language, from this version on. Before a price is asked, a small script
+reads the request against the approved words: every line once, no more words than the seconds hold, the
+cuts, the length, the order of the pictures, and the words that make this model whisper.
+
+**A guide for Muse Video 2**, in `shared/skills/muse-video-2`: how the request for a talking ad is
+written, what this model gets wrong and how to write around it, and how long it takes.
+
+**`novoads-api` knows Kling 4.5 (`kling-v4.5`).** 3 to 45 seconds at `480p` or `1080p`, sound always on,
+from a prompt or from a first picture with an optional last one.
+
+### Changed
+
+**From January 13, 2027 a person who talks in English is filmed on Muse Video 2, the whole ad in one call**, so
+the voice is the same from start to end and nothing is joined afterwards. It takes square ads too. Until that
+day Omni Flash films every plain talking ad, as before. After it Omni Flash keeps the other languages, and
+takes over from 21:00 to 04:00 UTC, when Muse is often slow, and when a Muse video fails. In our own blind
+test 13 of 14 pairs of scenes looked the same on both. `novoads-api` holds the rule, and `clone-video-ad`
+and `analyze-video` follow it.
+
+**Twenty videos run at once and sixty more wait in line** (API 3.54). A job in line is charged and starts
+by itself, so no skill sends videos in waves of ten any more, and none sends a waiting one again.
+
+**Every skill waits for a yes before anything that uses credits.** Some said the price and started: 3D
+ads, clay ads, voice changes, the search for another brand's ads when no ad was attached, and the
+second tries of a picture. Now each one says in one line what it makes and what it costs, beside what
+you hold, and waits. One yes covers everything that line named, and the agent asks again only when the
+total would pass it. A picture that comes out wrong is still made again, twice at most, so the line
+also says the most the work can cost. `pixar-ad` now prices the reading of the ad's words and the
+captions too, which its line left out. The rule stands in "Cost policy" in `AGENTS.md` and in gate 2 of
+`novoads-api`.
+
+**The README is one short page, and the reference moved to `docs/`.** It opens with what you get, ads
+that play, and two lines to paste; then what to ask for, how it works, setup and questions. The rest
+has its own page: [models](docs/models.md), [prices](docs/costs.md), [setup](docs/setup.md),
+[updating](docs/updating.md) and [twelve ads to watch with sound](docs/examples.md). There is a
+[Spanish front page](docs/README.es.md), a [security page](.github/SECURITY.md), and
+`CONTRIBUTING.md` now lives in `.github/`. The old banner and gallery are gone.
+
+**The models page was checked against the live API on 2026-12-28.** It adds Seedance 2.6 and Kling 4.5 and drops two
+retired models and the waits, lengths and limits that were out of date.
+
+**`novoads-api` knows Seedance 2.6 (`seedance-2.6`).** 4 to 30 seconds, at `720p`, `1080p` or `4k`, from a
+prompt, from a first picture with an optional last one, or from up to 9 pictures with up to 3 clips and 3
+sounds beside them. The clips sent in count in its price, so they stay in the estimate, and the warning
+`clip_seconds_not_priced` means that the price left them out.
+
+**Five skill files that people open on GitHub say where to start.** They are written for an agent, so
+one line under the title links to the README: `claymation-ad`, `clone-video-ad`,
+`generate-youtube-thumbnail`, `analyze-video` and the `gemini-omni-flash` guide.
+
+**`spy-competitor-ads` no longer calls an ad a winner for its many copies or its long run.** Measured on
+2026-12-24 at 18 shops in Europe, 53 picks each: Meta's own order named one of the shop's most seen ads
+50 times, the longest running 27, the most copies 11 to 21, picking blind 11. So Meta's order is kept
+when the list comes in it, and the list and the page of cards link Meta's own public list of a page, most
+seen first. The pages that carry the name you searched now come first: on seven searches for a shop's
+name, three opened on another company's ad. When no page carries it, the script says so. `clone-image-ad`
+and `clone-video-ad` take the first ad from the brand's own page and give that link beside the render's
+price. What was called "audiences" is now called copies, which is what Meta counts. The `pages` of
+`rank-ads.py --json` are now a list with that link in it.
+
+**No skill says any more that there is "no trial".** What a new account starts with is on the plans
+page, so the skills point there and name no offer.
+
+**A price call takes the body of the call it prices.** Send the generation's body to
+`POST /v1/estimates` with `kind` added: `aspectRatio`, `startImageAssetId`, `referenceAssetIds`,
+`audioEnabled`, `productId`, `idempotencyKey` and the like are no longer a `400` there. They change no
+price, and a shape or a count the call refuses is refused at the price too, at no charge. The sentences
+that said to leave them out are gone from `novoads-api`, `clone-video-ad`, `image-to-motion`, `pixar-ad`,
+`spy-competitor-ads` and the image-ad skills.
+
+**`omni-flash`, `veo-3.1`, `kling-v4` and `muse-video-2` take `audioEnabled: true`.** Their sound is
+always on, so `false` is still a `400`, before anything is charged.
+
+**When credits run short, the agent says what the work costs, what the account holds, that nothing
+was charged for it and where to buy, then waits, and never offers a cheaper or shorter version on its
+own.** This holds when an estimate says `sufficient: false`, when the parts of a run add up past
+`balance`, and when a call answers `402` `insufficient_credits`: it gives `topUpUrl`, or
+<https://novoads.ai/dashboard/billing> when no estimate carried one, never retries the same call,
+and never proposes a smaller set, a lower size or another model on its own; one the person asks for
+is priced first. `image-ad-prompting` no longer recommends the subset that fits, `hook-app-ad` no
+longer offers the smaller size, and `pixar-ad`, `spy-competitor-ads` and `generate-youtube-thumbnail`
+now also check the multiplied total against the balance, which one estimate's `sufficient` can miss.
+Each skill says it where it prices the work, and its `402` row points there and names `topUpUrl`;
+`novoads-api` lists everything the `402` sends (`required`, `available` and `shortBy` in credits,
+`topUpUrl`, `plan`). The [prices page](docs/costs.md) says the same.
+The README, AGENTS.md, `.env.example`, the setup scripts and `clone-image-ad`'s example also name no plan price any more: they point to the plans page, which says what is sold today.
+
+### Fixed
+
+- **`rank-ads.py` said "run length only" and then put a newer ad first.** A count of 1 stood before no
+  count at all, though neither says anything. Now the two sort alike, so the longest-running ad comes
+  first when no other sign is there.
+- **Two pictures made at the same moment both stay on your disk.** Their file name was the second and the
+  first words of the prompt, and many of our templates start with the same words. So when an agent made
+  three image ads at once, one could be saved over another, and each run still said it had worked. The
+  name now carries the job's id.
+- **The competitor search finds the key that setup saved,** and it says so when a video is missing.
+  A search with no answer no longer ends the run: it says so, and that it may be charged.
+  `sweep.py` read the key from the environment only, never from `.env`. It also counted a video's poster
+  picture as an ad, so a set with missing videos could look whole.
+- **The price examples run as they are written.** Six of them needed `NOVOADS_BASE_URL`, which a normal
+  setup does not set.
+- **A voice change says that the accent stays, before the yes.** It said so only after the price.
+- **`clone-image-ad` names the right number of pictures before the yes:** 4 to 9 when it makes your own
+  ads, 2 to 7 when it makes a template. It said "six or more", from two calls up.
+- **The competitor search shows the brands it will look for and the price in one question.**
+- **A video you made in the Novoads app can be captioned, read, re-voiced or made longer from here.** Two
+  files said that only a video made through the API could.
+- **Drafts on `seedance-2.0-mini` are priced too,** with the number of drafts in the line you say yes to.
+- **The competitor search, its picker page and the brand memory run on the Python a Mac comes with.**
+  `sweep.py`, `make-picker.py` and `brand-context.py` stopped at their first line on Python 3.9.
+- **The picture scripts read `NOVOADS_API_KEY` from the environment when there is no `.env`.** Installed
+  as a plugin or with `npx skills` there is none, and they stopped before they looked. With no key in
+  either place they still stop, and say how to get one.
+
 ## v1.11.0 — 2026-12-17
 
 ### Added

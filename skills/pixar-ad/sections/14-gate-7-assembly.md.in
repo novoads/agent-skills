@@ -163,5 +163,5 @@ is free**, so a retry after a timeout is not a second charge. It sits behind the
 deployment does render, and you transcribe locally instead.
 
 Read the transcript against the board. A dropped word in the offer line is worth
-a re-render of that beat, under a new `idempotencyKey`.
+a re-render of that beat: priced, asked for, and under a new `idempotencyKey`.
 

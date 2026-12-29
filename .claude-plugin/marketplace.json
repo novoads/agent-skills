@@ -9,7 +9,7 @@
     {
       "name": "skills",
       "source": "./",
-      "description": "AI video and image ads for marketers, built in Claude Code or Cursor and priced by a live estimate first. Skills clone a competitor's ad, build Pixar and claymation spots, turn a product photo into motion, generate thumbnails and Meta ad frames, swap a voice, and sweep the Meta Ad Library. Every skill runs on the Novoads REST API and quotes a live estimate before anything is charged.",
+      "description": "Make video and image ads by asking Claude Code. One sentence and a photo of your product are enough: UGC videos, street interviews, podcast ads, 3D and clay ads, picture ads, another brand's ad remade for your product, voices, captions, music and thumbnails. You see a live price before anything is made. Needs a Novoads account.",
       "author": {
         "name": "Novoads",
         "url": "https://novoads.ai"

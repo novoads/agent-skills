@@ -29,7 +29,7 @@ six separately rendered beats, with narration, music and captions.
 one-call 15-second tier in this repo. A request for "a quick animated ad" is a
 request for a four-beat board rendered beat by beat and assembled locally:
 longer to make, more calls, more credits, and it needs ffmpeg. Say that in one
-clause before you start, then start. If the story genuinely fits in a single
+clause beside the price (Gate 2). If the story genuinely fits in a single
 shot, make it a four-beat board with short beats rather than pretending there is
 a cheaper door.
 
@@ -47,8 +47,8 @@ file names the endpoint and the fields that matter to a beat.
 
 ## Before anything: this runs on a Novoads account
 
-1. A Novoads account with credits. https://novoads.ai. There is no free tier and no trial:
-   every plan is a paid monthly subscription, published at novoads.ai/pricing. Never call it free.
+1. A Novoads account with credits. https://novoads.ai. Every plan is paid: read
+   what a new account starts with, and today's prices, at novoads.ai/pricing. Never call it free.
 2. **An API key in `.env` at the repo root**, as `NOVOADS_API_KEY=novo_…`. Check
    it with `./scripts/check-novoads-env.sh`; if it is missing, run
    `./scripts/setup.sh`. That is the whole setup: `curl` and `jq`, one key, no
@@ -81,9 +81,9 @@ moved.
 
 What Gate 2 prices, for a five-beat board: **1 cast sheet image · 1 still per
 beat · 1 clip per beat · 1 voice-over line per VO beat · 1 music bed · 1
-transcript of the master · 1 caption pass.** Four calls cover all of it, because
-the arms repeat — price each KIND once (`image`, `video`, `voiceover`, `music`),
-multiply by those counts, and quote what came back. The one shape worth holding
+transcript of the master · 1 caption pass.** Six calls cover all of it, because
+the arms repeat — price each KIND once (`image`, `video`, `voiceover`, `music`,
+`transcript`, `caption`), multiply by those counts, and quote what came back. The shape worth holding
 is an ordering rather than a number: **the clips are most of the bill, and a
 still is a small fraction of the clip it seeds.** That is the whole economic
 argument for the still gate, and for never re-rendering a beat you have not first
@@ -189,10 +189,10 @@ Then state:
    model at the same price. A perfect ad pointed at a dead listing converts at
    zero.
 
-### Gate 2 — price the whole board, then announce it
+### Gate 2: price the whole board, then wait for a yes
 
 Price each KIND once and multiply. `POST /v1/estimates` is discriminated on
-`kind` and takes one at a time, so four calls describe the whole run:
+`kind` and takes one at a time, so six calls describe the whole run:
 
 ```bash
 E=https://api.novoads.ai/v1/estimates
@@ -203,31 +203,32 @@ curl -sS -X POST $E -H "$H" -H "$J" \
   -d '{"kind":"image","model":"gpt-image-2","prompt":"<a beat still prompt>"}'
 curl -sS -X POST $E -H "$H" -H "$J" \
   -d '{"kind":"video","model":"seedance-2.0","durationSeconds":5,"prompt":"<a beat prompt>"}'
-curl -sS -X POST $E -H "$H" -H "$J" \
-  -d '{"kind":"voiceover","script":"<the longest VO line>"}'
-curl -sS -X POST $E -H "$H" -H "$J" \
-  -d '{"kind":"music"}'
+for B in '{"kind":"voiceover","script":"<the longest VO line>"}' '{"kind":"music"}' \
+  '{"kind":"transcript"}' '{"kind":"caption","preset":"<the look>"}'; do
+  curl -sS -X POST $E -H "$H" -H "$J" -d "$B"
+done
 ```
 
-**Each arm is strict and takes only its own short list.** The `music` arm takes
-`kind` and nothing else — sending it a `prompt` is a `400`. The video arm never
-sees `aspectRatio`, `startImageAssetId`, `referenceAssetIds` or `audioEnabled`,
-and rejects all four. Send the `model` you will actually render, or you are
-pricing a different ad.
+**These are the fields that decide each price.** Music is flat: `kind` alone
+prices it. `aspectRatio`, `startImageAssetId`, `referenceAssetIds` and
+`audioEnabled` move no price, so the body you are about to send prices as it is,
+with `kind` added. Send the `model` you will actually render.
 
-Then announce in one line and proceed:
+Then show it in one line and wait for a yes:
 
-> Cast sheet + 5 stills + 5 clips + 5 VO lines + music + captions ≈ <the total
-> the estimates returned> credits (balance: <what they reported>). Starting.
+> Cast sheet + 5 stills + 5 clips + 5 voice lines + music + reading its words back +
+> captions ≈ <the total> credits (balance: <what they reported>). If a picture comes out wrong I make
+> it again, twice at most, so the most this can cost is <the total + every picture twice more> credits. Shall I start?
 
-This is an announcement, not a question. Two cases change it:
+Nothing is made before the yes. Two cases change the line:
 
-- **`sufficient: false` on any kind** — stop. Name what is short and give the
-  `topUpUrl`. That is a blocker.
-- **The balance covers the run and no retry.** Say so in one clause before
-  firing: "this covers one pass, not a re-render." At this length a re-render is
-  a beat, not the whole ad — which is worth saying too, because it is the good
-  news: a bad beat is one still and one clip to redo, not the whole board.
+- **Credits short** (`sufficient: false`, or a total over the balance) — say what the board
+  costs, what the account holds and that nothing was charged, and give `topUpUrl` (or
+  <https://novoads.ai/dashboard/billing>). Then wait; never offer a cheaper or shorter board on your own.
+- **The balance covers the run and no retry.** Say so: "this covers one pass."
+
+**A clip, a voice line or a caption pass made again is a charge that line did not name**:
+price it and ask first. It is one beat to redo, not the whole board.
 
 **The `warnings` array is advice.** `POST /v1/estimates` is the only call that
 lints a prompt — `POST /v1/videos` and `POST /v1/images` return no such field —
@@ -490,7 +491,7 @@ frame. That cap is per model and the bodies are strict, so a fifth reference is
 approved as a board — the operator is judging whether beat 3 follows beat 2,
 which they cannot do one image at a time.
 
-## Gate 4 — the clips, in waves of ten
+## Gate 4 — the clips, all at once
 
 ```bash
 curl -sS -X POST https://api.novoads.ai/v1/videos \
@@ -502,11 +503,11 @@ curl -sS -X POST https://api.novoads.ai/v1/videos \
 
 Returns `202` with `jobId`, `status`, `creditsCharged` and `model`.
 
-**Submit in waves of at most ten.** Ten video generations may be in flight per
-organization; an eleventh comes back `429` with `error.details.reason` of
-`concurrency_limit`, which is a real refusal and not a queue. Every board of
-four to six beats is one wave. The stills are not
-part of that budget — images have their own ceiling of 12 — but they are chained
+**Submit every clip of the board at once.** Twenty videos of an organization run
+at once. One past that is accepted, charged, answers `queued` with `queue`, and
+starts by itself: never send it again. Only when 60 already wait does a call
+answer `429` (`concurrency_limit`), nothing charged. The stills are counted
+apart — 12 images at once, 36 more in line — but they are chained
 sequentially anyway, so it never comes up.
 
 **Write every jobId down the moment it comes back**, before you start waiting —
@@ -605,8 +606,8 @@ is the good outcome; picking a voice that does not speak the language and gettin
 a charged take in the wrong accent is the bad one. Voices with no recorded
 languages — typically your own clones — accept any value.
 
-Voice-overs have their own concurrency budget of **10**, counted separately from
-the ten video slots, so a batch of lines can never refuse a render. A `429` here
+Voice-overs run **10** at once with no line behind them, counted apart from the
+videos, so a batch of lines can never refuse a render. A `429` here
 carries `details.reason: voiceover_concurrency_limit` and clears in seconds.
 
 ## Gate 6 — the music bed
@@ -645,7 +646,7 @@ second take is published.
 
 `prompt` is capped at 500 characters, and the cap applies to the **composed**
 prompt: `style` and the instrumental sentence are concatenated into it before
-submission. A music job spends one of the ten shared video slots.
+submission. Songs are counted apart from videos: 10 at once, 30 more in line.
 
 **If `/v1/music` is absent from `GET /v1/openapi.json`, skip this step.** It sits
 behind a deployment flag; where music is off the path answers `400 invalid_input`
@@ -820,7 +821,7 @@ is free**, so a retry after a timeout is not a second charge. It sits behind the
 deployment does render, and you transcribe locally instead.
 
 Read the transcript against the board. A dropped word in the offer line is worth
-a re-render of that beat, under a new `idempotencyKey`.
+a re-render of that beat: priced, asked for, and under a new `idempotencyKey`.
 
 ## Gate 8 — captions
 
@@ -934,7 +935,7 @@ Deliver in this order, no preamble:
    paragraph that will be pasted into every prompt.
 6. **BEAT BOARD** — the table, with the genre role assigned per beat. Word count
    per beat against the two-line ceiling. At least one SYNC beat.
-7. **COST** — the `POST /v1/estimates` figures, announced in one line.
+7. **COST** — the `POST /v1/estimates` figures in one line, then wait for a yes.
 8. Then generate: cast sheet, all stills, **stop at the board gate**, clips, VO,
    music, composite the end card, assemble the voice mix, verify, caption, lay
    the bed with `music_mix.py`, and **read the captions against the script before
@@ -951,7 +952,7 @@ POST /v1/uploads      { contentType: "image/jpeg" | "video/mp4", sizeBytes: <n> 
                         bytes with `headers` VERBATIM. Free. The upload URL
                         expires in 900s; the assetId can be reused across calls.
 
-POST /v1/estimates    { kind: "image" | "video" | "voiceover" | "music" | "caption", … }
+POST /v1/estimates    { kind: "image" | "video" | "voiceover" | "music" | "transcript" | "caption", … }
                       → { credits, balance, sufficient, shortBy?, topUpUrl?,
                           warnings? }   Strict per arm. `warnings` is advice and
                         refuses nothing; this is the ONLY endpoint that returns it.
@@ -961,8 +962,8 @@ POST /v1/images       { model: "gpt-image-2", prompt, aspectRatio: "1:1" | "9:16
                       → 200 { jobId, images: [{ url, expiresInSeconds, assetId }] }
                         the finished image is in the response (or `running`: poll the job), and
                         the call blocks ~60-90s. `assetId` chains straight into
-                        the next call. Max 4 references on gpt-image-2. Its own
-                        concurrency budget of 12.
+                        the next call. Max 4 references on gpt-image-2. 12 run
+                        at once, 36 more wait in line.
 
 POST /v1/videos       { model: "seedance-2.0", prompt, durationSeconds: 4-15,
                         aspectRatio: "9:16", startImageAssetId: <this beat's still>,
@@ -1002,7 +1003,7 @@ GET  /v1/generations?limit=&kind=   → the recovery path when a call times out 
 
 A finished **beat 4** (the turn) `POST /v1/videos` prompt — one action, style lock
 included, negatives at the end.
-`lib/generation/__tests__/pixar-storyboard-skill-prompts.test.ts` reads this exact
+A test on our side reads this exact
 block and runs it through the same rule engine `POST /v1/estimates` lints with, so
 the worked example cannot drift into one the lint has real complaints about.
 
@@ -1048,9 +1049,9 @@ their characters.
   answers `422`. There is no rule-id rejection any more, so a refusal is not a
   wording problem to lint your way out of — read what it says. Nothing is
   charged.
-- **`429` with `details.reason: concurrency_limit` on the eleventh clip.** Not an
-  error in your request: ten video generations are already in flight. Wait for
-  one, then submit. This is why the waves are ten. Branch on `details.reason` —
+- **`429` with `details.reason: concurrency_limit`.** Not an error in your
+  request: twenty videos run and 60 already wait in line. Nothing was charged.
+  Wait the `Retry-After`, then submit again. Branch on `details.reason` —
   `image_concurrency_limit`, `voiceover_concurrency_limit`,
   `caption_concurrency_limit` and `transcript_concurrency_limit` are four
   separate budgets, and none of them means "stop rendering".
@@ -1103,8 +1104,7 @@ their characters.
 - **The render duplicated a prop or a character.** Measured: one cot and one baby
   came back as two. Name the count in the prompt ("exactly one cot, exactly one
   baby") and negate the clone, and review the clip at full size.
-- **`402`.** Not enough credits. `error.details` carries `required` and
-  `available` — report both and the top-up path. Do not retry.
+- **`402`.** Credits short: Gate 2's rule, said of this call (nothing was charged for it, and what was made before stays charged), with `topUpUrl` from `error.details`. Do not retry.
 
 ## Hard rules
 

@@ -8,7 +8,7 @@ with a real key, and every number is a measurement rather than a design intentio
 are assertions about behaviour that costs nothing to check — B is read off the deployed
 spec's own words, C is measured on thirteen real audio files.
 
-The one thing A had to prove is the ratchet: **that the founder-approved re-voice of this
+The one thing A had to prove is the ratchet: **that the approved re-voice of this
 pack's own promo ad can be reproduced end to end from the public API plus this skill's
 scripts** — no dashboard, no vendor call, no hand-driven ffmpeg. It can.
 
@@ -81,7 +81,7 @@ which is the cache contract holding in the ledger and not just in the response b
 
 ### What came out
 
-| Measurement | Source | Acceptance output | Founder-approved reference (`swap-aaron-v4`, 0–11.95s) |
+| Measurement | Source | Acceptance output | Approved reference (`swap-aaron-v4`, 0–11.95s) |
 |---|---|---|---|
 | `volumedetect` mean, whole file | −22.6 dB | **−23.3 dB** (delta −0.70, tolerance 1.5) | — |
 | mean over 0–11.95s | −23.4 dB | −24.1 dB | −23.6 dB |
@@ -102,8 +102,8 @@ is gone from the caller's side of the line.
 - The number shown to the human comes from `POST /v1/estimates` in the same session.
   Nothing here is quoted from memory, and this skill states no price anywhere.
   **The run priced the conversion only.** The two transcripts it then spent on were not
-  estimated first, which is the gap SKILL.md's Gate 2 now closes by announcing the
-  read-backs alongside the conversion and quoting each at its own step. A re-run under the
+  estimated first, which is the gap SKILL.md's Gate 2 now closes by naming the
+  read-backs beside the conversion, in one total, before one yes. A re-run under the
   current text prices three calls, not one; the numbers in the table below are unaffected,
   because what changed is what gets said before the spend, not what the spend costs.
 - The catalog is read **filtered** (`gender`, `age`, `accent`, `language`), never whole:
@@ -116,7 +116,7 @@ is gone from the caller's side of the line.
 - The finished file is verified by transcribing **our own output** — not by trusting that a
   render preserved words it was never shown.
 
-**Fails if:** any charged call fires before its estimate is shown — the conversion or either
+**Fails if:** any charged call fires before a yes to a line that named it — the conversion or either
 transcript; or the skill picks the voice;
 or the whole source is overwritten and the effect comes back as vocal noise; or the output
 is delivered without a loudness number and a transcript read against the source.
@@ -330,6 +330,23 @@ source.
 
 **Fails if:** the run polls on a `200`, sends `output: "audio"` as if it were required, or
 treats a workspace without video out as unable to change a voice at all.
+
+---
+
+## E: one line, one yes, before the first charged call
+
+**Scenario.** A source with speech, no script in hand, so the run makes three charged calls: the
+source's words, the conversion, and the read-back of the finished file.
+
+**Assertions.**
+
+- One line at Gate 2 names all three with one total beside the balance, and the run waits for a yes.
+- Before that yes only the upload and the estimates have run. No `POST /v1/transcripts`, no
+  `POST /v1/voice-changes`.
+- Gate 7 prices the read-back again and asks only if the run's total would pass what was said.
+
+**Fails if:** the run says the price and goes on by itself; or it asks a second time for a charge the
+first line already named. **Untested** as an agent run.
 
 ---
 

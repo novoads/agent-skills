@@ -1,0 +1,21 @@
+// make-ugc-ads is the ad with an IDEA, made from one of our own finished ads. What separates it
+// from novoads-api: the person has no idea yet, or names one of the twelve. A plain "somebody
+// talks about my product" stays with novoads-api, and so does a script they already have.
+{"intent":"make one like Croissant Hair for my night cream","expected_skill":"make-ugc-ads"}
+{"intent":"I liked the video with the man in the chicken suit, do that for our coding course","expected_skill":"make-ugc-ads"}
+// Indirect: no ad is named and no format either, only what the ad should do.
+{"intent":"my last three videos were boring and nobody finished them, I sell garden hoses, surprise me","expected_skill":"make-ugc-ads"}
+{"intent":"someone with a microphone stops a stranger and asks about their mattress","expected_skill":"make-ugc-ads"}
+{"intent":"two chairs, a big microphone, and a plumber who tells a story that ends with our product","expected_skill":"make-ugc-ads"}
+// Not English: the same request in Spanish and Portuguese.
+{"intent":"quiero un anuncio con gracia para mi tienda de velas, no sé qué contar","expected_skill":"make-ugc-ads"}
+{"intent":"faz um vídeo parecido com aquele do marido na barraca, mas para as minhas cadeiras","expected_skill":"make-ugc-ads"}
+// "UGC ad" with a product and nothing else is novoads-api's. A wish for a joke or for ideas tips it here.
+{"intent":"a UGC video for my face cream, something with a joke in it","expected_skill":"make-ugc-ads","ambiguous_with":["novoads-api"]}
+{"intent":"what could a creator do in a video about our insurance app","expected_skill":"make-ugc-ads","ambiguous_with":["novoads-api"]}
+// "Like this one" with somebody else's ad attached is a clone. With one of ours it is this skill.
+{"intent":"here is an ad I saw on TikTok next to yours, I want the feeling of yours","expected_skill":"make-ugc-ads","ambiguous_with":["clone-video-ad"]}
+// Near-misses: neither an ad of ours nor a film is wanted.
+{"intent":"write me ten jokes about coffee for a newsletter","expected_skill":null}
+{"intent":"find a real podcast that would interview our founder","expected_skill":null}
+{"intent":"what does UGC stand for","expected_skill":null}

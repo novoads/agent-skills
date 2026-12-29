@@ -134,6 +134,10 @@ jobs:
       # second, paid picture. Every call goes to a stand-in server on 127.0.0.1.
       - name: image scripts' resend rules
         run: ./scripts/test-image-resend.sh
+      # The last thing that reads a film request before a person pays for the film. Our own
+      # twelve ads are its first cases, then one broken request for each fault it looks for.
+      - name: film request checker
+        run: ./scripts/test-film-request.sh
 
   #   links     — a skill that tells the agent to read a file which is not there
   #             fails SILENTLY: the agent shrugs and proceeds without the rules

@@ -443,7 +443,7 @@ on-screen text, no subtitles, no captions
 
 Two retries per beat. If the third still loses clay texture, change the beat, not
 the retry count: a tighter material block and a simpler frame recover it more
-often than another roll does.
+often than another roll does. That picture is a new charge: price it and ask first.
 
 ## Clip QA, per beat
 
@@ -468,6 +468,6 @@ added negative naming that artefact exactly. Getting it backwards is why a beat
 gets re-rolled three times.
 
 Clay adds a third case, and it is the common one here: **texture lost by the end
-of the clip** is neither. Re-render with the material block restated in full and
+of the clip** is neither. Price it, ask, then re-render with the material block restated in full and
 "clay texture held to the last frame" in the constraints. That is an addition,
 not a subtraction, because the render was never told to hold it.

@@ -39,7 +39,7 @@ For the shared library, see:
 
 7. **Document model notes for more than one model when you can.** Even if the user only cares about one right now, the library entry's value is portability — a `gpt-image-2: clean / nano-banana-pro: weak on small text` note saves future you from picking the wrong model.
 
-8. **Price the whole run up front, once.** A clone is not one generation. Phase 4 plus the Phase 5 iteration cap plus the Phase 7 test fill plus an optional Phase 8 cross-check is **six or more charged calls**, and every one of them is billed. Show the user a total from live estimates before Phase 4 and get one explicit yes — do not ask six times, and do not discover the cost at the end.
+8. **Price the whole run up front, once.** A clone is not one generation. Phase 4, up to four Phase 5 iterations, Phase 7 (three pictures in ads mode, one in template mode) and an optional Phase 8 cross-check make **4 to 9 charged pictures in ads mode and 2 to 7 in template mode**, and every one of them is billed. Show the user a total from live estimates before Phase 4 and get one explicit yes — do not ask picture by picture, and do not discover the cost at the end.
 
 ## Cost — the one thing this workflow gets wrong if you let it
 
@@ -50,14 +50,15 @@ render you didn't like (automatic refunds cover a job that fails: a `502 provide
 Before Phase 4, price the run with `POST /v1/estimates`:
 
 ```bash
-curl -sS -X POST "$NOVOADS_BASE_URL/v1/estimates" \
+curl -sS -X POST "${NOVOADS_BASE_URL:-https://api.novoads.ai}/v1/estimates" \
   -H "Authorization: Bearer $NOVOADS_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"kind":"image","model":"<chosen model>","prompt":"<the v1 prompt>","numImages":1}'
 ```
 
-Multiply by the number of calls the run may need and present that as a **range**: the floor is
-Phase 4 + Phase 7 (two calls), the ceiling is Phase 4 + four iterations + Phase 7 + Phase 8.
+Multiply by the number of pictures the run may need and present that as a **range**: the floor is
+Phase 4 + Phase 7 (4 pictures in ads mode, 2 in template mode), the ceiling is Phase 4 + four
+iterations + Phase 7 + Phase 8 (9 and 7).
 Say which model each leg prices at: the two models price on different schedules, so a
 cross-model Phase 8 on `nano-banana-pro` is not priced by an estimate made for `gpt-image-2`.
 
@@ -333,7 +334,7 @@ If the save target already has T1–T42, continue with T43, T44, … Use semanti
 
 - **Generating real ads / uploading to Meta.** The `meta-ad-builder` skill. This skill produces templates only.
 - **Reverse-engineering video ads.** Image only. Refuse with: *"This skill is for static image ads. Video reverse-engineering isn't supported in this version."*
-- **Multi-template extraction in one run.** One reference → one template per skill invocation. A folder of N references is N independent runs — and they may run in parallel: since deployed spec `2.12.0` images have their **own** concurrency budget of **12** in flight per organization (`429`, `details.reason` `image_concurrency_limit`), counted separately from the 10-video budget in both directions, so a clone batch may run twelve wide and never blocks a render. Stagger only beyond 12. (Before `2.12.0` images spent video slots and the number here was 5 — if a `429` says `concurrency_limit` rather than `image_concurrency_limit`, you are reading the video queue.) Price the whole batch up front per the Cost section — one estimate per distinct final prompt (it charges nothing), one combined range, ONE consent before the first charged call.
+- **Multi-template extraction in one run.** One reference → one template per skill invocation. A folder of N references is N independent runs — and they may run in parallel: **12** images of an organization run at once, counted apart from its videos in both directions, so a clone batch never blocks a render. One past the 12 waits in line: it is charged, answers `queued`, and starts by itself, so never send it again. Only when 36 already wait does a call answer `429` (`details.reason` `image_concurrency_limit`), nothing charged. Price the whole batch up front per the Cost section — one estimate per distinct final prompt (it charges nothing), one combined range, ONE consent before the first charged call.
 - **Modifying existing templates in the library.** If the user wants to revise T3, treat it as a new run pointed at the same library entry — show the diff and ask before overwriting.
 - **Editing the source image *as the way to build the template*.** There IS an image-edit path — `sourceAssetId` on `POST /v1/images`, the GPT models only — but a template is a *prompt*, and an edit produces a picture without producing the prompt that made it. Use it where it belongs (Phase 7) and never as a shortcut past Phases 3-6. An earlier version of this file said flatly that no edit path existed; that stopped being true at deployed spec `2.10.0`.
 

@@ -15,7 +15,7 @@ spends nothing.
 
 A finished **beat 3** (social validation) `POST /v1/videos` prompt: the SYNC beat,
 one action, style lock and material detail included, negatives at the end.
-`lib/generation/__tests__/claymation-storyboard-skill-prompts.test.ts` reads this
+A test on our side reads this
 exact block and runs it through the same rule engine `POST /v1/estimates` lints
 with.
 

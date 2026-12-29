@@ -1,6 +1,6 @@
 ---
 name: make-ugc-ads
-metadata: {packVersion: 1.11.0}
+metadata: {packVersion: 1.12.0}
 description: >-
   Makes a funny short UGC video ad for what the user sells out of one of twelve finished ads,
   whose scripts and film requests are in this folder: it keeps the idea, writes it new for their

@@ -12,6 +12,8 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+## v1.12.0 — 2026-12-29
+
 ### Added
 
 **`make-ugc-ads`: twelve finished ads to start from.** "Make one like Croissant Hair, for my hair mask"

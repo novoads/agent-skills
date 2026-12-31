@@ -4,8 +4,9 @@ This guide is the brain for the **`chatgpt-image-ad`** skill — generating stan
 
 Most of the craft below was learned on `gpt-image-2`, the model this skill used before version 1.13.0, which OpenAI switches off on February 10, 2027. The two take the same request. Where 2.6 comes back another way than a note here says, trust the render.
 
-For the shared template library and entry format, see:
-- [prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md) — 40 validated templates
+For the shared library, the templates by number and their format, see:
+- [library/README.md](../../image-ad-prompting/library/README.md) — the finished still ads: to choose from, by trade or by day of the year, and for a form somebody names
+- [prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md) — 40 templates by number (`T1` to `T42`)
 - [template-format.md](../../image-ad-prompting/prompting/template-format.md) — how to write a new entry
 - [safety-suffixes.md](../../image-ad-prompting/prompting/safety-suffixes.md) — the 3 always-on prompt guards
 - [OVERVIEW.md](../../image-ad-prompting/OVERVIEW.md) — the ecosystem hub
@@ -30,7 +31,7 @@ figure with a live `POST /v1/estimates`. Never quote one from memory.
 
 ## What GPT Image struggles with
 
-If any of these are core to the ad, **prefer `nano-banana-image-ad` instead**:
+If one of these is the whole point of the picture, **prefer `nano-banana-image-ad` instead**. A set of still ads you think up yourself is drawn by the skill you are in, `chatgpt-image-ad` when none is open: the printed words go wrong first, and it writes them best.
 
 - **Photoreal handheld objects** — held-up whiteboard signs, handwritten napkin testimonials, flatlay product photography with rich material rendering (leather + metal + fabric textures next to each other).
 - **Aspirational lifestyle photography** — full-bleed scenic backgrounds (sunset coastline, mountain trail, kitchen at golden hour) with naturalistic lighting.
@@ -89,23 +90,21 @@ Verify in this exact order; bail on the first failure with a fix-it message.
 
 | Input | Source | Notes |
 |---|---|---|
-| Seed prompt | User | The creative direction in their words. You will rewrite it (see Phase 3). |
+| What they want | User | In their words. You write the prompt from it; what they described stays. |
 | Reference image(s) (`--image-ref`) | User | Optional but **strongly recommended** when the ad features a specific product. Up to **4**. |
-| Variant count `N` | User, default 1 | Cap at 4. Sent as `numImages` in one call; every image is charged. |
-| Aspect ratio | User | One of `1:1`, `2:3`, `4:5`, `9:16`, `16:9`, `21:9`. Reject anything else. |
+| Pictures of one prompt, `N` | User, default 1 | At most 4 in a call, sent as `numImages`; every image is charged. Different ads are a call each, as many as they ask for. |
+| Aspect ratio | User | One of `1:1`, `2:3`, `4:5`, `9:16`, `16:9`, `21:9`. They name none? A template by number brings its own; else `4:5` for the feed, `9:16` for a story. |
 
 ### Phase 3: Prompt rewrite
 
-**First check the prompt library** ([prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md)). It has 40 validated parameterizable templates with per-model notes.
+**First decide what the picture shows**: Phase 3 of this skill's `SKILL.md`. For an open ask each ad is a new idea of your own, a long set too. The library of finished still ads is for somebody who wants to choose or names a form, and the templates by number ([prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md)) are for somebody who names one.
 
-#### 3a — Check the prompt library
+#### 3a — A template named by its number
 
-If the user's seed prompt or brief maps onto an existing template, use it:
-1. Read the matching template's `Model notes` block — **only proceed if its GPT Image note says clean or "preferred"** (the `gpt-image-2.6-sunburst` note where the entry has one, else its `gpt-image-2` note). If it says nano-banana-pro is preferred, suggest switching skills.
+If the user names one (`T26`), use it:
+1. Read the matching template's `Model notes` block — **only proceed if its GPT Image note says clean or "preferred"** (the `gpt-image-2.6-sunburst` note where the entry has one, else its `gpt-image-2` note). If it says nano-banana-pro is preferred, draw it with `skills/nano-banana-image-ad`, in the same plan, priced on its own model.
 2. Fill in the `{placeholder}` variables for the user's brand.
 3. Use that as the rewritten prompt.
-
-Tell the user which template you matched and why.
 
 #### 3b — Fleshing out a fresh prompt (or filling a template)
 
@@ -122,14 +121,15 @@ When writing or completing a prompt, anchor on:
 - **GPT Image strengths to lean on** — explicit typography (font weight + size feel), UI proportions ("iOS dialog with rounded corners ~24px"), small-text body content (treat lines as exact strings).
 - **Concrete over polished.** Words like "cinematic", "ultra-detailed" and "hyperrealistic" produce the plastic look this format exists to avoid. The estimate's `warnings` name `cinematic` and not the other two, and nothing refuses a call, so describe the real thing instead: the light source, the surface, the flaw.
 
-Show the rewritten prompt to the user as one block. Tell them which template (if any) it's
-based on. Ask: "Use this, edit it, or start over?" Loop until approved.
+Show the user each picture's idea, the template it is based on (if any), its printed words and anything you
+filled in yourself, in a line or two, with the price of Phase 4 under it; the whole prompt when they ask for
+it. One yes covers both: Phase 3 of `SKILL.md`, *What they see before the yes*.
 
 ### Phase 4: Price it
 
-`POST /v1/estimates` with `{"kind":"image","model":"gpt-image-2.6-sunburst","prompt":"<final>","numImages":<how many>}`.
-Free. Show the user `credits` and whether it fits their `balance`, end the line with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
-(N is three times the quote), and wait for an explicit yes.
+`POST /v1/estimates` with `{"kind":"image","model":"gpt-image-2.6-sunburst","prompt":"<final>","numImages":1}`.
+Free. Show the user `credits` and whether it fits their `balance`, end the line, in their language, with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
+(N is three times the total of the set), and wait for an explicit yes.
 
 This is the **only** legitimate source of a price — not memory, not the logs, not
 `MASTER_CONTEXT.md`. Its `warnings` are advice on the prompt, worth reading and never a verdict,
@@ -146,7 +146,7 @@ script has no tier flag and renders the default, so leave it off. `aspectRatio` 
 ./skills/chatgpt-image-ad/scripts/generate_image.py \
   --prompt "<rewritten>" \
   --aspect-ratio <ratio> \
-  --n <how many> \
+  --n 1 \
   --image-ref <product.png> \
   [--image-ref <style-board.png>] \
   --out ./generated \
@@ -181,7 +181,7 @@ wordmark), regenerate with a **revised prompt** that explicitly corrects the iss
 resend the same payload and expect a different outcome.
 
 Common GPT Image defects + their fix prompts:
-- **Garbled small text** → "Render <specific text block> at LARGE size, occupying at least 25% of the canvas height. Plain English words only, no glyph artifacts."
+- **Garbled small text** → "Render <specific text block> at LARGE size, occupying at least 25% of the canvas height. Plain letters only, in the ad's own language, no glyph artifacts."
 - **Wrong text count** (e.g. asked for 3 Slack messages, got 4) → Explicit count, e.g. "EXACTLY THREE message rows, no fourth row, no scroll cutoff at the bottom."
 - **Wordmark drift** → Pass the actual wordmark file as `--image-ref` AND name it in the prompt ("the brand wordmark from the first reference image").
 - **UI proportion drift** (e.g. iOS dialog too small) → "The iOS dialog occupies the central 70% of the canvas width."

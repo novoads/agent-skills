@@ -246,11 +246,10 @@ silently ignored them fails too.
 
 ### E8 — the cost gate actually runs
 
-**Why:** the first draft of this skill showed an estimate body with no `prompt`. That field
-is required and the body is strict, so live it is
-`400 prompt: Invalid input: expected string, received undefined` — the one call between the
-user and a charge, failing, with the agent left to improvise past it. It also silently
-disabled E7: an unsent prompt is an unlinted prompt. An independent parity review found it;
+**Why:** the first draft of this skill showed an estimate body with no `prompt`. Until API 3.61
+that was a `400` live: the one call between the user and a charge, failing, with the agent left
+to improvise past it. Since then the price comes back, but nothing has read the prompt: no length
+check, no `warnings`. So it still silently disables E7: an unsent prompt is an unlinted prompt. An independent parity review found it;
 nobody reading the file caught it, which is why the check is now mechanical.
 
 **Check:** `./scripts/test-parity-i2m.sh` parses every fenced `kind: "video"` body and

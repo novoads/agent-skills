@@ -104,6 +104,12 @@ jobs:
       # an href, because escaping a URL does not neuter its scheme.
       - name: make-picker.py unit tests
         run: ./scripts/test-make-picker.sh
+      # The library of still ads is data that an agent turns into a paid picture: a line with a missing
+      # field or a made-up need shows up here, not in somebody's ad.
+      - name: still-ad library and its picker
+        run: ./scripts/test-pick-template.sh
+      - name: prompt library and what both image skills share
+        run: python3 shared/skills/image-ad-prompting/scripts/check_library.py
       # sweep.py is the only script here that SPENDS. Its S1 case asserts it
       # refuses without --yes, with a real key present, so the refusal is about
       # consent rather than a missing credential. Nothing in this suite makes a
@@ -138,6 +144,20 @@ jobs:
       # twelve ads are its first cases, then one broken request for each fault it looks for.
       - name: film request checker
         run: ./scripts/test-film-request.sh
+
+  # A Mac comes with Python 3.9, and the scripts an owner runs start with it. A newer Python reads code
+  # that 3.9 stops on, so a green from this machine's own Python says nothing about theirs.
+  python-of-macos:
+    runs-on: ubuntu-24.04   # the newest one that still has Python 3.9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: Every script can be read
+        run: git ls-files -z '*.py' | xargs -0 python3 -m py_compile
+      - name: The ones for a shop's look and its still ads run
+        run: ./scripts/test-brand-context.sh && ./scripts/test-pick-template.sh
 
   #   links     — a skill that tells the agent to read a file which is not there
   #             fails SILENTLY: the agent shrugs and proceeds without the rules

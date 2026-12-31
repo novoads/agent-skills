@@ -281,7 +281,8 @@ done
       printf '\n📖 Read first: %s\n' "$overview_path"
     fi
     if [[ -n "$library_path" ]]; then
-      printf '📚 Library:    %s (40 validated templates)\n' "$library_path"
+      printf '📚 Library:    %s (40 validated templates, by number)\n' "$library_path"
+      printf '   %s\n' "For somebody who wants to choose a still ad, or names a form: ${library_path%prompting/prompt-library.md}scripts/pick-template.py"
     fi
     printf '   Aspect-ratio compatibility matrix is at the top of the library.\n'
     printf '   Output is image files; Meta upload is the separate meta-ad-builder skill.\n'

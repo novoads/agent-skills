@@ -2,8 +2,9 @@
 
 This guide is the brain for the **`nano-banana-image-ad`** skill — generating standalone Meta ad creatives with **Nano Banana Pro** (`nano-banana-pro`, Google's Gemini Pro Image) on the Novoads API.
 
-For the shared template library and entry format, see:
-- [prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md) — 40 validated templates
+For the shared library, the templates by number and their format, see:
+- [library/README.md](../../image-ad-prompting/library/README.md) — the finished still ads: to choose from, by trade or by day of the year, and for a form somebody names
+- [prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md) — 40 templates by number (`T1` to `T42`)
 - [template-format.md](../../image-ad-prompting/prompting/template-format.md) — how to write a new entry
 - [safety-suffixes.md](../../image-ad-prompting/prompting/safety-suffixes.md) — the 3 always-on prompt guards
 - [OVERVIEW.md](../../image-ad-prompting/OVERVIEW.md) — the ecosystem hub
@@ -104,19 +105,19 @@ Verify in this exact order; bail on the first failure with a fix-it message.
 
 | Input | Source | Notes |
 |---|---|---|
-| Seed prompt | User | Creative direction in their words. You will rewrite it (see Phase 3). |
+| What they want | User | In their words. You write the prompt from it; what they described stays. |
 | Reference image(s) (`--image-ref`) | User | Optional but strongly recommended. Up to **14**; 2 to 4 usually beat many. |
-| Variant count `N` | User, default 1 | Cap at 4. Sent as `numImages` in one call; every image is charged. |
-| Aspect ratio | User | One of the ten above. Reject anything else. |
+| Pictures of one prompt, `N` | User, default 1 | At most 4 in a call, sent as `numImages`; every image is charged. Different ads are a call each, as many as they ask for. |
+| Aspect ratio | User | One of the ten above. They name none? A template by number brings its own; else `4:5` for the feed, `9:16` for a story. |
 
 ### Phase 3: Prompt rewrite
 
-**First check the prompt library** ([prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md)).
+**First decide what the picture shows**: Phase 3 of this skill's `SKILL.md`. For an open ask each ad is a new idea of your own, a long set too. The library of finished still ads is for somebody who wants to choose or names a form, and the templates by number ([prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md)) are for somebody who names one.
 
-#### 3a — Check the prompt library
+#### 3a — A template named by its number
 
-If the user's seed prompt or brief maps onto an existing template:
-1. Read the matching template's `Model notes` block — **only proceed if it says nano-banana is clean, preferred, or strong**. If GPT Image is strongly preferred, suggest switching skills.
+If the user names one (`T26`):
+1. Read the matching template's `Model notes` block — **only proceed if it says nano-banana is clean, preferred, or strong**. If GPT Image is strongly preferred, draw it with `skills/chatgpt-image-ad`, in the same plan, priced on its own model.
 2. Fill in the `{placeholder}` variables.
 3. Use that as the rewritten prompt.
 
@@ -136,15 +137,16 @@ When writing or completing a prompt, anchor on:
 - **Avoid keyword-soup prompts** — one well-written paragraph beats a comma-separated keyword list.
 - **Concrete over polished.** "Cinematic", "ultra-detailed" and "hyperrealistic" produce the plastic look this format exists to avoid. The estimate's `warnings` name `cinematic` and not the other two, and nothing refuses a call, so describe the light source, the surface, the flaw instead.
 
-Show the rewritten prompt to the user as one block. Tell them which template (if any) it's
-based on. Ask: "Use this, edit it, or start over?" Loop until approved.
+Show the user each picture's idea, the template it is based on (if any), its printed words and anything you
+filled in yourself, in a line or two, with the price of Phase 4 under it; the whole prompt when they ask for
+it. One yes covers both: Phase 3 of `SKILL.md`, *What they see before the yes*.
 
 ### Phase 4: Price it
 
-`POST /v1/estimates` with `{"kind":"image","model":"nano-banana-pro","prompt":"<final>","numImages":<how many>}`,
+`POST /v1/estimates` with `{"kind":"image","model":"nano-banana-pro","prompt":"<final>","numImages":1}`,
 or `"model":"nano-banana-3"` when the run sends `--model nano-banana-3`: the estimate names the model the script sends.
-Free. Show the user `credits` and whether it fits their `balance`, end the line with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
-(N is three times the quote), and wait for an explicit yes.
+Free. Show the user `credits` and whether it fits their `balance`, end the line, in their language, with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
+(N is three times the total of the set), and wait for an explicit yes.
 
 **Name the model**: the image schedules differ by more than 3×, so an estimate that forgot
 `model` prices `gpt-image-2.6-sunburst`, the API default, and understates this run. This is the **only** legitimate source of
@@ -164,7 +166,7 @@ does not run moderation, so a priced prompt can still come back `422`.
 ./skills/nano-banana-image-ad/scripts/generate_image.py \
   --prompt "<rewritten>" \
   --aspect-ratio <ratio> \
-  --n <how many> \
+  --n 1 \
   --image-ref <product.png> \
   [--image-ref <style-board.png>] \
   [--image-ref <character.png>] \

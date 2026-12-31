@@ -40,6 +40,7 @@ struggles, the note tells the consuming skill which model to prefer.
 
 **Before you pick a template**
 
+- [Which to take first](#which-to-take-first)
 - [Aspect-ratio compatibility (read before picking a template)](#aspect-ratio-compatibility-read-before-picking-a-template)
 - [How to use this file](#how-to-use-this-file)
   - [The standard pin block](#the-standard-pin-block) · [What actually fits](#what-actually-fits)
@@ -112,6 +113,26 @@ struggles, the note tells the consuming skill which model to prefer.
 
 ---
 
+## Which to take first
+
+For a set of several templates, and for all the numbers: take them in this order. It comes from a look at the
+still ads that shops were running in December 2026: which of these forms they use, and whether an ad of
+that form stood near the top or near the bottom of its own shop's most seen ads. It is an order and no
+verdict: one from the end can still be the right one for this product, and one the user names is always taken
+(when it needs a review, a post or a statistic they did not give, ask for it once, and use only what they tell
+you; the lines of a chat you may write yourself, when they promise nothing and you say that they are yours).
+
+Leave out a form that needs what the person did not give: a post, a comment or a review somebody wrote,
+stars, a magazine's name, a creator, an answer from an AI, a statistic. Ask for it once, or take the next one,
+and say which you left out. A letter in the owner's name is shown to them whole before the yes. When there is
+a deal, the first ad says it biggest (in a chat, a phone note or a calendar: on the card, or in a band under it)
+and the others say it small. Make the goods as large as the form lets them.
+
+- **First:** T7
+- **Then:** T27, T33, T41, T2, T26, T4, T12, T8, T13, T29, T5, T6, T17, T18, T11, T20, T9, T32, T15, T14, T34, T1
+- **Last, near the bottom more often than near the top:** T3, T21, T42, T38
+- **Last, because hardly any shop runs one:** T10, T35, T24, T30, T19, T39, T23, T25, T28, T31, T36, T37, T40
+
 ## Aspect-ratio compatibility (read before picking a template)
 
 Each template recommends an aspect ratio in its **Aspect ratio:** field. Two grids, sourced
@@ -141,9 +162,9 @@ ratio from the wrong grid is a `400` before anything is charged.
 
 ## How to use this file
 
-**Nothing to photograph** (a service, an app, a place, a course)? T8 and the two no-photo finishes, T8's sticky notes and T13's comic, need nothing and are sent with no reference image and no `--pin-block`; with a logo, T40, T41 and T42 fit too. A full-library run for a product with a photo renders each template, not its finish.
+**Nothing that can be shown** (advice, insurance, an accountant)? T8 and the two no-photo finishes, T8's sticky notes and T13's comic, need nothing and are sent with no reference image and no `--pin-block`; with a logo, T40, T41 and T42 fit too. A full-library run for a product with a photo renders each template, not its finish.
 
-When the user asks for an image ad with a known format, find the matching template below, **check the aspect-ratio table above against the model you're using**, then replace the `{placeholder}` variables and invoke the matching `chatgpt-image-ad` or `nano-banana-image-ad` skill with the filled prompt + the brand's reference image, when its **Reference image:** line asks for one.
+When the user names a template by its number, or a form that `--search` does not hold, find it below (a form, such as a receipt or a comparison, is looked for among the finished still ads first: `pick-template.py --search`), **check the aspect-ratio table above against the model you're using**, then replace the `{placeholder}` variables and invoke the matching `chatgpt-image-ad` or `nano-banana-image-ad` skill with the filled prompt + the brand's reference image, when its **Reference image:** line asks for one.
 
 **Pass every brand mark in the frame as a reference asset. Unpinned means invented.**
 The `Reference image:` line on each template is a requirement, not a suggestion, and it

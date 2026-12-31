@@ -66,9 +66,8 @@ status codes, the poll loop, concurrency and error envelopes are written out onc
 three fields this genre needs.
 
 **The cost gate.** Before the first render, price the exact configuration and wait for a
-yes. **`prompt` is required on the estimate** — the body is strict and omitting it is a
-`400`, which would leave you improvising past the one guard rail between the user and a
-charge. Send the prompt you are about to render:
+yes. **Send the prompt you are about to render.** The price is the same without it, but only a
+prompt that is sent is checked for its length and read for `warnings`, before the user pays:
 
 ```json
 {"kind":"video","model":"seedance-2.5","durationSeconds":8,"resolution":"720p","prompt":"<the full prompt>"}
@@ -328,8 +327,8 @@ When something is off, add specificity rather than emphasis. Naming the object, 
 ## Hard rules
 
 1. **Price it live before every render**, from `POST /v1/estimates` in this session, and
-   **send `prompt`** — it is required, and a body without it is a `400`. No rate lives in
-   this file.
+   **send `prompt`**: the price is the same without it, but only a prompt that is sent is
+   checked for its length and read for `warnings`. No rate lives in this file.
 2. **N takes is N charges**, said out loud before the yes, and nothing fires before the yes.
 3. **`4k` does not exist on this model**, and `1080p` only where `GET /v1/models` lists it.
    Read the list before you offer it.

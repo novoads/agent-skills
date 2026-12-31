@@ -45,7 +45,8 @@ Edit the canonical source under `skills/`. Run `./scripts/sync-skill.sh` to copy
 This repo ships a 3-skill ecosystem for generating standalone Meta image-ad creatives. **Read `shared/skills/image-ad-prompting/OVERVIEW.md` (from the repo root) before invoking any of these skills** — it explains the decision tree (GPT Image vs Nano Banana), the shared 40-template library, the hand-off to the separate `meta-ad-builder` skill, and what's out of scope.
 
 Quick map:
-- **Generate from a brief** → `chatgpt-image-ad` (typography / UI mimicry) or `nano-banana-image-ad` (photoreal / lifestyle / multi-ref).
+- **Generate from a brief** → `chatgpt-image-ad` (typography / UI mimicry) or `nano-banana-image-ad` (photoreal / lifestyle / multi-ref). A set of still ads you think up yourself is drawn by the skill you are in, `chatgpt-image-ad` when none is open: the printed words go wrong first, and it writes them best.
 - **Clone an existing ad into a reusable template** → `clone-image-ad` (single backend-agnostic skill; asks you which generator to validate against at Phase 1, optionally cross-validates against the other backend at Phase 8).
-- **Pull from / add to the shared library** → `shared/skills/image-ad-prompting/prompting/prompt-library.md` (40 ready-to-use validated prompts).
+- **Ideas for a still ad, to choose from** (by trade, by day of the year, by a word, or all 1,475 on a page, each in a sentence or two) → `shared/skills/image-ad-prompting/scripts/pick-template.py`.
+- **A template by its number, or a new one from a cloned ad** → `shared/skills/image-ad-prompting/prompting/prompt-library.md` (40 ready-to-use validated prompts).
 - **Hand off finished images to Meta** → separate `meta-ad-builder` skill; the image-ad skills produce images only.

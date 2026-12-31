@@ -12,6 +12,8 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+## v1.14.0 — 2026-12-31
+
 ### Added
 
 - **A library of 1,475 finished still ads to choose from.** "Show me all the image ad templates" opens a page with

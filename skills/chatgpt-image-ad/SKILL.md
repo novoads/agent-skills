@@ -1,6 +1,6 @@
 ---
 name: chatgpt-image-ad
-metadata: {packVersion: 1.13.0}
+metadata: {packVersion: 1.14.0}
 description: >-
   Generate one or more standalone Meta image-ad creatives via ChatGPT Image (GPT Image 2.6, gpt-image-2.6-sunburst) through the Novoads API. Locks the model, auto-strips platform chrome, enforces edge-safe layouts and glyph-safety inside body text. Use when the user asks for a "gpt-image-2 ad", "GPT Image 2.6 ad", "ChatGPT Image ad", "Image 2 ad creative", "make a static image ad with GPT", or anchors on a need for typography-heavy / dense-text / UI-mimicry ad creatives (chat threads, comparison tables, fake search results, iOS dialogs, Slack snapshots, ChatGPT-conversation ads, Apple Notes lists). Also for image ads with no model named ("three image ads from this photo") and for the page of image ad templates. Also when one thing has to change in a finished picture: a word, the background, something taken out. Does NOT trigger on Nano Banana cues — use nano-banana-image-ad for those.
 ---

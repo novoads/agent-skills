@@ -43,8 +43,8 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 ## Hard rules — never relax
 
 1. **Model is `gpt-image-2.6-sunburst`.** The script refuses any other value. OpenAI switches `gpt-image-2`, the model this skill used before version 1.13.0, off on February 10, 2027: when the user asks for it by name, draw on this one and say so in one line. If the user asks for Nano Banana, point them at `nano-banana-image-ad`.
-2. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (override with `--allow-chrome` only when the ad's concept *requires* chrome — rare).
-3. **Edge-safe + glyph-safety suffixes always on** unless `--no-safe-zone` is explicit. They fix real failures; don't remove silently.
+2. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (override with `--allow-chrome` only when the ad's concept *requires* chrome, which is rare, or on an edit: Phase 5b).
+3. **Edge-safe + glyph-safety suffixes always on** unless `--no-safe-zone` is explicit (an edit: Phase 5b). They fix real failures; don't remove silently.
 4. **Max 4 reference images.** `referenceAssetIds` caps at 4 on `gpt-image-2.6-sunburst` (`nano-banana-pro` takes up to 14 — spec 2.7.0). The script enforces it.
 5. **Every brand mark that appears in the frame is passed as a reference asset.** Not a tip — a rule. (The one exception: a library template or finish whose **Reference image:** line says none, T8, its sticky notes finish and T13's comic finish, is sent with no reference and no `--pin-block`; its brand is only a hand-written name.) This model invents brand-shaped content on any surface the prompt leaves unspecified, and it states it as fact. Measured on `gpt-image-2` over a 34-template run on one real product (2026-08-04): the label was faithful in **all 34** because a reference pinned it, while unpinned marks failed three ways — a billboard invented a *back-of-can view* carrying "OUR WATER IS SOURCED FROM THE AUSTRIAN ALPS…" with an icon row and a barcode, a prop thermos rendered a **Hydro Flask logo**, and a publication wordmark drifted. So: pin the product, pin the logo, pin any third-party mark the concept needs; and for product surfaces the ad does **not** show, say so — *"front label only; do NOT render the back of the can, no invented label copy, no ingredient text, no sourcing statement, no barcode."* One retry with that wording cured the fabricated claim completely. Unpinned means invented. **Pass it as `--pin-block "<one-line product description>"`** rather than writing the clause by hand: the script wraps the shared library's standard 346-character guard around your description, counts it against this model's prompt cap (32,000 characters, deployed spec 3.61.30, read 2026-12-31), and refuses pre-network naming the pin block's share if it does not fit. Hand-written pin blocks ran ~700 characters and used to be the single largest cause of a refused prompt, back when the cap was 4,000 on every model. At 32,000 a hand-written block no longer overflows anything, and the reason to pass `--pin-block` is that the standard guard is the wording that was measured to work.
 6. **No Meta upload from this skill.** Image generation only. Hand off via filesystem paths.
@@ -94,8 +94,9 @@ No template in the shared library needs them.
 **Two siblings are worth knowing.** `gpt-image-2.6-flare` is the fast one of this pair, at the same
 price; this one, Sunburst, is slower and built to hold fine detail: label text, small legal copy, a
 wordmark, a spec table. `gpt-image-2.5-sunburst` is the one to name when the render has to come back
-larger than 2.6's 1088 x 1920 at `9:16` (2.5 goes up to 2160 x 3840 at `high`; read `width` and
-`height` on the response). Everything in this skill carries over to both unaltered: the same six
+larger: at `medium` it draws a square at 2048 x 2048, where 2.6 draws 1024 x 1024 at every `quality`, and
+at `high` a `9:16` at up to 2160 x 3840, where 2.6 stays at 1088 x 1920 (`4:5` is 1024 x 1280 on both;
+read `width` and `height` on the response). Everything in this skill carries over to both unaltered: the same six
 aspect ratios, the same **cap of 4 `referenceAssetIds`**, the same 32,000-character prompt
 ceiling and the same `sourceAssetId` edit arm, so the change is the `model` value and nothing
 else in the body. `generate_image.py` refuses any value but its own, so either one is a direct
@@ -211,12 +212,13 @@ never an estimate. Observability only, never a pricing source.
 
 ### Phase 5b: For an edit run
 
-Same seven phases; four differences, all of them consequences of editing rather than drawing.
+Same seven phases; five differences, all of them consequences of editing rather than drawing.
 
 ```bash
 ./skills/chatgpt-image-ad/scripts/generate_image.py \
   --prompt "Remove the sticker on the bottle. Change nothing else." \
   --source-image ./generated/T36-....png \
+  --allow-chrome --no-safe-zone \
   --out ./generated \
   --env-file .env
 ```
@@ -224,6 +226,9 @@ Same seven phases; four differences, all of them consequences of editing rather 
 1. **No `--aspect-ratio`.** The script refuses the pair locally, before spending, for the
    same reason the API does. Use `--source-asset-id` instead of `--source-image` when the
    image is already uploaded — re-uploading the same bytes mints a second asset.
+   The picture comes back at this model's size for its shape, 1024 x 1024 for a square and
+   1088 x 1920 at `9:16`, even when the source is larger. When it is, say so before the yes,
+   and offer the same edit on `gpt-image-2.5-sunburst` as a direct call.
 2. **The prompt names the CHANGE and pins everything else.** "Remove the sticker" leaves the
    rest of the frame unspecified, and unspecified is what this model reinvents. Say what
    must not move: *"Change nothing else. Keep the label, the wordmark, the lighting and the
@@ -235,6 +240,8 @@ Same seven phases; four differences, all of them consequences of editing rather 
 4. **Phase 6 QA is unchanged and still mandatory.** An edit is a fresh render, not a patch:
    nothing carries over pixel-for-pixel, so the whole frame is in scope for QA, not only
    the region you asked about. Compare against the source side by side.
+5. **`--allow-chrome --no-safe-zone`.** Those two guards are for a new picture. On an edit they can
+   take out or move parts nobody asked to change. The guard for clean letters stays on by itself.
 
 Cost is a normal image: an edit is one image, charged once, priced by `POST /v1/estimates`
 like any other. Confirm it in Phase 4 the same way.

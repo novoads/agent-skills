@@ -17,6 +17,5 @@
 // this skill's anchor and the catch-all has no multi-reference craft.
 {"intent":"build a Meta image ad out of these three reference photos","expected_skill":"nano-banana-image-ad","ambiguous_with":["novoads-api"]}
 // Near-misses: photography work that sits either side of a generated still.
-{"intent":"retouch this product photo, the label is crooked","expected_skill":null}
 {"intent":"book a photographer for a half day lifestyle shoot","expected_skill":null}
 {"intent":"colour grade our existing product photography to match the brand","expected_skill":null}

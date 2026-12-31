@@ -216,11 +216,13 @@ prompt from the 40-template library and the skills here, with the product photo 
 
 The user's first sentence usually tells you which way to branch.
 
-**Step 1: Are they generating from scratch, or cloning an existing ad image?**
+**Step 1: Are they generating from scratch, cloning an existing ad image, or changing a finished picture?**
 
 - **Generating** → one of the two generator skills.
 - **Cloning** (they shared an ad image and want it as a reusable prompt) → the single
   `clone-image-ad` skill (it asks which model to validate against at Phase 1).
+- **Changing one thing in a finished picture** (a word, the background, something taken out) →
+  `chatgpt-image-ad`, its Phase 5b.
 
 **Step 2: Pick the model. This step is internal.**
 

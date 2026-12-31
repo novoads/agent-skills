@@ -10,6 +10,7 @@
 // An edit of a finished picture, which only the GPT models take. It names no model and no style, so the
 // main skill may claim it; its table sends it here.
 {"intent":"the headline on this finished ad has a typo, correct just that word","expected_skill":"chatgpt-image-ad","ambiguous_with":["novoads-api"]}
+{"intent":"retouch this product photo, the label is crooked","expected_skill":"chatgpt-image-ad","ambiguous_with":["novoads-api"]}
 // Indirect: names no model and no style, but the whole creative is a UI.
 {"intent":"an ad that looks like a screenshot of my notes app to do list","expected_skill":"chatgpt-image-ad"}
 // Both anchors in one sentence — a table is type, a bottle is a photo. Type wins:

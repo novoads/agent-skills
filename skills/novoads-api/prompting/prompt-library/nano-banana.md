@@ -34,7 +34,7 @@ The image models this page routes between, all on the same endpoint (the three S
 |---|---|
 | `gpt-image-2.6-sunburst` (the API default since deployed spec 2.58.0) | Typography, dense small text, UI mimicry, and the one to name when labels and fine detail have to come back exact. The newest; slower than Flare. |
 | `gpt-image-2.6-flare` | The same grid and the same price as 2.6 Sunburst, faster. The everyday choice in the GPT family. |
-| `gpt-image-2.5-sunburst` | The 2.5 Sunburst, still offered, at 2.6's price. It can come back larger than 2.6 (up to 2160 x 3840 at `9:16` at `high`, where 2.6 is 1088 x 1920 at every `quality`): name it when the size matters, and read `width` and `height` on the response. |
+| `gpt-image-2.5-sunburst` | The 2.5 Sunburst, still offered, at 2.6's price. It can come back larger than 2.6 (a square at 2048 x 2048 at `medium`, up to 2160 x 3840 at `9:16` at `high`, where 2.6 is 1024 x 1024 and 1088 x 1920 at every `quality`): name it when the size matters, and read `width` and `height` on the response. |
 | `gpt-image-2.5-flare` | The 2.5 Flare, still offered, at the same price. |
 | `gpt-image-2` | The original GPT model. OpenAI switches it off on February 10, 2027: name `gpt-image-2.6-sunburst` in its place. Same six ratios, same reference cap, same prompt ceiling as the four above; its own price at `high`. |
 | `nano-banana-pro` | Photoreal humans, material realism, multi-reference blending, character continuity. |

@@ -12,6 +12,8 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+## v1.13.0 — 2026-12-31
+
 ### Changed
 
 **The picture skills draw on GPT Image 2.6 (`gpt-image-2.6-sunburst`).** OpenAI switches `gpt-image-2`

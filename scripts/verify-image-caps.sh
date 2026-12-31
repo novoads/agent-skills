@@ -38,7 +38,7 @@ BASE="${NOVOADS_BASE_URL:-https://api.novoads.ai}"
 
 # The one expected table, `model=refs:promptchars`. Scripts and docs are checked
 # AGAINST this; this is checked against the live spec. Update it only from verified
-# spec output. Last verified: deployed spec 2.59.0 on 2026-11-07.
+# spec output. Last verified: deployed spec 3.61.30 on 2026-12-31.
 #
 # The two GPT Image 2.5 ids joined in 2.25.0 and are audited by section 1 only:
 # section 2 runs the pack's own generators, and those lock the model they render
@@ -46,11 +46,13 @@ BASE="${NOVOADS_BASE_URL:-https://api.novoads.ai}"
 # here will send. Section 1 is the half that matters for them anyway, because the
 # claim this repo makes about them is a DOCUMENTED cap and that is what drifts.
 #
-# The two GPT Image 2.6 ids joined in 2.57.0, on deployments that offer them,
-# and are section-1 only for the same reason (read off deployed spec 2.59.0 on
-# 2026-11-07: 4 references, 32,000 prompt characters each). On a deployment
-# that does not offer them they are absent from the spec, and section 1 reports
-# them as drift.
+# The two GPT Image 2.6 ids joined in 2.57.0, on deployments that offer them
+# (read off deployed spec 2.59.0 on 2026-11-07: 4 references, 32,000 prompt
+# characters each). Sunburst is what the pack's scripts send since 1.13.0, so
+# section 2 runs it too. Flare is section-1 only, and so is gpt-image-2, which
+# they sent before and which OpenAI switches off on February 10, 2027. On a
+# deployment that does not offer the 2.6 ids they are absent from the spec, and
+# section 1 reports them as drift.
 #
 # The two Seedream 5 ids join in API 2.39.0 and are section-1 only for the same
 # reason. Their caps (10 references each; 2,995 prompt characters on lite and
@@ -159,7 +161,7 @@ check_script() { # <script> <cap> [extra args...]
 check_script "skills/chatgpt-image-ad/scripts/generate_image.py" 4
 check_script "skills/nano-banana-image-ad/scripts/generate_image.py" 14
 check_script "skills/nano-banana-image-ad/scripts/generate_image.py" 14 --model nano-banana-3
-check_script "skills/clone-image-ad/scripts/validate_image.py" 4 --model gpt-image-2
+check_script "skills/clone-image-ad/scripts/validate_image.py" 4 --model gpt-image-2.6-sunburst
 check_script "skills/clone-image-ad/scripts/validate_image.py" 14 --model nano-banana-pro
 
 # A retired id is refused by name in the validator, the one script here that takes
@@ -245,7 +247,7 @@ check_prompt_cap() { # <script> <cap> [extra args...]
 check_prompt_cap "skills/chatgpt-image-ad/scripts/generate_image.py" 32000
 check_prompt_cap "skills/nano-banana-image-ad/scripts/generate_image.py" 50000
 check_prompt_cap "skills/nano-banana-image-ad/scripts/generate_image.py" 50000 --model nano-banana-3
-check_prompt_cap "skills/clone-image-ad/scripts/validate_image.py" 32000 --model gpt-image-2
+check_prompt_cap "skills/clone-image-ad/scripts/validate_image.py" 32000 --model gpt-image-2.6-sunburst
 check_prompt_cap "skills/clone-image-ad/scripts/validate_image.py" 50000 --model nano-banana-pro
 
 # ── 3. docs carry no resurrected universal-cap claim ─────────────────────────

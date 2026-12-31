@@ -18,7 +18,7 @@ E=(--env-file /nonexistent/.env)
 for p in "Placeholder Name in bold" "a card reading Lorem ipsum dolor" \
          "the wordmark {brand.name} at the top" "a name reading Your Name Here" \
          "a link to example.com" "text reading TBD"; do
-  out=$($V --prompt "$p" --model gpt-image-2 --aspect-ratio 1:1 "${E[@]}" 2>&1); rc=$?
+  out=$($V --prompt "$p" --model gpt-image-2.6-sunburst --aspect-ratio 1:1 "${E[@]}" 2>&1); rc=$?
   case "$out" in *placeholder*|*Placeholder*) ok "P" "refused: ${p:0:34}" ;;
     *) bad "P" "NOT refused: ${p:0:34} (rc=$rc)" ;; esac
 done
@@ -45,7 +45,7 @@ for p in "the subline reads agency.com - partner" \
          "the mark sits inside a [BRAND_MARK] block" \
          "a card reading xxxx" \
          "two grey skeleton bars under the name"; do
-  out=$($V --prompt "$p" --model gpt-image-2 --aspect-ratio 1:1 "${E[@]}" 2>&1); rc=$?
+  out=$($V --prompt "$p" --model gpt-image-2.6-sunburst --aspect-ratio 1:1 "${E[@]}" 2>&1); rc=$?
   case "$out" in *placeholder*|*Placeholder*) ok "S" "refused: ${p:0:38}" ;;
     *) bad "S" "NOT refused: ${p:0:38} (rc=$rc)" ;; esac
 done
@@ -56,7 +56,7 @@ done
 # started blocking the thing it exists to require.
 while IFS= read -r p; do
   [ -n "$p" ] || continue
-  out=$($V --prompt "$p" --model gpt-image-2 --aspect-ratio 1:1 "${E[@]}" 2>&1)
+  out=$($V --prompt "$p" --model gpt-image-2.6-sunburst --aspect-ratio 1:1 "${E[@]}" 2>&1)
   case "$out" in *placeholder*) bad "C" "wrongly refused: ${p:0:38}" ;;
     *) ok "C" "passes: ${p:0:38}" ;; esac
 done <<'CLEAN'

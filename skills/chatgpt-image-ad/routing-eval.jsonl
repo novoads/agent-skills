@@ -6,6 +6,7 @@
 {"intent":"a fake search results page with us sitting at the top","expected_skill":"chatgpt-image-ad"}
 {"intent":"mostly type: a big pull quote and a three column comparison against the competition","expected_skill":"chatgpt-image-ad"}
 {"intent":"render this one with gpt-image-2","expected_skill":"chatgpt-image-ad"}
+{"intent":"same picture but draw it on gpt image 2.6 this time","expected_skill":"chatgpt-image-ad"}
 // Indirect: names no model and no style, but the whole creative is a UI.
 {"intent":"an ad that looks like a screenshot of my notes app to do list","expected_skill":"chatgpt-image-ad"}
 // Both anchors in one sentence — a table is type, a bottle is a photo. Type wins:

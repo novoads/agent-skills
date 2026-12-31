@@ -12,6 +12,18 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Changed
+
+**The picture skills draw on GPT Image 2.6 (`gpt-image-2.6-sunburst`).** OpenAI switches `gpt-image-2`
+off on February 10, 2027. `chatgpt-image-ad`, `clone-image-ad`, `pixar-ad`, and the text-heavy ads and
+character sheets of `novoads-api` asked for it by name; now they ask for 2.6. The request is the same:
+six shapes, four reference pictures, the same prompt length, and a finished picture changed with words.
+The price is the same, and lower at `high`.
+
+A script that is given `--model gpt-image-2` stops before it uploads anything and says which model to use.
+The template library keeps the notes that were written on the older model and says how to read them:
+two finishes were tested on 2.6 directly, the rest were not run again.
+
 ## v1.12.0 — 2026-12-29
 
 ### Added

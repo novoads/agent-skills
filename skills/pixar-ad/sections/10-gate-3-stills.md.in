@@ -35,7 +35,7 @@ One still call in full. Every other call in this file is the same shape, with a 
 curl -sS -X POST https://api.novoads.ai/v1/images \
   -H "Authorization: Bearer $NOVOADS_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"gpt-image-2","idempotencyKey":"<a new uuid per picture>","prompt":"<style lock + beat 1 + negatives>",
+  -d '{"model":"gpt-image-2.6-sunburst","idempotencyKey":"<a new uuid per picture>","prompt":"<style lock + beat 1 + negatives>",
        "aspectRatio":"9:16","referenceAssetIds":["<castSheet>","<product>"]}'
 ```
 
@@ -60,7 +60,7 @@ still as it lands if you want the files locally — a slow board review will
 outlive the URLs.
 
 **Chain each still on the previous one, not just on the cast sheet.** That is
-what carries the location, the light and the wardrobe forward. `gpt-image-2`
+what carries the location, the light and the wardrobe forward. `gpt-image-2.6-sunburst`
 takes up to 4 reference images, so cast sheet plus previous still plus the
 product leaves room for one more; use it for the product when the product is in
 frame. That cap is per model and the bodies are strict, so a fifth reference is

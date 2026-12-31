@@ -4,12 +4,12 @@
 
 **Model:** `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3 (the same request; then the estimate and all ten calls name it, so the sheet is drawn by one model). There is no `nano-banana-2` and no Pro/standard choice to make. **This is the default character-sheet workflow** — start here for pure photoreal AI-influencer use.
 
-**See also:** [character-sheet-gpt-image-2.md](character-sheet-gpt-image-2.md) — the same workflow on **ChatGPT Image 2** (`gpt-image-2`). Stylized-photoreal aesthetic and a narrower aspect-ratio grid; pick that one for editorial / stylized brand looks or A/B comparison runs.
+**See also:** [character-sheet-gpt-image-2.md](character-sheet-gpt-image-2.md) — the same workflow on **ChatGPT Image** (GPT Image 2.6, `gpt-image-2.6-sunburst`). Stylized-photoreal aesthetic and a narrower aspect-ratio grid; pick that one for editorial / stylized brand looks or A/B comparison runs.
 
 ## The reference budget — read this first
 
 A generation may cite up to **14 `referenceAssetIds`** on `nano-banana-pro` (spec 2.7.0 —
-`gpt-image-2` caps at 4). The budget is generous; the discipline below still
+the GPT Image models cap at 4). The budget is generous; the discipline below still
 shapes this whole workflow, because more references dilute the hero.
 
 What makes it workable: `POST /v1/uploads` returns an **`assetId` you can reuse across calls**.

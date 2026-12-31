@@ -200,7 +200,7 @@ H="Authorization: Bearer $NOVOADS_API_KEY"
 J='Content-Type: application/json'
 
 curl -sS -X POST $E -H "$H" -H "$J" \
-  -d '{"kind":"image","model":"gpt-image-2","prompt":"<a beat still prompt>"}'
+  -d '{"kind":"image","model":"gpt-image-2.6-sunburst","prompt":"<a beat still prompt>"}'
 curl -sS -X POST $E -H "$H" -H "$J" \
   -d '{"kind":"video","model":"seedance-2.0","durationSeconds":5,"prompt":"<a beat prompt>"}'
 for B in '{"kind":"voiceover","script":"<the longest VO line>"}' '{"kind":"music"}' \
@@ -287,7 +287,7 @@ and it is cheaper to argue with than any render.
 
 ### Cast sheet — one image, referenced by every still
 
-`POST /v1/images` on `gpt-image-2`, `aspectRatio: "1:1"`, the product photo in
+`POST /v1/images` on `gpt-image-2.6-sunburst`, `aspectRatio: "1:1"`, the product photo in
 `referenceAssetIds`. On one canvas: the lead in three emotional states readable
 in the eyes, any secondary character, the product in 2 to 3 views, and a scale
 line-up at true relative size. The call usually answers with the board; one still going after about 105 seconds answers `status: "running"` with no images (API 2.39.0): poll `GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there, never resubmit, because a resubmit is a second charge.
@@ -456,7 +456,7 @@ One still call in full. Every other call in this file is the same shape, with a 
 curl -sS -X POST https://api.novoads.ai/v1/images \
   -H "Authorization: Bearer $NOVOADS_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"gpt-image-2","idempotencyKey":"<a new uuid per picture>","prompt":"<style lock + beat 1 + negatives>",
+  -d '{"model":"gpt-image-2.6-sunburst","idempotencyKey":"<a new uuid per picture>","prompt":"<style lock + beat 1 + negatives>",
        "aspectRatio":"9:16","referenceAssetIds":["<castSheet>","<product>"]}'
 ```
 
@@ -481,7 +481,7 @@ still as it lands if you want the files locally — a slow board review will
 outlive the URLs.
 
 **Chain each still on the previous one, not just on the cast sheet.** That is
-what carries the location, the light and the wardrobe forward. `gpt-image-2`
+what carries the location, the light and the wardrobe forward. `gpt-image-2.6-sunburst`
 takes up to 4 reference images, so cast sheet plus previous still plus the
 product leaves room for one more; use it for the product when the product is in
 frame. That cap is per model and the bodies are strict, so a fifth reference is
@@ -957,7 +957,7 @@ POST /v1/estimates    { kind: "image" | "video" | "voiceover" | "music" | "trans
                           warnings? }   Strict per arm. `warnings` is advice and
                         refuses nothing; this is the ONLY endpoint that returns it.
 
-POST /v1/images       { model: "gpt-image-2", prompt, aspectRatio: "1:1" | "9:16",
+POST /v1/images       { model: "gpt-image-2.6-sunburst", prompt, aspectRatio: "1:1" | "9:16",
                         referenceAssetIds: [castSheet, previousStill, product?], idempotencyKey }
                       → 200 { jobId, images: [{ url, expiresInSeconds, assetId }] }
                         the finished image is in the response (or `running`: poll the job), and

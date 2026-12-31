@@ -4,7 +4,7 @@ This guide is the shared brain for the **`clone-image-ad`** skill — taking an 
 
 The workflow is **model-agnostic through Phase 6**. The model choice happens in Phase 1: the skill asks the user (or auto-detects from the reference's typography-vs-photo balance) which of the two models the validator takes to validate against:
 
-- **`gpt-image-2`** — typography / UI-mimicry templates
+- **`gpt-image-2.6-sunburst`** — typography / UI-mimicry templates
 - **`nano-banana-pro`** — photoreal / lifestyle / multi-reference templates
 
 `reve-2.1`, the third opinion this list used to carry, was retired in API 2.48.0 and is refused
@@ -37,7 +37,7 @@ For the shared library, see:
 
 6. **Save to the user's library, do not silently overwrite.** Default save target is the shared library at `shared/skills/image-ad-prompting/prompting/prompt-library.md`. If the target template name (e.g., `T40 — Lifestyle hero`) collides with an existing entry, ask the user before overwriting.
 
-7. **Document model notes for more than one model when you can.** Even if the user only cares about one right now, the library entry's value is portability — a `gpt-image-2: clean / nano-banana-pro: weak on small text` note saves future you from picking the wrong model.
+7. **Document model notes for more than one model when you can.** Even if the user only cares about one right now, the library entry's value is portability — a `gpt-image-2.6-sunburst: clean / nano-banana-pro: weak on small text` note saves future you from picking the wrong model.
 
 8. **Price the whole run up front, once.** A clone is not one generation. Phase 4, up to four Phase 5 iterations, Phase 7 (three pictures in ads mode, one in template mode) and an optional Phase 8 cross-check make **4 to 9 charged pictures in ads mode and 2 to 7 in template mode**, and every one of them is billed. Show the user a total from live estimates before Phase 4 and get one explicit yes — do not ask picture by picture, and do not discover the cost at the end.
 
@@ -60,7 +60,7 @@ Multiply by the number of pictures the run may need and present that as a **rang
 Phase 4 + Phase 7 (4 pictures in ads mode, 2 in template mode), the ceiling is Phase 4 + four
 iterations + Phase 7 + Phase 8 (9 and 7).
 Say which model each leg prices at: the two models price on different schedules, so a
-cross-model Phase 8 on `nano-banana-pro` is not priced by an estimate made for `gpt-image-2`.
+cross-model Phase 8 on `nano-banana-pro` is not priced by an estimate made for `gpt-image-2.6-sunburst`.
 
 A **batch** (several references in one conversation) prices once, up front: the estimate
 validates the prompt it is given, so run one estimate (it charges nothing) per distinct final prompt, present
@@ -104,7 +104,7 @@ expensive as anywhere else in the ecosystem.
 
 1. The reference image path resolves to an existing file. If not, stop and ask.
 2. `.env` has `NOVOADS_API_KEY`; `./scripts/check-novoads-env.sh` prints OK.
-3. **Pick the model.** Ask the user "validate against gpt-image-2 or nano-banana-pro?" or auto-detect from the reference (typography-heavy → `gpt-image-2`; photoreal / handheld / multi-ref → `nano-banana-pro`). Do not offer `reve-2.1`: it was retired in API 2.48.0, and the validator refuses it by name.
+3. **Pick the model.** Ask the user "validate against gpt-image-2.6-sunburst or nano-banana-pro?" or auto-detect from the reference (typography-heavy → `gpt-image-2.6-sunburst`; photoreal / handheld / multi-ref → `nano-banana-pro`). Do not offer `reve-2.1` (retired in API 2.48.0) or `gpt-image-2` (OpenAI switches it off on February 10, 2027): the validator refuses both by name.
 4. Locate this skill's validator: `skills/clone-image-ad/scripts/validate_image.py`. It takes `--model` and applies that model's own aspect-ratio grid.
 5. Read the save target (the shared library). If the file exists, read its current entries to know what tags are taken. If not, plan to create it.
 
@@ -113,12 +113,12 @@ expensive as anywhere else in the ecosystem.
 This is the most important phase. Read the reference image and describe what you see, structurally separating brand-specific content from format/structure. Document each of these:
 
 - **Aspect ratio.** Measure or estimate (W:H). Map to the nearest ratio the chosen model accepts:
-  - `gpt-image-2`: `1:1` `2:3` `4:5` `9:16` `16:9` `21:9`
+  - `gpt-image-2.6-sunburst`: `1:1` `2:3` `4:5` `9:16` `16:9` `21:9`
   - `nano-banana-pro`: those six plus `3:2` `3:4` `4:3` `5:4`
 
   If the original's ratio exists on one model and not another, say so in the template's
   `Aspect ratio:` field — it is a real routing constraint, not a footnote. A `1.91:1` ad maps
-  to `16:9` and post-crops; a `4:3` ad is native on `nano-banana-pro` and needs a mapping on `gpt-image-2`.
+  to `16:9` and post-crops; a `4:3` ad is native on `nano-banana-pro` and needs a mapping on `gpt-image-2.6-sunburst`.
 - **Format type.** What this ad pretends to be: editorial article, product flatlay, comparison table, fake search results, story composite, native UI mimic, etc.
 - **Layout structure.** Header / hero / footer / grid — how regions are arranged.
 - **Typography.** Family (geometric sans, condensed sans, serif, handwritten marker, monospace), weight, hierarchy. Do NOT name specific fonts unless they're iconic and necessary; instead describe the *feel*.
@@ -151,10 +151,10 @@ the three always-on safety suffixes consume 1,575 characters of it before your f
 
 | `--model` | prompt ceiling | your v1 budget on default flags |
 |---|---|---|
-| `gpt-image-2` | 32,000 | 30,425 |
+| `gpt-image-2.6-sunburst` | 32,000 | 30,425 |
 | `nano-banana-pro` | 50,000 | 48,425 |
 
-Deployed spec 2.16.0, verified 2026-08-08. On both, be as exhaustive as Phase 2 asks and do not
+Deployed spec 3.61.30, read 2026-12-31. On both, be as exhaustive as Phase 2 asks and do not
 budget at all: a faithful six-panel clone wants roughly 3,000 characters, which is a tenth of
 the room. (The one model where that clone overflowed, `reve-2.1` at 4,000, was retired in API
 2.48.0.) If a prompt ever does overflow, the validator checks the assembled prompt locally,
@@ -171,7 +171,7 @@ Fire one generation with the original as a reference and the matched aspect rati
 
 ```bash
 ./skills/clone-image-ad/scripts/validate_image.py \
-  --model <gpt-image-2|nano-banana-pro> \
+  --model <gpt-image-2.6-sunburst|nano-banana-pro> \
   --prompt "$(cat prompts/<tag>-v1.txt)" \
   --aspect-ratio <matched_ratio> \
   --image-ref <reference_path> \
@@ -187,8 +187,8 @@ a top-level `prompts/` of its own — correct instinct, untracked directory, a d
 explain.) The call blocks for the render, typically 60–90 seconds. A render still going after about 105 seconds answers `status: "running"` with no images instead (API 2.39.0): poll `GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there, with `images[]` on a job of several. Never resubmit it; that job is already paid. Read the generated
 image when it returns.
 
-The reference cap is per model — 4 on `gpt-image-2`, 14 on `nano-banana-pro`
-(verified against spec 2.7.0, 2026-08-04). For Phase 4 you normally pass exactly one: the
+The reference cap is per model — 4 on `gpt-image-2.6-sunburst`, 14 on `nano-banana-pro`
+(deployed spec 3.61.30, read 2026-12-31). For Phase 4 you normally pass exactly one: the
 original ad.
 
 ### Phase 5: Compare and iterate
@@ -249,12 +249,12 @@ Pick a different brand and substitute test values into every placeholder. Genera
 If the test fails, the structure breaks under different brand assumptions — return to Phase 6 and refine the placeholder set. Often the fix is a placeholder that was missed (e.g. you hardcoded a font feel that's specific to one brand).
 
 **The second way to run this phase: edit the source instead of re-describing it.** `POST /v1/images`
-takes `sourceAssetId` (the GPT models; the validator sends `gpt-image-2`) — pass the ORIGINAL ad and a prompt that names only what
+takes `sourceAssetId` (the GPT models; the validator sends `gpt-image-2.6-sunburst`) — pass the ORIGINAL ad and a prompt that names only what
 changes, and the model repaints those zones while leaving the rest of the frame alone. That is
 exactly what Phase 7 is trying to prove, so it is the better instrument here:
 
 ```bash
-./skills/clone-image-ad/scripts/validate_image.py --model gpt-image-2 \
+./skills/clone-image-ad/scripts/validate_image.py --model gpt-image-2.6-sunburst \
   --prompt "$(cat prompts/<tag>-swap.txt)" --source-image original-ad.jpg \
   --out iterations/clone-<date>/T40/test-fill --env-file .env
 ```
@@ -283,20 +283,20 @@ before spending.
 
 ### Phase 8: Cross-model validation (optional but recommended)
 
-Run the same template through the other model (`nano-banana-pro` if `gpt-image-2` drew it,
-`gpt-image-2` if `nano-banana-pro` did) and note the deltas in the `Model notes` block:
+Run the same template through the other model (`nano-banana-pro` if `gpt-image-2.6-sunburst` drew it,
+`gpt-image-2.6-sunburst` if `nano-banana-pro` did) and note the deltas in the `Model notes` block:
 
 ```markdown
 **Model notes:**
-- **gpt-image-2:** {what works, what struggles, e.g. "clean — strong on the table text"}
-- **nano-banana-pro:** {e.g. "table text blurs at small row height — keep rows to 4 max, or use gpt-image-2"}
+- **gpt-image-2.6-sunburst:** {what works, what struggles, e.g. "clean — strong on the table text"}
+- **nano-banana-pro:** {e.g. "table text blurs at small row height — keep rows to 4 max, or use GPT Image"}
 ```
 
 Only the model you actually ran gets a claim. For the rest, say so:
 
 ```markdown
 **Model notes:**
-- **gpt-image-2:** validated clean (see iteration path)
+- **gpt-image-2.6-sunburst:** validated clean (see iteration path)
 - **nano-banana-pro:** untested — validate before using on that model
 ```
 

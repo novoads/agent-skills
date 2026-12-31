@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
 Generate one or more standalone Meta ad creatives via Novoads' POST /v1/images
-with ChatGPT Image 2 (gpt-image-2).
+with ChatGPT Image (GPT Image 2.6, gpt-image-2.6-sunburst).
 
-Brand contract: this script REFUSES to use any model other than `gpt-image-2`. The
-sibling `nano-banana-image-ad/scripts/generate_image.py` handles Nano Banana Pro.
+Brand contract: this script REFUSES to use any model other than
+`gpt-image-2.6-sunburst`. The sibling
+`nano-banana-image-ad/scripts/generate_image.py` handles Nano Banana Pro.
 
 COST: every picture is charged. Price it with POST /v1/estimates and get the user's yes
 BEFORE running this.
@@ -47,24 +48,27 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE_URL_DEFAULT = "https://api.novoads.ai"  # host only; this script appends /v1/...
-# gpt-image-2's own aspect-ratio grid. Nano Banana Pro accepts four more
+# This model's own aspect-ratio grid. Nano Banana Pro accepts four more
 # (3:2, 3:4, 4:3, 5:4) — this model does not, and the request schema is strict.
 ALLOWED_RATIOS = {"1:1", "4:5", "2:3", "9:16", "16:9", "21:9"}
-LOCKED_MODEL = "gpt-image-2"
+LOCKED_MODEL = "gpt-image-2.6-sunburst"
+# What this skill used before 1.13.0. OpenAI switches it off on February 10, 2027, so a run that
+# still names it is told which model to use, before anything is uploaded or charged.
+ENDED_MODEL = "gpt-image-2"
 # This model's two caps, both PER MODEL and neither uniform across the set. Read off
-# the live per-model request schemas at /v1/openapi.json and verified against deployed
-# spec 2.16.0 on 2026-08-08. The whole table, which ./scripts/verify-image-caps.sh
+# the live per-model request schemas at /v1/openapi.json, last at deployed spec 3.61.30
+# on 2026-12-31. The whole table, which ./scripts/verify-image-caps.sh
 # re-checks against the live spec for all three scripts at once:
 #
 #   model             referenceAssetIds   prompt chars
-#   gpt-image-2                       4         32,000
+#   gpt-image-2.6-sunburst            4         32,000
 #   nano-banana-pro                  14         50,000
 #
 # 2.16.0 is what ended the single 4,000 budget. The one model that kept it was
 # reve-2.1, retired in API 2.48.0, and the clone-image-ad validator refuses it by name.
 MAX_REFS = 4
 MAX_IMAGES = 4  # numImages enum: 1, 2, 3, 4
-MAX_PROMPT_CHARS = 32000  # gpt-image-2 prompt ceiling; the API 400s above it
+MAX_PROMPT_CHARS = 32000  # this model's prompt ceiling; the API 400s above it
 MIN_DIMENSION = 1024
 # The render happens inside the POST, typically 60-90s. Leave generous headroom.
 GENERATE_TIMEOUT_S = 300
@@ -666,7 +670,7 @@ def generate(
 
 def main() -> int:
     p = argparse.ArgumentParser(
-        description="Generate gpt-image-2 image(s) via Novoads. Brand contract: gpt-image-2 only.",
+        description=f"Generate {LOCKED_MODEL} image(s) via Novoads. Brand contract: {LOCKED_MODEL} only.",
     )
     p.add_argument("--prompt", required=True, help="Image prompt (post-rewrite).")
     p.add_argument(
@@ -787,10 +791,17 @@ def main() -> int:
     )
     args = p.parse_args()
 
+    if args.model == ENDED_MODEL:
+        log(
+            f"error: OpenAI switches {ENDED_MODEL} off on February 10, 2027, and this skill draws on "
+            f"{LOCKED_MODEL} instead. Run it again without --model."
+        )
+        return 2
+
     if args.model != LOCKED_MODEL:
         log(
             f"error: brand contract violation — model must be '{LOCKED_MODEL}', got '{args.model}'. "
-            f"This skill is locked to ChatGPT Image 2. For Nano Banana Pro or Nano Banana 3, use "
+            f"This skill is locked to GPT Image 2.6. For Nano Banana Pro or Nano Banana 3, use "
             f"the nano-banana-image-ad skill instead."
         )
         return 2

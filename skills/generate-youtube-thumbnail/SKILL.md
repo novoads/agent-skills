@@ -78,9 +78,10 @@ Two facts still shape how you spend them:
 1. **An `assetId` can be reused across calls.** Upload once and cite it on every call that needs it.
    Uploading is free and unlimited — only *generations* are charged. So keep a library of
    face angles and brand assets, the files and their ids, and pick from it.
-2. **The other image models are lower.** Each Seedream 5 model takes 10; `gpt-image-2` takes 4, and that 4 is
-   measured, not assumed — a 5-reference body was refused on the same 2026-08-04 probe run. If you
-   route a likeness run to `gpt-image-2`, the 5+ advice does not survive the trip; say so rather
+2. **The other image models are lower.** Each Seedream 5 model takes 10; the GPT Image models take 4, and that 4 is
+   measured, not assumed — a 5-reference body to `gpt-image-2` was refused on the same 2026-08-04 probe
+   run, and the 2.6 models publish the same cap. If you route a likeness run to
+   `gpt-image-2.6-sunburst`, the 5+ advice does not survive the trip; say so rather
    than silently citing four.
 
 **Always use 5+ face references for character work.** With 1-2 the model generalizes to a
@@ -243,7 +244,7 @@ the 422 claim to a user as an API rule.
 
 Not objects, and not file paths — the `assetId` values returned by `POST /v1/uploads`.
 Maximum 14 on `nano-banana-pro` and on `nano-banana-3`, the two models this skill runs on. The other image
-models are lower and the number does not travel: each Seedream 5 model takes 10, `gpt-image-2` takes 4.
+models are lower and the number does not travel: each Seedream 5 model takes 10, the GPT Image models take 4.
 
 ### Chat-pasted images are NOT files
 
@@ -322,7 +323,7 @@ There is no cost table in this file, deliberately. Every price comes from a live
 generated (see step 3). Report the real total from `creditsCharged` when the run finishes.
 
 At the default `quality` (`medium`: this skill names none), `nano-banana-pro` costs more per image
-than `gpt-image-2`. If a batch is exploratory and the
+than `gpt-image-2.6-sunburst`. If a batch is exploratory and the
 concept doesn't depend on photoreal likeness, pricing both is worth the two estimates, which charge nothing.
 
 ## See also

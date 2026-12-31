@@ -51,15 +51,15 @@ its model's cap minus 1,575:
 
 | model | cap | body room | reachable from |
 |---|---|---|---|
-| `gpt-image-2` | 32,000 | 30,425 | `chatgpt-image-ad`, `clone-image-ad` |
+| `gpt-image-2.6-sunburst` | 32,000 | 30,425 | `chatgpt-image-ad`, `clone-image-ad` |
 | `nano-banana-pro` | 50,000 | 48,425 | `nano-banana-image-ad`, `clone-image-ad` |
 
 **Check, two tiers. Automated.** A body over **30,425** fails: templates are
-authored and validated on `gpt-image-2`, so a body no generator can send is a
+authored and validated on GPT Image, so a body no generator can send is a
 broken template. Nothing in the library is within 27,000 characters of that line
 today. A body over the TIGHTEST model's room is tracked instead, against an exact
 baseline. Since the API retired `reve-2.1` (API 2.48.0) the tightest model is
-`gpt-image-2` itself, so that tier is empty, and it stays in the checker for the
+`gpt-image-2.6-sunburst` itself, so that tier is empty, and it stays in the checker for the
 next route that adds a model with less room.
 
 **The baseline is empty.** Until the retirement it held the three templates over the
@@ -89,7 +89,7 @@ way it resolves, the run has already been shaped by a number nobody published.
 
 **Check:** the library header states how many templates have room for the
 standard pin block **on the tightest model, named**, and the checker recomputes it.
-**40 of 40 on `gpt-image-2`** as of 2026-11-07: `gpt-image-2` and `nano-banana-pro`
+**40 of 40 on `gpt-image-2.6-sunburst`**: it and `nano-banana-pro`
 leave over 30,000 characters pinned, so every template clears them. Until it was
 retired (API 2.48.0) the named model was `reve-2.1`, at 23 of 40 as of 2026-08-08.
 Editing any template body past the line moves the number and reddens the check.

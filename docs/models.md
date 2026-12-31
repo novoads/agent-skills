@@ -17,7 +17,7 @@ against it on 2026-12-28 (API 3.54.24).
 | An animated character, or your product held by an actor from our library | Seedance 2.0 | The API puts a product into an actor's hands only on the Seedance family |
 | A cheap first draft of a Seedance ad | Seedance 2.0 Mini | About a fifth of the price of Seedance 2.0, back in 2 to 3 minutes |
 | One take longer than 15 seconds | From January 13, 2027, Muse Video 2 when a person talks in English (to 25 seconds). If not, Seedance 2.5 or 2.6, Kling 4.0 or Magi-2 (to 30 seconds), Kling 4.5 (to 45 seconds, at `1080p` too) or HappyWan (to 45 seconds at `480p`) | The others stop at 15 |
-| A picture ad with a lot of text | ChatGPT Image (GPT Image 2) | Exact letters, and screens and chats that look real |
+| A picture ad with a lot of text | ChatGPT Image (GPT Image 2.6) | Exact letters, and screens and chats that look real |
 | A picture ad with people or a real scene | Nano Banana Pro | Keeps a face and a product the same over several pictures |
 | A finished video made longer, or changed with words | HappyWan | The only one here that does it |
 
@@ -61,10 +61,10 @@ Up to 4 pictures a call on every model.
 
 | Model | Good for | Pictures in | Sizes |
 |---|---|---|---|
-| `gpt-image-2.6-sunburst` | What the API uses when you name none. Slower, exact on small detail and labels | 4 | set by shape |
+| `gpt-image-2.6-sunburst` | Heavy text, screens and chats that look real, small detail and labels. What the skills ask for, and what the API uses when you name none | 4 | set by shape |
 | `gpt-image-2.6-flare` | The fast one, for most pictures | 4 | set by shape |
 | `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare` | The pair before those two | 4 | set by shape |
-| `gpt-image-2` | Heavy text, and screens and chats that look real | 4 | set by shape |
+| `gpt-image-2` | The first one. OpenAI switches it off on February 10, 2027: use `gpt-image-2.6-sunburst` | 4 | set by shape |
 | `nano-banana-pro` | People and products in a real scene | 14 | `1K` `2K` `4K` |
 | `nano-banana-3` | The same request on Google's newer model; the skills use it when you name it | 14 | `1K` `2K` `4K` |
 | `seedream-5.5` | A second opinion | 4 | `1.5K` `2K` |
@@ -87,7 +87,7 @@ Up to 4 pictures a call on every model.
 | Muse Video 2 | [Meta's guide](https://dev.meta.ai/docs/skills/muse-video-2-guide.md), fitted to this API: [muse-video-2](../shared/skills/muse-video-2/prompting/guide.md) |
 | Omni Flash | [Google DeepMind's guide](https://deepmind.google/models/gemini-omni/prompt-guide/), fitted to this API: [gemini-omni-flash](../shared/skills/gemini-omni-flash/prompting/guide.md) |
 | Nano Banana | [Google Cloud's guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana) |
-| GPT Image 2 | OpenAI's image guidance with the limits of the model: [chatgpt-image-ad](../shared/skills/chatgpt-image-ad/prompting/guide.md) |
+| GPT Image 2.6 | OpenAI's image guidance with the limits of the model: [chatgpt-image-ad](../shared/skills/chatgpt-image-ad/prompting/guide.md) |
 
 The five Seedance recipes, each with a worked example:
 [selfie review](../skills/novoads-api/prompting/prompt-library/seedance-2-ugc.md) ·

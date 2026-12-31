@@ -516,7 +516,7 @@ same size — an edit is one image, charged once.
 |---|---|
 | Models | The five GPT models only: `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare` and `gpt-image-2`. The field is ABSENT from the `nano-banana-3`, `nano-banana-pro`, `seedream-5-lite` and `seedream-5-pro` variants, and `.strict()` refuses it there. |
 | `aspectRatio` | **Cannot be combined.** Sending both is `400`, not a silently-ignored field. |
-| Output shape | Tracks the source: the service measures it and renders the closest cell of the model's grid. Portrait never becomes landscape, or the reverse — but the grid has nothing between `1:1` and `16:9`, so a 4:3 source renders `1:1`. |
+| Output shape | Tracks the source: the service measures it and renders the closest cell of the model's grid. Portrait never becomes landscape, or the reverse — but the grid has nothing between `1:1` and `16:9`, so a 4:3 source renders `1:1`. The size is the model's own for that shape (1024 x 1024 for a square on 2.6), even when the source is larger: say so before the yes. |
 | `referenceAssetIds` | Still allowed. The source **counts against the same cap** and is always first. |
 | Source type | Images only. A video assetId is refused by extension before anything is fetched. |
 

@@ -94,9 +94,9 @@ No template in the shared library needs them.
 **Two siblings are worth knowing.** `gpt-image-2.6-flare` is the fast one of this pair, at the same
 price; this one, Sunburst, is slower and built to hold fine detail: label text, small legal copy, a
 wordmark, a spec table. `gpt-image-2.5-sunburst` is the one to name when the render has to come back
-larger: at `medium` it draws a square at 2048 x 2048, where 2.6 draws 1024 x 1024 at every `quality`, and
-at `high` a `9:16` at up to 2160 x 3840, where 2.6 stays at 1088 x 1920 (`4:5` is 1024 x 1280 on both;
-read `width` and `height` on the response). Everything in this skill carries over to both unaltered: the same six
+larger, as `png`: at `medium` it draws a square at 2048 x 2048, and larger still at `high`, where 2.6 draws
+1024 x 1024 at every `quality`; at `high` a `9:16` comes back at up to 2160 x 3840, where 2.6 stays at
+1088 x 1920 (`4:5` is 1024 x 1280 on both; read `width` and `height` on the response). Everything in this skill carries over to both unaltered: the same six
 aspect ratios, the same **cap of 4 `referenceAssetIds`**, the same 32,000-character prompt
 ceiling and the same `sourceAssetId` edit arm, so the change is the `model` value and nothing
 else in the body. `generate_image.py` refuses any value but its own, so either one is a direct
@@ -228,7 +228,8 @@ Same seven phases; five differences, all of them consequences of editing rather 
    image is already uploaded — re-uploading the same bytes mints a second asset.
    The picture comes back at this model's size for its shape, 1024 x 1024 for a square and
    1088 x 1920 at `9:16`, even when the source is larger. When it is, say so before the yes,
-   and offer the same edit on `gpt-image-2.5-sunburst` as a direct call.
+   and offer the same edit on `gpt-image-2.5-sunburst` as a direct call, as `png`. Not for a
+   picture that lands on `4:5`, such as an upright phone photo: it is 1024 x 1280 on both.
 2. **The prompt names the CHANGE and pins everything else.** "Remove the sticker" leaves the
    rest of the frame unspecified, and unspecified is what this model reinvents. Say what
    must not move: *"Change nothing else. Keep the label, the wordmark, the lighting and the
@@ -242,6 +243,8 @@ Same seven phases; five differences, all of them consequences of editing rather 
    the region you asked about. Compare against the source side by side.
 5. **`--allow-chrome --no-safe-zone`.** Those two guards are for a new picture. On an edit they can
    take out or move parts nobody asked to change. The guard for clean letters stays on by itself.
+   It says no emoji inside chat bubbles: when the picture has some there, add "Keep every emoji
+   as it is" to the prompt.
 
 Cost is a normal image: an edit is one image, charged once, priced by `POST /v1/estimates`
 like any other. Confirm it in Phase 4 the same way.

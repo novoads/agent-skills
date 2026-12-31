@@ -59,3 +59,5 @@ additional comments, messages, replies, or responses.
 - None of them constrain creative choice; they only constrain what the model wasn't supposed to be drawing in the first place.
 
 If you find a model that struggles with one of these (e.g. follows the guard so literally that the layout becomes stiff), pass `--no-safe-zone` or `--allow-chrome` to opt out per-run. Do not silently remove them from the script.
+
+An edit of a finished picture passes both flags: `chatgpt-image-ad`, Phase 5b.

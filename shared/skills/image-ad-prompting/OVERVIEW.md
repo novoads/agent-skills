@@ -276,7 +276,8 @@ Every generator script auto-appends three guards to the prompt:
 
 Full text in [safety-suffixes.md](prompting/safety-suffixes.md). **Do not silently disable these** — they fix
 recurring rendering failures across every modern image model. If you need to disable one for a
-specific run, use `--allow-chrome` or `--no-safe-zone` flags and document why.
+specific run, use `--allow-chrome` or `--no-safe-zone` flags and document why. An edit of a finished
+picture passes both: `chatgpt-image-ad`, Phase 5b.
 
 The suffixes count against the prompt cap of whichever model you send to, and together they
 run to exactly **1,575**. **That cap is per model**, not one number: 32,000 on `gpt-image-2.6-sunburst`,

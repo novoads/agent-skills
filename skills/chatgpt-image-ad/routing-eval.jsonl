@@ -23,3 +23,5 @@
 {"intent":"pick the typefaces for our new brand identity","expected_skill":null}
 {"intent":"fix the kerning on the headline in this figma file","expected_skill":null}
 {"intent":"typeset our whitepaper as a print ready pdf","expected_skill":null}
+// No model named and no craft anchor: a still ad for what they sell is thought up here.
+{"intent":"one static creative for Meta, pick whichever model suits it","expected_skill":"chatgpt-image-ad","ambiguous_with":["novoads-api","nano-banana-image-ad"]}

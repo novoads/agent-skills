@@ -13,6 +13,9 @@
 │ SHARED BRAIN (no SKILL.md — referenced by all 3 skills below)   │
 │ shared/skills/image-ad-prompting/                               │
 │   ├ prompting/prompt-library.md   40 validated templates        │
+│   ├ library/templates.jsonl       the finished still ads        │
+│   ├ scripts/pick-template.py      picks the ones that fit       │
+│   ├ scripts/ad-moments.py         the next days worth an ad     │
 │   ├ prompting/template-format.md  entry-format skeleton         │
 │   ├ prompting/safety-suffixes.md  3 always-on prompt guards     │
 │   ├ scripts/check_library.py      the evals, runnable, free     │
@@ -48,8 +51,9 @@ want to create image ads" and got a two-engine capability matrix plus a four-ite
 the run ended there.
 
 Every turn has the same shape: **one decision, already made, with an escape hatch.**
-Recommend, say why in one line, offer exactly one alternative. The evals for this section are
-E1 to E3 in [evals.md](evals.md).
+Recommend, say why in one line, offer exactly one alternative (two exceptions: the engine, C, and the plan with its price, which
+says neither: the end of Phase 3 of the skill).
+The evals for this section are E1 to E7 in [evals.md](evals.md).
 
 ### A. No product named yet
 
@@ -64,56 +68,70 @@ What are we advertising?
 
 ### B. Product known: the plan
 
-Do not offer a template menu, and do not ask pilot-or-everything. The full library is the
-default:
+Do not offer a template menu, and do not ask pilot-or-everything. Three ads are the default:
 
 ```
-1) Run the full library (recommended): every template that fits your product, one total price shown before anything renders. I check the first few myself and keep going when they read right.
-2) Want it tighter? I pick the strongest 8 to 12 for your product, spanning every ad family, and name each pick in the plan.
-3) Have your own idea? Describe it and I will build 3 custom takes.
+1) Three ads (recommended): three different ideas for your product, one total price shown before anything renders. Want more? Tell me how many.
+2) Choose yourself: a page with all 1,475 ideas, by trade and by day of the year. Tell me the ones you like.
+3) Have your own idea? Describe it, and I make it the way you say, as many as you want.
 ```
 
-A business with nothing to photograph (a service, an app, a place, a course) gets the templates that need no photo: T8 and its sticky notes finish, and T13's comic finish (`prompting/prompt-library.md`), sent with no reference image and no `--pin-block`; with a logo, T40, T41 and T42 fit too. A full-library run for a product with a photo renders each template, not its finish.
+An ask that names the product and says what it wants has answered this already, its number too: go on to
+the plan and its price, once there is a photo of a thing that is sold, or, for a service, once you know what it
+does most and for whom. "Three ads for my serum" is option 1, and "an ad for my serum" is option 1 with one ad.
+"An ad with a grandmother pouring my coffee" is option 3: as many as they asked for, one when they gave no
+number, and C below picks its engine.
 
-**The full library spans every generator skill.** Templates routed to different engines
+**Option 1 is made by Phase 3 of the generator skill**, *What the picture shows*: each ad is a new idea
+for this very thing, and no two look alike. Say each ad's idea and every word printed on it, as the end of
+Phase 3 says, beside the one total, then take ONE yes for the whole set. More than three? The same way, with a list of the ideas first. A
+day of the year? The same way too, with the day as one more fact.
+
+A business with nothing that can be shown (advice, insurance, an accountant) gets the same three: large words name
+what it does, and the ad says what to do next (write, call, book).
+
+**Option 2 is a page, not a list in the chat.** `pick-template.py --gallery outputs/templates/page.html` lays all
+of them out, with a filter for the trade, for the day and for a word. Open it for them, in a message of 80 words at most, which
+says that the page is in English when they write in another language. It
+can't be opened here? Give the file's path, and show three with `--trade <theirs> --count 3 --short`, more when
+they ask. The names they come back
+with go into one plan with one total and one go: a question for each pick rebuilds the menu this section exists
+to remove.
+
+**The 40 templates by number (`T1` to `T42`) are for somebody who names one**, or asks for all the numbers. "The whole
+library", "all of them" and "the famous formats" are option 2, the page.
+
+**All the numbers together span every generator skill.** Templates routed to different engines
 are one plan with one total, never a deferred second pass. Observed 2026-08-08: a run
 scoped "the full set" to the one engine its own skill drives, quoted 26 of 40, and parked
-the photoreal remainder behind "if you want them", which is a menu wearing a delay.
+the photoreal remainder behind "if you want them", which is a menu wearing a delay. How to run it:
+`skills/chatgpt-image-ad/SKILL.md` § Full-library run. After the first five, which that section names, it
+goes in the library's order, so the forms that did worse come last.
 
-Option 2 is curation, not a menu. Pick 8 to 12 with at least one from each ad family that
-fits the product (conversation/UI, comparison/data, editorial/social proof, photoreal):
-the point of a tighter first run is learning which family works for this brand, and a
-single-family pick cannot answer that. Name each pick in the plan with a half line on why
-it fits, then take ONE go for the whole set. Per-pick approval questions rebuild the menu
-this section exists to remove.
-
-The self-check inside option 1 is an **internal checkpoint, not a user decision.** Generate
+In a set of more than five, the look at the first ones is an **internal checkpoint, not a user decision.** Generate
 the first three to five, read them against the brief for product identity, brand voice and
-text legibility, then continue the remaining templates in the same run. Stop and show
+text legibility, then continue the rest in the same run. Stop and show
 evidence only when the miss is *systematic*: the product rendered from the wrong angle, a
-wordmark drifting across every output, dense text garbled on every template that carries it.
+wordmark drifting across every output, dense text garbled on every picture that carries it.
 One bad frame in an otherwise clean set is a retry, not a checkpoint.
 
 ### C. Custom path: the engine, pre-picked
 
 On the template path the engine is never mentioned. The entry's `Model notes:` block decides
-it, silently. Option 2 above is the only path where no template decides, so it is the only
-place the engine reaches the user, and it arrives already chosen:
+it, silently. In option 1 the whole set is drawn by the skill you are in, `chatgpt-image-ad` when none is
+open yet: the printed words are what goes wrong first, and it writes them best. For option 3 you
+choose it from the concept: GPT Image 2.6 when words or a screen carry the picture, Nano Banana Pro when a photo does
+(a product in a hand, a place, several references), Nano Banana 3 when the user names it (the same skill, with
+`--model nano-banana-3`), and GPT Image 2.6 when nothing speaks for either.
 
-```
-1) GPT Image 2.6 (recommended): your concept is text-forward and this engine nails typography.
-2) Nano Banana Pro: pick this instead for photoreal (product in hand, lifestyle, multi-reference scenes). Nano Banana 3 when the user names it: the same skill, `--model nano-banana-3`.
-```
-
-The one-line reason is **derived from the actual concept**, not pasted. Swap which one is
-recommended when the concept is photoreal, keeping the same shape. When the concept carries
-no format signal either way, recommend GPT Image 2.6.
+The user reads the choice as one clause of the plan, with its reason **from their own concept**: "drawn with Nano
+Banana Pro, because it is a photo of your kitchen". The other one is named only when they ask.
 
 ### D. A file arriving in chat
 
 When a product image lands in the conversation, file it yourself: read the image's source
-path from the message and copy it to `references/products/<product-slug>.<ext>`, then say
-where it landed. Only when no readable path exists, ask the user to drag the file into
+path from the message and copy it to `references/products/<product-slug>.<ext>`. Say where
+it landed with the finished pictures: the message with the plan is short. Only when no readable path exists, ask the user to drag the file into
 `references/products/` in Finder and say the filename. **Never ask a user to type an
 absolute path.**
 
@@ -129,8 +147,8 @@ turn before the real question (the price), and the extra gate read as noise.
 ### E. What the workspace remembers
 
 After the first upload, record it in `MASTER_CONTEXT.md` under **My workspace**: the local
-reference path, the `assetId` that `POST /v1/uploads` returned, and the `productId`. On the
-first creative request for a brand, offer to create the product record with
+reference path, the `assetId` that `POST /v1/uploads` returned, and the `productId`. With the
+first finished pictures for a brand, offer to create the product record with
 `POST /v1/products`, which writes a record rather than a render (contract in the
 `novoads-api` skill's `reference.md`). Later sessions read the cached `assetId` and
 `productId` back instead of asking the same question twice; if a call cannot find or read the file
@@ -140,7 +158,7 @@ upload the local reference again and replace the id.
 ### F. Money
 
 One total, from live `POST /v1/estimates` calls (one for each picture model in the plan), and a yes to it before anything generates. End the
-line with the second tries: "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
+line, in their language, with the second tries: "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
 N is three times the total. That one yes covers them. That response
 already carries `balance` and `sufficient`, so the quote and the "can you afford it" answer
 are the same call, and there is no second question to ask. When the full set does not fit the
@@ -207,7 +225,7 @@ and the same `preset`, and wait for a yes; it can answer `running` like any imag
 **An ad picture from a product photo is a prompt, never a `preset`.** `upscale` is the only
 `preset` since API 3.0.0: `image-to-ad` and `product-to-ad` were retired, and a call naming
 either is refused with `400` `invalid_input` before any charge. Send a model body instead: a
-prompt from the 40-template library and the skills here, with the product photo in
+prompt written by the skills here, with the product photo in
 `referenceAssetIds`.
 
 ---
@@ -234,9 +252,10 @@ gives above. The table itself is never shown.
 | The user wants... | Pick |
 |---|---|
 | Apple Notes lists, fake search results, chat threads, ChatGPT-style conversations, iOS dialogs, Slack snapshots, comparison tables, Hinge cards, iMessage, calendar UI, weather forecast UI, magazine cover, anything **typography-heavy or UI-mimicry** | **`chatgpt-image-ad`** |
+| A set of still ads from Phase 3, *What the picture shows* (a picture they described goes by the other rows) | the skill you are already in, **`chatgpt-image-ad`** when none is open yet |
 | Handheld whiteboard signs, napkin handwritten testimonials, sticky-note + product flatlays, letter-board signs, lifestyle scenes, OOH/transit photography, scratch-off tickets, **photoreal / material-rich / multi-reference** ads | **`nano-banana-image-ad`** |
 | A second opinion on one family's render of a template, or a deliberately different look on a concept that already works | the other family on the same template: a Nano Banana (`nano-banana-pro`, or `nano-banana-3` by name) if a GPT model drew it, a GPT model if a Nano Banana did (`reve-2.1` was retired in API 2.48.0 and is refused before any charge). When both families have drawn the same template wrong, the template is the problem: fix its prompt before paying for a third render. |
-| Ambiguous? | Look up the matching template in `prompting/prompt-library.md` and read its `Model notes:` block — every entry recommends one. |
+| A template by its number | Its `Model notes:` block in `prompting/prompt-library.md`: every entry recommends one. |
 | No template applies **and** the concept carries no format signal either way | **`chatgpt-image-ad`** is the tiebreak. Its script sends `gpt-image-2.6-sunburst` by name, which is also what a call that names no model renders (API 2.58.0). |
 
 **Step 3: For cloning, the `clone-image-ad` skill handles both models.** At Phase 1 it
@@ -260,9 +279,19 @@ with intentional gaps at T16/T22 from the source Uni1 lineage). Every entry has:
 - **Template prompt** — the full validated prompt in a fenced code block (drop-in usable; swap brand-specifics per the Variables block)
 - **Model notes** — per-model behavior on this template (which model is preferred, where each struggles)
 
-The library is **the first place to look** when the user describes an ad concept. Match their
-brief to a template, fill the variables, and ship — that's the fast path. The bespoke-prompt
-path (writing from scratch) is the fallback when nothing matches.
+This list is where to look when the user names one by its number, or a form that the search does not
+hold (a whiteboard, a Slack chat): match it, fill the variables, and ship. A form (a receipt, a chat, a
+comparison table) is looked for among the finished still ads first, with `--search`. Somebody who only names what they sell gets *What the picture shows* first, Phase 3 of
+the generator skill, and a picture they describe is made as they described it.
+
+### The library of finished still ads
+
+`library/templates.jsonl` holds 1,475 still ads, each a different idea, written out whole for a made-up shop, with
+what must stay when it moves to another business and what the owner must really have. `scripts/pick-template.py`
+returns the few that fit a trade, a day of the year and what the person gave; [library/README.md](library/README.md) says how it was
+made and what its counts mean. It is for somebody who wants to choose or names a form;
+an open ask, and one for a day of the year, get ideas of your own (Phase 3). Do not read the file whole: it is long, and every shop then
+gets the same three.
 
 ---
 
@@ -318,18 +347,20 @@ transcribe-verify rule, and the entry format. Run them before landing a library 
 
 This is the workflow inside any chat session where the user wants to make an ad:
 
-1. **Match to a library template.** Read `prompting/prompt-library.md`. If their brief maps
-   onto an existing template, use it. If not, plan a fresh prompt.
+1. **Decide what the picture shows.** Phase 3 of the generator skill: what they described, else a new idea
+   for this very thing. A form they name comes from the library of finished
+   still ads; a number (`T26`) from `prompting/prompt-library.md`.
 
-2. **Pick the model.** Read the template's `Model notes:`. If more than one works, default to
+2. **Pick the model.** Read the template's `Model notes:`, or the decision tree above when there is no template. If more than one works, default to
    `chatgpt-image-ad` for typography-heavy templates and `nano-banana-image-ad` for
    photoreal/lifestyle templates.
 
 3. **Fill placeholders.** Swap `{brand.name}`, `{brand.color_primary}`, `{ad.headline}`, etc.
-   with the user's brand. Show the rewritten prompt and ask for approval.
+   with the user's brand. What they see before the yes stands at the end of Phase 3 of the skill.
 
 4. **Price it with a live estimate, and show the user.** `POST /v1/estimates` with
-   `{"kind":"image","model":"<model>","prompt":"<final prompt>","numImages":<how many>}`. It charges nothing,
+   `{"kind":"image","model":"<model>","prompt":"<final prompt>","numImages":1}` (2 to 4 only for more pictures
+   of the same idea). It charges nothing,
    it returns `credits`, `balance` and `sufficient`, and **it is the only place a price may
    come from** — never quote a credit cost from memory, from a log file, or from
    `MASTER_CONTEXT.md`. Wait for explicit confirmation before generating. If `sufficient` is
@@ -337,7 +368,7 @@ This is the workflow inside any chat session where the user wants to make an ad:
 
    Its `warnings` array is advice on the prompt and never a verdict: **a weak prompt prices,
    charges and renders exactly like a strong one**, so
-   the template library is the real quality gate, and it is why a prompt here says "sunlit
+   Phase 3 of the skill is the real quality gate, and a prompt here says "sunlit
    kitchen, soft window light from camera-left" rather than "cinematic kitchen".
 
    Two things the estimate will not catch: it looks up no picture, so a wrong id in
@@ -415,6 +446,13 @@ shared/skills/
       prompt-library.md
       template-format.md
       safety-suffixes.md
+    library/
+      README.md
+      templates.jsonl
+    scripts/
+      pick-template.py
+      ad-moments.py
+      check_library.py
   chatgpt-image-ad/
     prompting/guide.md
   nano-banana-image-ad/
@@ -428,6 +466,7 @@ shared/skills/
 ## For human onboarding
 
 If you're a human reading this for the first time:
-- See [prompt-library.md](prompting/prompt-library.md) for the 40 validated ad templates.
+- See [library/README.md](library/README.md) for the 1,475 finished still ads, and `scripts/pick-template.py --gallery` for a page with each idea in a sentence or two.
+- See [prompt-library.md](prompting/prompt-library.md) for the 40 validated ad templates that have a number.
 - See [chatgpt-image-ad/SKILL.md](../../../skills/chatgpt-image-ad/SKILL.md) and [nano-banana-image-ad/SKILL.md](../../../skills/nano-banana-image-ad/SKILL.md) for hands-on usage.
 - The `clone-image-ad` skill is for *making new templates*, not generating ads — only invoke it when you want to add to the library.

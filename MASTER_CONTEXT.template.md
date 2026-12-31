@@ -27,8 +27,9 @@ what is missing and nothing more:
 Editing by hand is fine too — keep one `- **Label:** value` per line.
 
 **Fastest way to fill most of it:** `./scripts/brand-context.py from-url https://yourbrand.com`
-drafts the brand block from your own site. It costs no credits, and every field it
-drafts is shown for correction before anything is generated from it.
+drafts the brand block from your own site: name, one-liner, colors, fonts, and the logo,
+pictures and products to look at before the colors are believed. It costs no credits, and
+every field it drafts is shown for correction before anything is generated from it.
 
 ### Who you are
 

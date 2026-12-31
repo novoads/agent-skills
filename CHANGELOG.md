@@ -12,6 +12,40 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Added
+
+- **A library of 1,475 finished still ads to choose from.** "Show me all the image ad templates" opens a page with
+  every idea in a sentence or two: by trade, by day, with a search. "The receipt one" finds the receipt. They come from 21,300 still ads and
+  templates that anybody can look at, each idea counted once, and every example is for a made-up shop.
+- **Ads for a day of the year.** "Three image ads for Mother's Day": each one shows the day at first sight.
+  `ad-moments.py` knows which days come next in your country, and the library holds ideas for 31 days and moments to
+  look through.
+- **Your own look.** Give the address of your shop, and its name, logo, colours and photos are read from the page, the
+  way a person would: the logo decides, a cookie notice does not. All of your ads then wear the same two colours.
+
+### Changed
+
+- **Image ads are thought up for what you sell, not filled into a template.** Ask for "three image ads for my candles"
+  and you get three ideas made for that very thing, no two alike. We had both ways
+  tried on the same made-up shops, by AI readers and in words only: the ads that began with a template came out behind.
+- **A picture you describe is made as you described it.** A photo that is missing is asked for first. Your shop's
+  name, where people find you and a deal are asked once, in the message with the plan. When only your trade is known
+  ("ads for my law practice"), one question comes first: what you do most, and for whom.
+- **Three ads are the default, no longer the whole library.** Ask for more, for an idea by its name, or for
+  all 40 templates by number, and you still get it.
+- **The 40 templates by number have an order**, *Which to take first*, from the still ads that shops were running in
+  December 2026. All 40 are still there.
+- **One yes for pictures.** What each picture shows and the price stand in one message. You said neither picture nor
+  video ("ads for my serum")? One line of it says that you can have the other.
+- **A photo that is proof goes in as it is.** A before and after or finished work is laid into the ad, not drawn
+  again.
+
+### Fixed
+
+- `make-ugc-ads` says where its own ads, actors' photos and checker are when an installer brought its page alone.
+- A price can be asked before the picture or the film is written: `POST /v1/estimates` takes a body with no `prompt`
+  since API 3.61, and `novoads-api` and `image-to-motion` say so.
+
 ## v1.13.0 — 2026-12-31
 
 ### Changed

@@ -14,6 +14,8 @@ Runs the mechanical half of evals.md against
   L5  every template has the fields the format requires, with a real aspect ratio,
       and a second finish keeps its label, its ratio and its own model notes
   L6  every doc that states a library template count states the real one
+  L7  "What the picture shows" is word for word the same in both generator skills,
+      and "Which to take first" lists every template once
 
 The three always-on safety suffixes are IMPORTED from the generator script rather
 than restated here, so this file cannot drift from the script it is checking. If
@@ -120,6 +122,9 @@ BASELINE_OVER_TIGHTEST: dict[str, int] = {}
 # must say so where the consuming skill reads it: in Model notes.
 NUMERIC_ART_TEMPLATES = {"T17", "T38"}
 NUMERIC_ART_PHRASE = "approximat"
+
+# ── L7 registry ───────────────────────────────────────────────────────────────
+GENERATOR_SKILLS = ("skills/chatgpt-image-ad/SKILL.md", "skills/nano-banana-image-ad/SKILL.md")
 
 # ── L4 registry ───────────────────────────────────────────────────────────────
 # Skills whose deliverable contains speech. Each must carry the transcribe-verify
@@ -262,6 +267,24 @@ def finish_format_failures(t: dict) -> list[str]:
     return out
 
 
+def shown_words(text: str) -> str | None:
+    """The block both generator skills carry: what a still ad shows (L7)."""
+    m = re.search(r"<!-- what-it-shows:.*?-->\n(.*?)<!-- /what-it-shows -->", text, re.S)
+    return m.group(1) if m else None
+
+
+def order_failures(text: str, tags: set[str]) -> list[str]:
+    """'Which to take first' holds every template of the library exactly once (L7)."""
+    m = re.search(r"^## Which to take first\n(.*?)^## ", text, re.S | re.M)
+    if not m:
+        return ["L7: the library has no '## Which to take first' section"]
+    listed = re.findall(r"\bT\d+\b", m.group(1))
+    out = [f"L7 {t}: named twice in 'Which to take first'" for t in sorted(set(listed)) if listed.count(t) > 1]
+    out += [f"L7 {t}: in the library, not in 'Which to take first'" for t in sorted(tags - set(listed))]
+    out += [f"L7 {t}: in 'Which to take first', not in the library" for t in sorted(set(listed) - tags)]
+    return out
+
+
 def selftest() -> int:
     """Prove each check fires. A check that cannot fail is not a check.
 
@@ -393,6 +416,15 @@ def selftest() -> int:
     cases.append(("L6 leaves a measured run size alone",
                   not count_claim.findall("across 34 templates on one real product")
                   and run_size.findall("the 34-template run") == ["34"]))
+
+    # L7: a word changed in one skill only, a template left out of the order or named twice.
+    words = [shown_words((REPO / p).read_text()) for p in GENERATOR_SKILLS]
+    cases.append(("L7 finds the block in both generator skills", all(words)))
+    cases.append(("L7 catches a word changed in one skill only", words[0] == words[1] and words[0] != (words[1] or "").replace(" the ", " a ", 1)))
+    lib, tags = LIBRARY.read_text(), {t["tag"] for t in parse_templates(LIBRARY.read_text())}
+    cases.append(("L7 is silent on the order as shipped", order_failures(lib, tags) == []))
+    cases.append(("L7 catches a template left out of the order", len(order_failures(lib.replace("T27, ", "", 1), tags)) == 1))
+    cases.append(("L7 catches a template named twice", len(order_failures(lib.replace("- **First:** ", "- **First:** T27, ", 1), tags)) == 1))
 
     width = max(len(n) for n, _ in cases)
     failed = 0
@@ -591,6 +623,15 @@ def main() -> int:
                 f"asset pins the label, not the voice."
             )
 
+    # ── L7 — one set of words on what a still ad shows, one order of the library ─
+    words = {rel: shown_words((REPO / rel).read_text()) for rel in GENERATOR_SKILLS}
+    for rel, w in words.items():
+        if not w:
+            failures.append(f"L7 {rel}: the 'what-it-shows' block is missing")
+    if len({w for w in words.values() if w}) > 1:
+        failures.append("L7: 'What the picture shows' differs between the two generator skills; change both")
+    failures += order_failures(LIBRARY.read_text(), {t["tag"] for t in templates})
+
     # ── L6 — every stated template count is the real one ─────────────────────
     # The library said "37 templates" in 26 places across 12 files while shipping
     # 40: T40-T42 were appended and no counter moved. Every one of those claims is
@@ -636,7 +677,7 @@ def main() -> int:
         print("", file=sys.stderr)
         return 1
     print("  L1 prompt cap · L1b pin headroom · L2 element counts · L3 documented limits · "
-          "L4 transcribe-verify · L5 entry format · L6 stated counts — all pass\n")
+          "L4 transcribe-verify · L5 entry format · L6 stated counts · L7 one set of words, one order — all pass\n")
     return 0
 
 

@@ -109,10 +109,10 @@ grep -qF 'REST key required. A Novoads MCP connector is not a substitute.' "$SKI
   && ok || bad "the canonical key-gate block is missing or reworded"
 
 # The cost gate has to actually run. The first version of this skill showed an
-# estimate body with no `prompt`, which is REQUIRED on a strict schema: live, that
-# is `400 prompt: Invalid input: expected string, received undefined`. An agent
+# estimate body with no `prompt`. Until API 3.61 that was a `400` live, and an agent
 # following it would have had to improvise past the one guard rail between the
-# user and a charge, and the warnings section below it would have had nothing to
+# user and a charge. Since then the price comes back, but nothing has read the
+# prompt: no length check, no `warnings`, so the section below it has nothing to
 # lint. Found by an independent parity review, not by a human reading the file.
 # PARSED, not grepped. The first version of this check asked whether the token
 # "prompt" appeared on the same LINE as the kind, and an adversarial review broke
@@ -156,8 +156,8 @@ if not bodies:
 for obj in bodies:
     p = obj.get("prompt")
     if not isinstance(p, str) or not p.strip():
-        print(f'        estimate body has no usable "prompt" (got {p!r}); live that is')
-        print("        400 prompt: Invalid input: expected string, received undefined")
+        print(f'        estimate body has no usable "prompt" (got {p!r}); live the price')
+        print("        comes back, but nothing has read the prompt: no length check, no warnings")
         raise SystemExit(1)
     # .strict() means a near-miss key is a 400 rather than a default.
     for key in obj:

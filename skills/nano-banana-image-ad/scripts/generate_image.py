@@ -866,6 +866,7 @@ def main() -> int:
         log(f"uploading {len(args.image_ref)} reference image(s)…")
         for ref in args.image_ref:
             ref_asset_ids.append(upload_reference(ref, base_url, auth_hdr))
+            log(f"  {ref.name} is uploaded: --ref-asset-id {ref_asset_ids[-1]} uses it again")
 
     # The key goes out on the wire only once this line is printed, so a run that is
     # cut off (a tool's own timeout, a closed session) has said how to get its call back,

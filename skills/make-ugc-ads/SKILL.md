@@ -36,7 +36,10 @@ In a full copy `shared/` and `logs/` stand at the repo root: look there first. N
 installed alone, or with the other skills and nothing else. Fetch each missing file from
 `https://raw.githubusercontent.com/novoads/agent-skills/main/<path>`, where `<path>` is
 `skills/novoads-api/SKILL.md`, `skills/novoads-api/reference.md`,
-`shared/skills/muse-video-2/prompting/guide.md` or `logs/README.md`. Or take everything at once with
+`shared/skills/muse-video-2/prompting/guide.md` or `logs/README.md`. Some installers bring this page
+alone: then its own files are missing too, and `<path>` is `skills/make-ugc-ads/` and
+`references/ads/<name>.md` for the ad they chose, `actors/<name>.jpg` for its actor's photo, or
+`scripts/check-film-request.py` (`<name>` is the one in the table's link). Or take everything at once with
 `git clone https://github.com/novoads/agent-skills.git`. That install has no
 `scripts/check-novoads-env.sh` either, so set `NOVOADS_API_KEY` in the environment yourself and let the
 first call report the key. Installed on its own, this skill also takes a plain ask ("a UGC ad for my

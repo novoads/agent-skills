@@ -905,6 +905,7 @@ def main() -> int:
         log(f"uploading {len(args.image_ref)} reference image(s)…")
         for ref in args.image_ref:
             ref_asset_ids.append(upload_reference(ref, base_url, auth_hdr))
+            log(f"  {ref.name} is uploaded: --ref-asset-id {ref_asset_ids[-1]} uses it again")
 
     source_asset_id = args.source_asset_id
     if args.source_image:

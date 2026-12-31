@@ -25,7 +25,7 @@
 #
 # ── CORE vs BADGE ────────────────────────────────────────────────────────────
 #
-# CORE (10). A failure means the repo is blocked: CI is red, or will be. These
+# CORE (11). A failure means the repo is blocked: CI is red, or will be. These
 # are the checks whose subject is CORRECTNESS — a claim that is false, a link
 # that resolves nowhere, a description that truncates, a generated file that no
 # longer matches its source.
@@ -88,6 +88,8 @@ core evals-present "./scripts/check-evals-present.sh" \
      "./scripts/check-evals-present.sh    # write <skill>/evals.md — scenarios from real failures, lowercase name"
 core generated     "python3 scripts/build-skill-md.py --check" \
      "python3 scripts/build-skill-md.py    # put the change in sections/*.md.in first; this rebuilds the artifact"
+core library       "python3 shared/skills/image-ad-prompting/scripts/check_library.py" \
+     "python3 shared/skills/image-ad-prompting/scripts/check_library.py    # say it alike in both picture skills, or mend the entry it names"
 
 # ── Run the core ─────────────────────────────────────────────────────────────
 core_pass=0; core_warn=0; core_fail=0
@@ -208,11 +210,11 @@ else
     "$over SKILL.md over 500 lines and recorded; largest is $largest"
 fi
 
-# 4. Unit suites. The nine credential-free test scripts guard.yml runs in its
-#    brand-context job. All nine or the badge is not earned; any nonzero blocks,
+# 4. Unit suites. The ten credential-free test scripts guard.yml runs in its
+#    brand-context job. All ten or the badge is not earned; any nonzero blocks,
 #    because CI runs these exact scripts.
 badges_total=$((badges_total + 1))
-UNIT=(test-brand-context test-rank-ads test-make-picker test-sweep test-placeholder-lint test-parity-i2m test-image-poll test-image-resend test-film-request)
+UNIT=(test-brand-context test-rank-ads test-make-picker test-pick-template test-sweep test-placeholder-lint test-parity-i2m test-image-poll test-image-resend test-film-request)
 unit_ok=0; unit_bad=""
 for t in "${UNIT[@]}"; do
   if ./scripts/"$t".sh >"$WORK/unit-$t.out" 2>&1; then

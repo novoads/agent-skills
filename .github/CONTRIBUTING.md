@@ -107,6 +107,8 @@ python3 scripts/build-skill-md.py --check
 ./scripts/test-brand-context.sh
 ./scripts/test-rank-ads.sh
 ./scripts/test-make-picker.sh
+./scripts/test-pick-template.sh
+python3 shared/skills/image-ad-prompting/scripts/check_library.py
 ./scripts/test-sweep.sh
 ./scripts/test-placeholder-lint.sh
 ./scripts/test-parity-i2m.sh

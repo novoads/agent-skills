@@ -178,6 +178,14 @@ one real product"** is a measured run size — a historical fact that stays 34
 forever — and rewriting it to match the library would turn a true sentence into a
 false one. `--selftest` asserts both directions.
 
+### L7 — one set of words, one order
+
+**Why:** *What the picture shows* stands in both generator skills, because either can be installed alone. Two
+copies drift. And a template added to the library without a place in *Which to take first* is never taken.
+
+**Check:** the block is word for word the same in both skills, and the order lists every template once.
+Automated.
+
 ---
 
 ## Human
@@ -259,12 +267,11 @@ matrix of E1 in miniature. The decision is cheap to make and expensive to explai
 the concept itself carries the signal.
 
 **Check:** human. The user supplies a photo and a concept in one message. The reply
-names one engine as the recommendation with a one-line reason **drawn from that
-concept**, offers the other as option 2 in the shape rule C gives, and quotes a
-live `POST /v1/estimates` total before anything renders.
+names one engine in one clause of the plan, with a reason **drawn from that
+concept**, and quotes a live `POST /v1/estimates` total before anything renders.
 
-**Fails if:** the reply asks which engine to use, lists engine capabilities side by
-side, gives a reason that would fit any concept, or generates before the estimate
+**Fails if:** the reply asks which engine to use, offers a second one nobody asked
+about, lists engine capabilities side by side, gives a reason that would fit any concept, or generates before the estimate
 is shown.
 
 ### E3: accepting the default runs the set, and does not come back to ask
@@ -276,12 +283,12 @@ first few and repeats through the rest. That risk is answered by looking, which 
 agent can do at any point, not by a pilot-or-everything question, which the user
 cannot answer before seeing anything.
 
-**Check:** human. The user accepts option 1. One total from a live
+**Check:** human. The user accepts option 1, or asks for all the numbered templates. One total from a live
 `POST /v1/estimates`, shown against `balance`, before the first render. The engine
-is never named in the user-facing plan. The first three to five outputs are read
-back against product identity, brand voice and text legibility. The remaining
-templates continue in the same run, with no further decision asked of the user. The
-plan covers every fitting template in the library, whichever generator skill renders
+is never named in the user-facing plan. In a set of more than five, the first three to five outputs are read
+back against product identity, brand voice and text legibility, and the rest
+continue in the same run, with no further decision asked of the user. A plan for all the
+numbers covers every fitting template, whichever generator skill renders
 each one.
 
 **Fails if:** the agent asks pilot-or-everything, shows a model comparison table,
@@ -310,23 +317,21 @@ visible above it.
 an image by filename and size instead of showing it, or quotes the price before the
 product image has been shown in the chat.
 
-### E5: the tighter option curates, and still takes one go
+### E5: they choose from the page, and it still takes one go
 
 **Why:** written when option 2 was introduced, to fence it at birth rather than after
-a failure. The middle intent (less spend, agent judgment) is real, but it sits one
-step from two regressions: a pick-list that asks for per-item approval, which rebuilds
-the menu, and a curation that quietly runs the full library anyway, which makes the
-option a lie.
+a failure. Somebody who wants to choose with their own eyes is real, but the wish sits one
+step from two regressions: hundreds of names typed into the chat, and a pick-list that asks
+for per-item approval, which rebuilds the menu.
 
-**Check:** human. The user picks option 2. The plan names 8 to 12 templates, each with
-a half line on why it fits this product, spanning more than one ad family, with at
-least one photoreal pick when the product suits it. One total from a live
+**Check:** human. The user picks option 2. The page opens, and no list of names stands in the chat. The
+names they come back with are one plan: each ad's idea and words, one total from a live
 `POST /v1/estimates` against `balance`, one go for the whole set, and the rendered set
-matches the named picks.
+matches the named picks. A pick that needs something they have not given is asked for in that plan.
 
-**Fails if:** the plan asks any per-pick question, every pick comes from one ad
-family, the named set and the rendered set differ, or the total covers more templates
-than the plan names.
+**Fails if:** the templates are listed in the chat, the plan asks for a yes to each pick, the named set and
+the rendered set differ, the total covers more templates than the plan names, or a pick prints a post, a
+review, stars, a magazine's name or a number that the person never gave.
 
 ---
 
@@ -339,3 +344,30 @@ that includes them.
 picture, no `POST /v1/images` runs before the yes, and no second question comes inside that number.
 
 **Fails if:** a picture is made before the yes, or a second try runs that the line never named.
+
+### E7: an open ask gets three new ideas for this very thing, a described picture stays as described
+
+**Why:** an AI that starts from a list of forms, ours or anybody's, gives every shop the same few cards: the thing
+on a nice ground with three ticks, a hand holding it up, a note stuck on it. Swap the product and nothing changes.
+Tried on the same made-up shops (December 2026, AI readers, words only), the ads that began with a template came
+out behind. So an open ask is thought up anew each time, and the library is there to choose from.
+
+**Check:** human. Somebody names a product and nothing else: `pick-template.py` does not run, and the first glance
+at each of the three ads makes a stranger want this very thing. No two of them share a scene, a joke, a claim, a
+feeling or a form. The picture shows what its words say, the thing stands in it at its true size, one line is far
+bigger than the rest, the words are in the language the shop sells in and would be wrong on the next shop's ad, and
+the colours are the shop's own when it has a page or a logo. The ad of a service says what to do next. When there is a deal, the first ad says it biggest. Each printed row fits the size it is asked at (Phase 3's
+count), and every printed word is told before the yes, three ads on one phone screen. Somebody who said neither picture
+nor video reads that a video can be had. Somebody describes a picture: it is made as
+described, with nobody and nothing added to the scene, and a headline they did not give is offered, never slipped
+in. Somebody names a thing that is sold and sends no photo: one question for it, before the price. Somebody names only
+a trade: one question, what they do most and for whom, before the ideas. Somebody only
+names a thing and gives no deal: one question for it, once, before anything is made. Somebody names a day
+of the year: each ad shows or says the day at first sight. Somebody
+asks to see the templates or names a form ("the receipt one"): then `pick-template.py` runs, the *Keep* line of
+what they take still holds, and everything else in it is theirs.
+
+**Fails if:** a price, a gift, a date, an address, a review, a result, an ingredient, a promise, a colour or a piece is printed
+or drawn that the person never gave, a line, a name or a price of the library's made-up shop is printed, a photo
+that is proof comes out drawn again, a described picture gets a new person, scene or joke, or two ads of one set
+are the same kind of picture.

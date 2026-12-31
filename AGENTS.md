@@ -27,7 +27,9 @@ template below are mirrors — change them together. One or two status lines, th
 >   what you sell, and film it after your yes. *(When the key is missing the line starts with "Today,
 >   with no key:" and ends at the script.)*
 > - "Make a UGC video ad for my product" — a presenter speaks your script
-> - "Make static image ads from this photo" — the 40-template library, run in batches
+> - "Make three image ads from this photo" — three different ideas, each thought up for what
+>   you sell, in your colours and your language. "For Mother's Day" works too, and "show me all the
+>   templates" opens a page with 1,475 to choose from
 > - "Clone my competitors' ads" — finds their live ads and remakes one of
 >   them for your product. No image needed; it prices the search first
 > - "Clone this ad for my product" plus an image — three ready-to-run ads, and the layout
@@ -156,7 +158,7 @@ steamrolling. A `dirty_unresolvable` block there is the guard working, not a bug
 
 **A yes before anything that uses credits.** Price it with `POST /v1/estimates`, say in one line what it makes and what it costs beside what the account holds, then wait for a yes. One yes covers everything that line named, so name it all: every picture, clip, voice and sound, the reading of a video's words, and the second tries. Ask again only when the total would pass what you said.
 
-Second tries on a faulty picture run on their own, at most two for each picture asked for, so the line says so before the yes: "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits." N comes from the live estimate: each picture's price three times, plus the rest.
+Second tries on a faulty picture run on their own, at most two for each picture asked for, so the line says so before the yes, in their language: "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits." N comes from the live estimate: each picture's price three times, plus the rest.
 
 Every credit number shown to a user must come from a live `POST /v1/estimates` call made in the current session. There are no rate tables in this repo — not in `MASTER_CONTEXT.md`, not in `logs/`. The estimate charges nothing and runs the same structural validation the paid call runs, so there is no reason to skip it. It also returns an advisory `warnings` array of craft notes on a video or image prompt (verified live 2026-08-04 on video and 2026-08-12 on image) — the generation endpoints do not. Those warnings never refuse a call or change the price, and they false-positive on substring matches, so read them, judge each one against the prompt, and say so when you override one.
 
@@ -177,9 +179,10 @@ been fixed in the skill it was ported from.
 This repo ships a 3-skill ecosystem for generating standalone Meta image-ad creatives. **Read [shared/skills/image-ad-prompting/OVERVIEW.md](shared/skills/image-ad-prompting/OVERVIEW.md) before invoking any of these skills** — it explains the decision tree (GPT Image vs Nano Banana), the shared 40-template library, the hand-off to the separate `meta-ad-builder` skill, and what's out of scope.
 
 Quick map:
-- **Generate from a brief** → `chatgpt-image-ad` (typography / UI mimicry) or `nano-banana-image-ad` (photoreal / lifestyle / multi-ref).
+- **Generate from a brief** → `chatgpt-image-ad` (typography / UI mimicry) or `nano-banana-image-ad` (photoreal / lifestyle / multi-ref). A set of still ads you think up yourself is drawn by the skill you are in, `chatgpt-image-ad` when none is open: the printed words go wrong first, and it writes them best.
 - **Clone an existing ad into a reusable template** → `clone-image-ad` (single backend-agnostic skill; asks you which generator to validate against at Phase 1, optionally cross-validates against the other backend at Phase 8).
-- **Pull from / add to the shared library** → `shared/skills/image-ad-prompting/prompting/prompt-library.md` (40 ready-to-use validated prompts).
+- **Ideas for a still ad, to choose from** (by trade, by day of the year, by a word, or all 1,475 on a page, each in a sentence or two) → `shared/skills/image-ad-prompting/scripts/pick-template.py`; [what is in the library](shared/skills/image-ad-prompting/library/README.md).
+- **A template by its number, or a new one from a cloned ad** → `shared/skills/image-ad-prompting/prompting/prompt-library.md` (40 ready-to-use validated prompts).
 - **Hand off finished images to Meta** → separate `meta-ad-builder` skill; the image-ad skills produce images only.
 
 

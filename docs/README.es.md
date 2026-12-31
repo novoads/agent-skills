@@ -49,6 +49,9 @@ Pídelo con tus palabras y en tu idioma. Puedes copiar estas frases tal cual:
 | [Ideas y un guion, aunque no tengas cuenta](../skills/make-ugc-ads/SKILL.md) | "Dame tres ideas para un anuncio divertido de mi panadería" |
 | [Una persona que habla de tu producto, un anuncio UGC](../skills/novoads-api/SKILL.md) | "Haz un anuncio en video tipo selfie de 15 segundos para mi crema facial" |
 | [Anuncios en imagen a partir de una foto, con ChatGPT Image](../skills/chatgpt-image-ad/SKILL.md) | "Haz tres anuncios en imagen con esta foto" |
+| [Ideas para una fecha, para que elijas](../shared/skills/image-ad-prompting/library/README.md) (en inglés) | "Enséñame ideas de anuncios en imagen para el Día de la Madre" |
+| [Una página con las 1.475 ideas para un anuncio en imagen, para que elijas](../shared/skills/image-ad-prompting/library/README.md) (en inglés) | "Enséñame todas las plantillas de anuncios en imagen" |
+| [Una de las 40 plantillas de antes, por su número](../shared/skills/image-ad-prompting/prompting/prompt-library.md) (en inglés) | "Haz la T8, la pizarra, para mi sérum" |
 | [Anuncios en imagen con Nano Banana](../skills/nano-banana-image-ad/SKILL.md) | "Usa Nano Banana para hacer un anuncio en imagen con esta foto" |
 | El mismo anuncio en otro idioma: se crea de nuevo y se paga aparte | "Ahora hazlo en inglés" |
 | [Un anuncio animado en 3D](../skills/pixar-ad/SKILL.md) | "Haz un anuncio estilo Pixar para mi app de idiomas" |
@@ -72,8 +75,8 @@ Pídelo con tus palabras y en tu idioma. Puedes copiar estas frases tal cual:
 
 1. **Pide.** Escribe qué quieres y arrastra al chat una foto de tu producto. La primera vez, el agente
    te pregunta qué vendes y guarda tu respuesta para las próximas.
-2. **Di que sí dos veces.** Primero, a lo que dirá la persona o a lo que mostrará la imagen. Después, al
-   precio de hoy, en créditos.
+2. **Di que sí dos veces.** Primero, a lo que dirá la persona. Después, al precio de hoy, en créditos. Para
+   las imágenes basta un sí: ves lo que mostrará cada una y el precio a la vez.
 3. **Recibe el archivo.** El anuncio terminado, en video o en imagen, queda en tu carpeta, listo para
    publicar. Un video suele tardar unos 5 minutos.
 

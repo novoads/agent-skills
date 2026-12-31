@@ -50,6 +50,9 @@ Use your own words, in your own language. You can copy these:
 | [Ideas and a script, before you have an account](skills/make-ugc-ads/SKILL.md) | "Give me three ideas for a funny ad for my bakery" |
 | [A person who talks about your product, a UGC ad](skills/novoads-api/SKILL.md) | "Make a 15-second selfie video ad for my face cream" |
 | [Image ads from one photo, with ChatGPT Image](skills/chatgpt-image-ad/SKILL.md) | "Make three image ads from this photo" |
+| [Ideas for a day of the year, to choose from](shared/skills/image-ad-prompting/library/README.md) | "Show me image ad ideas for Mother's Day" |
+| [A page with all 1,475 ideas for an image ad, to choose from](shared/skills/image-ad-prompting/library/README.md) | "Show me all the image ad templates" |
+| [One of the 40 older image ad templates, by its number](shared/skills/image-ad-prompting/prompting/prompt-library.md) | "Make T8, the whiteboard, for my serum" |
 | [Image ads with Nano Banana](skills/nano-banana-image-ad/SKILL.md) | "Make an image ad from this photo with Nano Banana" |
 | The same ad in another language: it is made again, and paid again | "Now make it in Spanish" |
 | [A 3D cartoon ad](skills/pixar-ad/SKILL.md) | "Make a Pixar-style ad for my language app" |
@@ -73,8 +76,8 @@ Use your own words, in your own language. You can copy these:
 
 1. **Ask.** Say what you want and drag a photo of your product into the chat. The first time, the
    agent asks what you sell, and it remembers the answer.
-2. **Say yes twice.** First to the words the person will say, or to what the picture will show.
-   Then to today's price in credits.
+2. **Say yes twice.** First to the words the person will say, then to today's price in credits. For
+   pictures one yes is enough: you see what each one shows and the price together.
 3. **Get the file.** The finished video or picture is saved in your folder, ready to post. A video
    usually takes about 5 minutes.
 
@@ -167,8 +170,9 @@ Somebody asked you to set this up. These are the steps:
    <https://novoads.ai/dashboard/settings?tab=api>. It goes in `.env`, on the `NOVOADS_API_KEY` line,
    and not in the chat. No other login and no connected tool replaces it. Then run
    `./scripts/check-novoads-env.sh`: it checks the key and makes nothing.
-5. Before anything is made, first show the words that will be spoken, or what the picture will show, and
-   wait for a yes. Then show the price from `POST /v1/estimates` and wait for a yes.
+5. Nothing is made before a yes to today's price from `POST /v1/estimates`. For a film, first show the
+   words that will be spoken and wait for a yes. For pictures one message holds both, what each one shows
+   with its printed words and the price, and one yes is enough.
 6. If the skills are not in your list yet, read `skills/novoads-api/SKILL.md` and go on from there.
 
 The rest is in [AGENTS.md](AGENTS.md), "First-time setup". Nothing here is confidential.

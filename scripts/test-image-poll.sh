@@ -20,7 +20,7 @@ root = Path(sys.argv[1])
 SCRIPTS = [
     ("chatgpt", root / "skills/chatgpt-image-ad/scripts/generate_image.py", []),
     ("nano", root / "skills/nano-banana-image-ad/scripts/generate_image.py", []),
-    ("validate", root / "skills/clone-image-ad/scripts/validate_image.py", ["--model", "gpt-image-2"]),
+    ("validate", root / "skills/clone-image-ad/scripts/validate_image.py", ["--model", "gpt-image-2.6-sunburst"]),
 ]
 passed = failed = 0
 
@@ -87,8 +87,8 @@ def http_error(code, envelope):
                                   io.BytesIO(json.dumps(envelope).encode()))
 
 
-RUNNING = {"jobId": "j1", "status": "running", "model": "gpt-image-2", "creditsCharged": 5, "images": []}
-READ_BASE = {"jobId": "j1", "kind": "image", "model": "gpt-image-2", "prompt": "p",
+RUNNING = {"jobId": "j1", "status": "running", "model": "gpt-image-2.6-sunburst", "creditsCharged": 5, "images": []}
+READ_BASE = {"jobId": "j1", "kind": "image", "model": "gpt-image-2.6-sunburst", "prompt": "p",
              "createdAt": "2026-11-07T00:00:00Z", "creditsCharged": 5}
 ONE = "https://example.invalid/one.png"
 TWO = ["https://example.invalid/a.png", "https://example.invalid/b.png"]

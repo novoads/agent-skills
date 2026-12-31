@@ -29,10 +29,10 @@ this library is a validated artifact, and trimming one costs a re-validation ren
 to prove the render did not change.
 
 reve-2.1, retired in API 2.48.0, was the tightest (4,000), and the baseline held
-T8, T11 and T14. The tightest is now gpt-image-2, which is also this library's DEFAULT_MODEL
-(the API's own default is gpt-image-2.6-sunburst since 2.58.0): every
-template fits it, so the baseline is empty, and the ratchet stays for the next
-route that adds a model with less room.
+T8, T11 and T14. The tightest is now gpt-image-2.6-sunburst, which is also this library's
+DEFAULT_MODEL and the API's own default since 2.58.0: every template fits it, so the
+baseline is empty, and the ratchet stays for the next route that adds a model with less
+room.
 
   python3 check_library.py [--verbose]
 
@@ -52,24 +52,25 @@ LIBRARY = HERE.parent / "prompting" / "prompt-library.md"
 REPO = HERE.parents[3]  # shared/skills/image-ad-prompting/scripts -> repo root
 
 # The prompt cap PER MODEL, for the models the pack's scripts send a library
-# template to. It stopped being one number in spec 2.16.0, which raised
-# gpt-image-2 to 32,000 and nano-banana-pro to 50,000. The one model it left on
+# template to. It stopped being one number in spec 2.16.0, which raised the
+# GPT models to 32,000 and nano-banana-pro to 50,000. The one model it left on
 # the old 4,000, reve-2.1, was retired in API 2.48.0 and left this table. The API
 # 400s above a model's own number, before anything is charged, so an overflow
 # costs a round trip and not credits.
 #
-# Verified against deployed spec 2.16.0 on 2026-08-08, re-read at 2.59.0 on
-# 2026-11-07. The repo's one reconciler for this table, which also proves the
+# Read at deployed spec 3.61.30 on 2026-12-31.
+# The repo's one reconciler for this table, which also proves the
 # three scripts enforce it, is ./scripts/verify-image-caps.sh.
 MAX_PROMPT_CHARS = {
-    "gpt-image-2": 32000,
+    "gpt-image-2.6-sunburst": 32000,
     "nano-banana-pro": 50000,
 }
-# Templates are authored and validated against gpt-image-2 (their Model notes say
-# so), and the two generator skills that consume this file are locked to
-# gpt-image-2 and nano-banana-pro. So a body over gpt-image-2's room is a template
-# nobody can send on the default path, and that is L1's hard failure.
-DEFAULT_MODEL = "gpt-image-2"
+# The two generator skills that consume this file are locked to gpt-image-2.6-sunburst
+# and nano-banana-pro. (Most Model notes were written on gpt-image-2, the GPT model
+# the skills used before 1.13.0: the library's header says how to read them.) So a body
+# over this model's room is a template nobody can send on the default path, and that is
+# L1's hard failure.
+DEFAULT_MODEL = "gpt-image-2.6-sunburst"
 # The model with the least room. A body that fits the default but not this one is
 # not broken, it is narrower than the library implies, so L1 tracks it against an
 # exact baseline instead of failing on it. Since reve-2.1 was retired (API 2.48.0)
@@ -108,8 +109,8 @@ REQUIRED_FIELDS = ("When to use", "Aspect ratio", "Reference image", "Variables"
 #
 # Empty since reve-2.1 was retired (API 2.48.0). Re-measured 2026-08-08, it held
 # the three templates a run on that model was refused on before any brand fill:
-# T8 (2,595 characters), T11 (2,802) and T14 (2,909). All three fit gpt-image-2
-# and nano-banana-pro with more than 27,000 characters to spare.
+# T8 (2,595 characters), T11 (2,802) and T14 (2,909). All three fit
+# gpt-image-2.6-sunburst and nano-banana-pro with more than 27,000 characters to spare.
 BASELINE_OVER_TIGHTEST: dict[str, int] = {}
 
 # ── L3 registry ───────────────────────────────────────────────────────────────
@@ -303,7 +304,7 @@ def selftest() -> int:
     suffix_chars = sum(len(s) for s in load_suffixes().values())
     room = {m: cap - suffix_chars for m, cap in MAX_PROMPT_CHARS.items()}
     cases.append(("L1 arithmetic matches each generator's own gate",
-                  room == {"gpt-image-2": 30425,
+                  room == {"gpt-image-2.6-sunburst": 30425,
                            "nano-banana-pro": 48425}))
     cases.append(("L1 caps are one number per model, not one for the set",
                   len(set(MAX_PROMPT_CHARS.values())) == len(MAX_PROMPT_CHARS)))

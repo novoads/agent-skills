@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """
-Round-trip a clone-workflow prompt through gpt-image-2 or nano-banana-pro.
+Round-trip a clone-workflow prompt through gpt-image-2.6-sunburst or nano-banana-pro.
 
 This is the clone-image-ad skill's validator, NOT a production generator. The two
-generator skills are deliberately model-locked (chatgpt-image-ad to gpt-image-2,
+generator skills are deliberately model-locked (chatgpt-image-ad to gpt-image-2.6-sunburst,
 nano-banana-image-ad to nano-banana-pro) so a production run cannot drift models by
 accident. Cloning has the opposite requirement: Phase 4 validates against one model
 and Phase 8 re-runs the SAME template on another to fill in the Model notes block.
-So this one takes --model gpt-image-2 or nano-banana-pro, applies that model's own grid, and
-refuses the retired reve-2.1 by name and any other id as an invalid choice.
+So this one takes --model gpt-image-2.6-sunburst or nano-banana-pro, applies that
+model's own grid, and refuses reve-2.1 and gpt-image-2 by name and any other id as an
+invalid choice.
 
-`reve-2.1` was retired in API 2.48.0. `--model reve-2.1` stops here, before the network,
-with a line that says so and names the model to validate on instead.
+`reve-2.1` was retired in API 2.48.0, and OpenAI switches `gpt-image-2` off on February 10,
+2027. `--model` with either stops here, before the network, with a line that says so and
+names the model to validate on instead.
 
 It also carries the clone workflow's EDIT path: --source-image / --source-asset-id
-send `sourceAssetId` (a GPT-model field, sent here on gpt-image-2), which repaints named zones of an existing
-image while leaving the rest of the frame alone. That is Phase 7's second instrument
-— see the guide. It is mutually exclusive with --aspect-ratio, because an edit's
-output tracks the source's shape.
+send `sourceAssetId` (a GPT-model field, sent here on gpt-image-2.6-sunburst), which
+repaints named zones of an existing image while leaving the rest of the frame alone. That
+is Phase 7's second instrument — see the guide. It is mutually exclusive with
+--aspect-ratio, because an edit's output tracks the source's shape.
 
 COST: every picture is charged. Price it with POST /v1/estimates and get the user's yes
 BEFORE running this.
@@ -69,24 +71,29 @@ BASE_URL_DEFAULT = "https://api.novoads.ai"  # host only; this script appends /v
 # (API 2.48.0): see RETIRED below.
 #
 # This table is the whole file's source for every cap below. Read off the live
-# per-model request schemas at /v1/openapi.json and verified against deployed spec
-# 2.16.0 on 2026-08-08 (re-read at 2.59.0 on 2026-11-07) — re-check:
+# per-model request schemas at /v1/openapi.json, last at deployed spec 3.61.30 on
+# 2026-12-31 — re-check:
 # ./scripts/verify-image-caps.sh
 _WIDE_RATIOS = {"1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"}
 MODELS = {
-    "gpt-image-2":     {"ratios": {"1:1", "4:5", "2:3", "9:16", "16:9", "21:9"},
-                        "max_refs": 4,  "max_prompt_chars": 32000},
+    "gpt-image-2.6-sunburst": {"ratios": {"1:1", "4:5", "2:3", "9:16", "16:9", "21:9"},
+                               "max_refs": 4, "max_prompt_chars": 32000},
     "nano-banana-pro": {"ratios": _WIDE_RATIOS, "max_refs": 14, "max_prompt_chars": 50000},
 }
-# Ids the API's spec still names only to refuse them. A --model naming one stops in
-# argument parsing, before the network, with what happened and where to go instead,
-# rather than reaching the API's own 400 after an upload.
+# Ids this validator does not send: reve-2.1, which the API's spec still names only to
+# refuse it, and gpt-image-2, which OpenAI switches off on a set day. A --model naming one
+# stops in argument parsing, before the network, with what happened and where to go
+# instead, rather than after an upload.
 RETIRED = {
     "reve-2.1": (
         "reve-2.1 was retired in API 2.48.0: the API refuses it before any charge "
         "(400 invalid_input, details.reason \"model_retired\"). For a second opinion, "
-        "validate on the other model: nano-banana-pro if gpt-image-2 drew it, "
-        "gpt-image-2 if nano-banana-pro did."
+        "validate on the other model: nano-banana-pro if gpt-image-2.6-sunburst drew it, "
+        "gpt-image-2.6-sunburst if nano-banana-pro did."
+    ),
+    "gpt-image-2": (
+        "OpenAI switches gpt-image-2 off on February 10, 2027. Validate on "
+        "gpt-image-2.6-sunburst instead: the same aspect ratios, references and prompt length."
     ),
 }
 
@@ -764,7 +771,7 @@ def lint_placeholders(prompt: str) -> list[str]:
 
 def main() -> int:
     p = argparse.ArgumentParser(
-        description="Round-trip a clone prompt through gpt-image-2 or nano-banana-pro (validator, not a generator).",
+        description="Round-trip a clone prompt through gpt-image-2.6-sunburst or nano-banana-pro (validator, not a generator).",
     )
     p.add_argument("--prompt", required=True, help="Image prompt (post-rewrite).")
     p.add_argument(
@@ -787,7 +794,7 @@ def main() -> int:
         metavar="PATH",
         help=(
             "EDIT this local image instead of drawing a new one (uploaded for you). "
-            "gpt-image-2 only. Phase 7's second instrument: pass the ORIGINAL ad and a "
+            "gpt-image-2.6-sunburst only. Phase 7's second instrument: pass the ORIGINAL ad and a "
             "prompt naming only the brand zones that change. Counts against the "
             "reference cap, since that is what it becomes at the provider."
         ),
@@ -892,9 +899,9 @@ def main() -> int:
 
     editing = bool(args.source_image or args.source_asset_id)
 
-    if editing and args.model != "gpt-image-2":
+    if editing and args.model != "gpt-image-2.6-sunburst":
         log(
-            f"error: this validator edits on gpt-image-2 only; {args.model} has no edit "
+            f"error: this validator edits on gpt-image-2.6-sunburst only; {args.model} has no edit "
             f"mode on this API. Drop the source, or switch --model."
         )
         return 2

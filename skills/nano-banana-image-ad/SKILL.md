@@ -32,7 +32,7 @@ copies — read these from the repo you are working in.
 
 1. **This file** — endpoint, auth, upload flow, workflow phases.
 2. `shared/skills/image-ad-prompting/OVERVIEW.md` — the ecosystem hub: which skill, which model, what the family does and doesn't do.
-3. `shared/skills/nano-banana-image-ad/prompting/guide.md` — model-specific prompting (what Nano Banana Pro is good/bad at, when to switch to gpt-image-2).
+3. `shared/skills/nano-banana-image-ad/prompting/guide.md` — model-specific prompting (what Nano Banana Pro is good/bad at, when to switch to GPT Image).
 4. `shared/skills/image-ad-prompting/prompting/prompt-library.md` — 40 validated templates with per-model notes.
 5. `shared/skills/image-ad-prompting/prompting/safety-suffixes.md` — the 3 always-on guards.
 6. `skills/nano-banana-image-ad/scripts/generate_image.py` — the helper script (Python stdlib only).
@@ -42,13 +42,13 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 
 ## Hard rules — never relax
 
-1. **Model is `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3.** These are the only two Nano Banana models on this API — there is no `nano-banana-2`, no `nano-banana-edit`, no legacy `nano-banana`. A bare "Nano Banana" stays on `nano-banana-pro`, the default; only the number 3 moves a run to `nano-banana-3`, sent as `--model nano-banana-3`. The script refuses any other model. If the user asks for gpt-image-2, point them at `chatgpt-image-ad`.
+1. **Model is `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3.** These are the only two Nano Banana models on this API — there is no `nano-banana-2`, no `nano-banana-edit`, no legacy `nano-banana`. A bare "Nano Banana" stays on `nano-banana-pro`, the default; only the number 3 moves a run to `nano-banana-3`, sent as `--model nano-banana-3`. The script refuses any other model. If the user asks for GPT Image or ChatGPT Image, point them at `chatgpt-image-ad`.
 2. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (override only with `--allow-chrome`).
 3. **Edge-safe + glyph-safety suffixes always on** unless `--no-safe-zone` is explicit.
-4. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0) and on `nano-banana-3` (`gpt-image-2` takes 4). The script enforces it — and 2-4 well-chosen references usually beat many.
+4. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0) and on `nano-banana-3` (the GPT Image models take 4). The script enforces it — and 2-4 well-chosen references usually beat many.
 5. **Every brand mark that appears in the frame is passed as a reference asset.** Not a tip — a rule. (The one exception: a library template or finish whose **Reference image:** line says none, T8, its sticky notes finish and T13's comic finish, is sent with no reference and no `--pin-block`; its brand is only a hand-written name.) Image models invent brand-shaped content on any surface the prompt leaves unspecified, and state it as fact. Measured on the sibling model over a 34-template run (2026-08-04): the product label was faithful in **all 34** because a reference pinned it, while unpinned marks failed three ways — an invented back-of-can panel carrying a sourcing claim nobody wrote, a **Hydro Flask logo** on a prop thermos, and a drifted publication wordmark. This model's 14-reference headroom makes the rule cheap to follow: pin the product, the logo, and any third-party mark the concept needs. For product surfaces the ad does **not** show, say so explicitly (*"front label only; no invented label copy, no barcode"*). Unpinned means invented. **Pass it as `--pin-block "<one-line product description>"`** rather than writing the clause by hand: the script wraps the shared library's standard 346-character guard around your description, counts it against this model's prompt cap (50,000 characters, the largest on the API, deployed spec 2.16.0, verified 2026-08-08), and refuses pre-network naming the pin block's share if it does not fit. Hand-written pin blocks ran ~700 characters and used to be the single largest cause of a refused prompt, back when the cap was 4,000 on every model. At 50,000 that pressure is gone, and the reason to pass `--pin-block` is that the standard guard is the wording that was measured to work.
 6. **No Meta upload from this skill.** Image generation only. Hand off via filesystem paths.
-7. **Always show a live cost estimate before generating, and get an explicit yes.** The price comes from `POST /v1/estimates` in this session — never from memory, never from `logs/novoads-api.jsonl`, never from `MASTER_CONTEXT.md`. There are no credit numbers written down anywhere in this repo, on purpose. Nano Banana Pro costs more per image than gpt-image-2, so the model choice is worth surfacing when you show the quote.
+7. **Always show a live cost estimate before generating, and get an explicit yes.** The price comes from `POST /v1/estimates` in this session — never from memory, never from `logs/novoads-api.jsonl`, never from `MASTER_CONTEXT.md`. There are no credit numbers written down anywhere in this repo, on purpose. Nano Banana Pro costs more per image than GPT Image at its default quality, so the model choice is worth surfacing when you show the quote.
 
 ## Prerequisites
 
@@ -88,7 +88,7 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 | `idempotencyKey` | sent by the script, a new one per call and the same on that call's resends, and printed before the call: the same key within 24 hours answers with the first call's job instead of rendering and charging again, and after 24 hours draws and charges again. `--idempotency-key <key>` sends a printed key again from a new run, for the same call only, since it answers with the first picture whatever the prompt now says: a QA retry or a corrected prompt runs without it |
 
 This model takes the **full ratio set** — including `3:2`, `3:4`, `4:3` and `5:4`, which
-`gpt-image-2` does not. That is the one hard reason to route a bespoke prompt here regardless
+`gpt-image-2.6-sunburst` does not. That is the one hard reason to route a bespoke prompt here regardless
 of style.
 
 **`nano-banana-3` takes the same request.** The same ten ratios, the same 14 references, the same
@@ -133,7 +133,7 @@ the user, which is one decision at a time and never this four-item brief up fron
 
 Read `shared/skills/image-ad-prompting/prompting/prompt-library.md`. If the user's brief
 matches a template, **check the Model notes block** — only proceed if nano-banana is marked
-clean, preferred, or strong. If gpt-image-2 is preferred, suggest switching skills.
+clean, preferred, or strong. If GPT Image is preferred, suggest switching skills.
 
 Fill `{placeholders}` and show the user the rewritten prompt. Ask for approval before generating.
 
@@ -228,7 +228,7 @@ write them to `./generated/run-<ts>.jsonl` for downstream consumption.
 ## Out of scope — fail clearly
 
 - **Meta upload** — the `meta-ad-builder` skill.
-- **ChatGPT Image 2 / gpt-image-2 generation** — use `chatgpt-image-ad`.
+- **ChatGPT Image / GPT Image generation** — use `chatgpt-image-ad`.
 - **Editing an existing image**: not on this model. Route it to `chatgpt-image-ad`, which edits from a prompt through `sourceAssetId`.
 - **Video, carousel, DCO ads** — image only. Video lives in the `novoads-api` skill.
 - **Ad copy writing** — different skill.
@@ -238,7 +238,7 @@ write them to `./generated/run-<ts>.jsonl` for downstream consumption.
 
 | What you see | What it means |
 |---|---|
-| `400 invalid_input` with `details.issues` | A malformed field. Most often more than **14** `referenceAssetIds` — that is this model's cap, and 4 is `gpt-image-2`'s, so do not carry the sibling's number here — a `numImages` above 4, or a prompt over this model's 50,000 characters. The refusal reads `Too big: expected array to have <=14 items`. Nothing was charged. |
+| `400 invalid_input` with `details.issues` | A malformed field. Most often more than **14** `referenceAssetIds` — that is this model's cap, and 4 is the GPT Image models', so do not carry the sibling's number here — a `numImages` above 4, or a prompt over this model's 50,000 characters. The refusal reads `Too big: expected array to have <=14 items`. Nothing was charged. |
 | `401 unauthorized` | Missing, malformed or revoked key. Send the user to <https://novoads.ai/dashboard/settings?tab=api>. |
 | `402 insufficient_credits` | Nothing was charged. `details` carries `required`, `available`, `shortBy` and `topUpUrl`: Phase 4's rule. Do not retry. |
 | `403 forbidden` | `details.reason` says which: `plan_required`, `subscription_inactive`, or API access off for the account. |

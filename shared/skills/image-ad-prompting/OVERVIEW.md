@@ -1,8 +1,8 @@
 # Image-ad ecosystem — overview for AI coding agents
 
-**One-line summary:** three skills + one shared prompt library let you generate standalone Meta image-ad creatives on two of the Novoads image model families — ChatGPT Image 2 and Nano Banana (Pro, or Nano Banana 3 when the user names it) — and reverse-engineer existing ads into reusable templates. Output is image files. Meta-side uploading is handled by a *separate* `meta-ad-builder` skill, not by these.
+**One-line summary:** three skills + one shared prompt library let you generate standalone Meta image-ad creatives on two of the Novoads image model families — ChatGPT Image (GPT Image 2.6) and Nano Banana (Pro, or Nano Banana 3 when the user names it) — and reverse-engineer existing ads into reusable templates. Output is image files. Meta-side uploading is handled by a *separate* `meta-ad-builder` skill, not by these.
 
-**Read this whole file** at the start of any session where the user mentions: making an ad, image creative, ad library, gpt-image-2, ChatGPT Image 2, Nano Banana, Nano Banana Pro, Nano Banana 3, Reve, cloning an ad, reverse-engineering an ad, or anything in the `T1–T42` template namespace.
+**Read this whole file** at the start of any session where the user mentions: making an ad, image creative, ad library, GPT Image 2.6, gpt-image-2, ChatGPT Image, Nano Banana, Nano Banana Pro, Nano Banana 3, Reve, cloning an ad, reverse-engineering an ad, or anything in the `T1–T42` template namespace.
 
 ---
 
@@ -20,7 +20,7 @@
 │   └ OVERVIEW.md                   this file                     │
 ├─────────────────────────────────────────────────────────────────┤
 │ GENERATOR SKILLS (produce image files)                          │
-│ skills/chatgpt-image-ad/         → gpt-image-2                  │
+│ skills/chatgpt-image-ad/         → gpt-image-2.6-sunburst       │
 │ skills/nano-banana-image-ad/     → nano-banana-pro              │
 │                                    nano-banana-3, by name       │
 ├─────────────────────────────────────────────────────────────────┤
@@ -101,13 +101,13 @@ it, silently. Option 2 above is the only path where no template decides, so it i
 place the engine reaches the user, and it arrives already chosen:
 
 ```
-1) GPT Image 2 (recommended): your concept is text-forward and this engine nails typography.
+1) GPT Image 2.6 (recommended): your concept is text-forward and this engine nails typography.
 2) Nano Banana Pro: pick this instead for photoreal (product in hand, lifestyle, multi-reference scenes). Nano Banana 3 when the user names it: the same skill, `--model nano-banana-3`.
 ```
 
 The one-line reason is **derived from the actual concept**, not pasted. Swap which one is
 recommended when the concept is photoreal, keeping the same shape. When the concept carries
-no format signal either way, recommend GPT Image 2.
+no format signal either way, recommend GPT Image 2.6.
 
 ### D. A file arriving in chat
 
@@ -157,9 +157,9 @@ Every image in this ecosystem comes from the same call: **`POST /v1/images`**, w
 `GET /v1/generations/{jobId}` to a terminal status, reads `outputUrl` and `outputAssetId` there (`images[]` too on a job of several) and never resubmits under a new key, because that is a second charge (its own `idempotencyKey` only answers `running` again). `Authorization: Bearer $NOVOADS_API_KEY`. The full contract lives in
 the `novoads-api` skill's `reference.md`; this table is only what differs *between the models*.
 
-| | `gpt-image-2` | `nano-banana-pro` |
+| | `gpt-image-2.6-sunburst` | `nano-banana-pro` |
 |---|---|---|
-| **Default?** | no: a call naming no `model` renders `gpt-image-2.6-sunburst` (API 2.58.0), so name this one | no |
+| **Default?** | yes, since API 2.58.0; the scripts name it all the same | no |
 | **Prompt cap** | model cap | model cap |
 | **Reference images** | up to 4 `referenceAssetIds` | up to 14 |
 | **Aspect ratios** | `1:1` `4:5` `2:3` `9:16` `16:9` `21:9` | those plus `3:2` `3:4` `4:3` `5:4` |
@@ -176,7 +176,7 @@ Notes that bite:
 - **The four ratios the template library actually uses (`1:1`, `2:3`, `4:5`, `9:16`) are supported
   on both models**, so no template needs a fallback-and-crop. Only bespoke prompts can
   hit the gap: `3:2`, `3:4`, `4:3` and `5:4` exist on Nano Banana Pro but **not** on
-  gpt-image-2.
+  GPT Image.
 - **`numImages` is one call, not N calls.** Ask for 4 variants by sending `numImages: 4` and
   the response comes back with four images in `images[]`. Do not fan out four parallel
   requests — that burns four of your twelve image slots for no benefit.
@@ -190,7 +190,7 @@ Notes that bite:
 `gpt-image-2` in spec 2.10.0, on the 2.5 pair in 2.25.0 and on the 2.6 pair in 2.57.0. It edits
 an existing image from a prompt ("change the background of this one", "remove the text").
 `nano-banana-pro` and the two Seedream 5 models do not publish the field, so an edit request
-routes to `chatgpt-image-ad`, whose script sends `gpt-image-2`, regardless of which model the
+routes to `chatgpt-image-ad`, whose script sends `gpt-image-2.6-sunburst`, regardless of which model the
 aesthetic would otherwise favour.
 
 Still no mask, no region select, no img2img strength dial: the change is described in words.
@@ -216,11 +216,13 @@ prompt from the 40-template library and the skills here, with the product photo 
 
 The user's first sentence usually tells you which way to branch.
 
-**Step 1: Are they generating from scratch, or cloning an existing ad image?**
+**Step 1: Are they generating from scratch, cloning an existing ad image, or changing a finished picture?**
 
 - **Generating** → one of the two generator skills.
 - **Cloning** (they shared an ad image and want it as a reusable prompt) → the single
   `clone-image-ad` skill (it asks which model to validate against at Phase 1).
+- **Changing one thing in a finished picture** (a word, the background, something taken out) →
+  `chatgpt-image-ad`, its Phase 5b.
 
 **Step 2: Pick the model. This step is internal.**
 
@@ -235,12 +237,12 @@ gives above. The table itself is never shown.
 | Handheld whiteboard signs, napkin handwritten testimonials, sticky-note + product flatlays, letter-board signs, lifestyle scenes, OOH/transit photography, scratch-off tickets, **photoreal / material-rich / multi-reference** ads | **`nano-banana-image-ad`** |
 | A second opinion on one family's render of a template, or a deliberately different look on a concept that already works | the other family on the same template: a Nano Banana (`nano-banana-pro`, or `nano-banana-3` by name) if a GPT model drew it, a GPT model if a Nano Banana did (`reve-2.1` was retired in API 2.48.0 and is refused before any charge). When both families have drawn the same template wrong, the template is the problem: fix its prompt before paying for a third render. |
 | Ambiguous? | Look up the matching template in `prompting/prompt-library.md` and read its `Model notes:` block — every entry recommends one. |
-| No template applies **and** the concept carries no format signal either way | **`chatgpt-image-ad`** is the tiebreak. Its script sends `gpt-image-2` by name; a call that names no model renders `gpt-image-2.6-sunburst` (API 2.58.0), so never drop `model` to reach `gpt-image-2`. |
+| No template applies **and** the concept carries no format signal either way | **`chatgpt-image-ad`** is the tiebreak. Its script sends `gpt-image-2.6-sunburst` by name, which is also what a call that names no model renders (API 2.58.0). |
 
 **Step 3: For cloning, the `clone-image-ad` skill handles both models.** At Phase 1 it
 asks the user (or auto-detects from the reference's typography-vs-photo balance) which model
 to validate against. It then renders through its own validator,
-`skills/clone-image-ad/scripts/validate_image.py` (`--model gpt-image-2` or
+`skills/clone-image-ad/scripts/validate_image.py` (`--model gpt-image-2.6-sunburst` or
 `--model nano-banana-pro`). Phase 8 optionally cross-validates on a second model so the
 resulting library entry has `Model notes:` for more than one.
 
@@ -274,11 +276,12 @@ Every generator script auto-appends three guards to the prompt:
 
 Full text in [safety-suffixes.md](prompting/safety-suffixes.md). **Do not silently disable these** — they fix
 recurring rendering failures across every modern image model. If you need to disable one for a
-specific run, use `--allow-chrome` or `--no-safe-zone` flags and document why.
+specific run, use `--allow-chrome` or `--no-safe-zone` flags and document why. An edit of a finished
+picture passes both: `chatgpt-image-ad`, Phase 5b.
 
 The suffixes count against the prompt cap of whichever model you send to, and together they
-run to exactly **1,575**. **That cap is per model**, not one number: 32,000 on `gpt-image-2`,
-50,000 on `nano-banana-pro` (deployed spec 2.16.0, verified 2026-08-08).
+run to exactly **1,575**. **That cap is per model**, not one number: 32,000 on `gpt-image-2.6-sunburst`,
+50,000 on `nano-banana-pro` (deployed spec 3.61.30, read 2026-12-31).
 The script measures the final prompt against the model it is locked to, or the one you named,
 and refuses pre-network with the exact overage, so an overflow costs a round trip rather than
 credits.
@@ -345,8 +348,8 @@ This is the workflow inside any chat session where the user wants to make an ad:
    `--aspect-ratio`, `--n`, and reference images. The script polls a render that answers `running`, then hands back finished images,
    with `creditsCharged` telling you what it actually cost.
 
-6. **Visual QA.** Read each output image. Check for: garbled small text (most common
-   gpt-image-2 failure), extra fingers / wrong limb count (Nano Banana failure), wordmark
+6. **Visual QA.** Read each output image. Check for: garbled small text (the most common
+   GPT Image failure), extra fingers / wrong limb count (Nano Banana failure), wordmark
    drift, wrong text count, UI proportion drift. Regenerate with a revised prompt if defective
    (cap 2 retries). **Each retry is a fresh charge**, there is no free re-roll, inside the yes
    *F. Money* got. Report the extra credits at the end of the run.
@@ -388,7 +391,7 @@ Surface these limits clearly when the user asks for anything outside scope:
 - **Ad copy writing.** Different skill (the user's `meta-ad-builder` or equivalent handles body/headline).
 - **Video, carousel, DCO ads.** Image only. For video, the `novoads-api` skill owns the video models.
 - **Masked or region editing.** No model on this API has a mask, a region select or an inpainting path. An edit described in words is on the five GPT models and routes to `chatgpt-image-ad`; any other model can only redraw from the original as a reference, which is a fresh generation: say that, don't imply an edit.
-- **Cross-model in one run.** If the user wants gpt-image-2 AND nano-banana-pro variants of the same prompt, run the generators sequentially. Each generator skill is locked to its own models: `chatgpt-image-ad` to `gpt-image-2`, `nano-banana-image-ad` to `nano-banana-pro` (or `nano-banana-3` by name).
+- **Cross-model in one run.** If the user wants GPT Image AND Nano Banana variants of the same prompt, run the generators sequentially. Each generator skill is locked to its own models: `chatgpt-image-ad` to `gpt-image-2.6-sunburst`, `nano-banana-image-ad` to `nano-banana-pro` (or `nano-banana-3` by name).
 
 ---
 

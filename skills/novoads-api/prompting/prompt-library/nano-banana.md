@@ -34,9 +34,9 @@ The image models this page routes between, all on the same endpoint (the three S
 |---|---|
 | `gpt-image-2.6-sunburst` (the API default since deployed spec 2.58.0) | Typography, dense small text, UI mimicry, and the one to name when labels and fine detail have to come back exact. The newest; slower than Flare. |
 | `gpt-image-2.6-flare` | The same grid and the same price as 2.6 Sunburst, faster. The everyday choice in the GPT family. |
-| `gpt-image-2.5-sunburst` | The 2.5 Sunburst, still offered, at 2.6's price. It can come back larger than 2.6 (up to 2160 x 3840 at `9:16` at `high`, where 2.6 is 1088 x 1920 at every `quality`): name it when the size matters, and read `width` and `height` on the response. |
+| `gpt-image-2.5-sunburst` | The 2.5 Sunburst, still offered, at 2.6's price. It can come back larger than 2.6 (a square at 2048 x 2048 at `medium`, up to 2160 x 3840 at `9:16` at `high`, where 2.6 is 1024 x 1024 and 1088 x 1920 at every `quality`): name it when the size matters, and read `width` and `height` on the response. |
 | `gpt-image-2.5-flare` | The 2.5 Flare, still offered, at the same price. |
-| `gpt-image-2` | The original GPT model, unchanged and still offered. Same six ratios, same reference cap, same prompt ceiling as the four above; its own price at `high`. |
+| `gpt-image-2` | The original GPT model. OpenAI switches it off on February 10, 2027: name `gpt-image-2.6-sunburst` in its place. Same six ratios, same reference cap, same prompt ceiling as the four above; its own price at `high`. |
 | `nano-banana-pro` | Photoreal humans, material realism, multi-reference blending, character continuity. |
 | `nano-banana-3` | Nano Banana 3, only when the user names it. The same request as `nano-banana-pro`: the same ten ratios, 14 references, 50,000 characters. The craft on this page was learned on Pro and is untested on 3. |
 | `reve-2.1` | Retired (API 2.48.0): refused before any charge with `400` `invalid_input`, `details.reason: "model_retired"`. For a third opinion, render on another model in this table. |
@@ -89,7 +89,7 @@ the POST's wait answers `running` instead: QA it once the polled job has `succee
 - **Face:** duplicate or merged features, asymmetry beyond natural range, distorted eyes or teeth
 - **Objects:** merged geometry, floating items, melted product edges (product shots)
 - **Artifacts:** obvious seams, texture soup, stray body parts at frame edges
-- **Small text:** this is Nano Banana's weak spot. If legible dense text is the point of the image, the job belongs on `gpt-image-2`.
+- **Small text:** this is Nano Banana's weak spot. If legible dense text is the point of the image, the job belongs on `gpt-image-2.6-sunburst`.
 
 If anything looks off, follow the **Regeneration loop** — do not hand a defective still to the
 user as the only option without at least one retry (unless they explicitly waive QA).

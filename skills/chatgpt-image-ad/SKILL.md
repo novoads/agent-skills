@@ -2,13 +2,13 @@
 name: chatgpt-image-ad
 metadata: {packVersion: 1.12.0}
 description: >-
-  Generate one or more standalone Meta image-ad creatives via ChatGPT Image 2 (gpt-image-2) through the Novoads API. Locks the model, auto-strips platform chrome, enforces edge-safe layouts and glyph-safety inside body text. Use when the user asks for a "gpt-image-2 ad", "ChatGPT Image ad", "Image 2 ad creative", "make a static image ad with GPT", or anchors on a need for typography-heavy / dense-text / UI-mimicry ad creatives (chat threads, comparison tables, fake search results, iOS dialogs, Slack snapshots, ChatGPT-conversation ads, Apple Notes lists). Does NOT trigger on Nano Banana cues — use nano-banana-image-ad for those.
+  Generate one or more standalone Meta image-ad creatives via ChatGPT Image (GPT Image 2.6, gpt-image-2.6-sunburst) through the Novoads API. Locks the model, auto-strips platform chrome, enforces edge-safe layouts and glyph-safety inside body text. Use when the user asks for a "gpt-image-2 ad", "GPT Image 2.6 ad", "ChatGPT Image ad", "Image 2 ad creative", "make a static image ad with GPT", or anchors on a need for typography-heavy / dense-text / UI-mimicry ad creatives (chat threads, comparison tables, fake search results, iOS dialogs, Slack snapshots, ChatGPT-conversation ads, Apple Notes lists). Also when one thing has to change in a finished picture: a word, the background, something taken out. Does NOT trigger on Nano Banana cues — use nano-banana-image-ad for those.
 ---
 
 # chatgpt-image-ad
 
 Generate one or more **standalone Meta ad image creatives** via Novoads' `POST /v1/images`
-with `model: "gpt-image-2"`. Hands the image paths off to your Meta-ad-builder skill — this
+with `model: "gpt-image-2.6-sunburst"`. Hands the image paths off to your Meta-ad-builder skill — this
 skill does not upload to Meta itself.
 
 ## If the `shared/` files are not on disk
@@ -32,7 +32,7 @@ copies — read these from the repo you are working in.
 
 1. **This file** — endpoint, auth, upload flow, workflow phases.
 2. `shared/skills/image-ad-prompting/OVERVIEW.md` — the ecosystem hub: which skill, which model, what the family does and doesn't do.
-3. `shared/skills/chatgpt-image-ad/prompting/guide.md` — model-specific prompting (what gpt-image-2 is good/bad at, when to switch to nano-banana-pro).
+3. `shared/skills/chatgpt-image-ad/prompting/guide.md` — model-specific prompting (what GPT Image is good/bad at, when to switch to nano-banana-pro).
 4. `shared/skills/image-ad-prompting/prompting/prompt-library.md` — 40 validated templates with per-model notes.
 5. `shared/skills/image-ad-prompting/prompting/safety-suffixes.md` — the 3 always-on guards.
 6. `skills/chatgpt-image-ad/scripts/generate_image.py` — the helper script (Python stdlib only).
@@ -42,11 +42,11 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 
 ## Hard rules — never relax
 
-1. **Model is `gpt-image-2`.** The script refuses any other value. If the user asks for Nano Banana, point them at `nano-banana-image-ad`.
-2. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (override with `--allow-chrome` only when the ad's concept *requires* chrome — rare).
-3. **Edge-safe + glyph-safety suffixes always on** unless `--no-safe-zone` is explicit. They fix real failures; don't remove silently.
-4. **Max 4 reference images.** `referenceAssetIds` caps at 4 on `gpt-image-2` (`nano-banana-pro` takes up to 14 — spec 2.7.0). The script enforces it.
-5. **Every brand mark that appears in the frame is passed as a reference asset.** Not a tip — a rule. (The one exception: a library template or finish whose **Reference image:** line says none, T8, its sticky notes finish and T13's comic finish, is sent with no reference and no `--pin-block`; its brand is only a hand-written name.) This model invents brand-shaped content on any surface the prompt leaves unspecified, and it states it as fact. Measured over a 34-template run on one real product (2026-08-04): the label was faithful in **all 34** because a reference pinned it, while unpinned marks failed three ways — a billboard invented a *back-of-can view* carrying "OUR WATER IS SOURCED FROM THE AUSTRIAN ALPS…" with an icon row and a barcode, a prop thermos rendered a **Hydro Flask logo**, and a publication wordmark drifted. So: pin the product, pin the logo, pin any third-party mark the concept needs; and for product surfaces the ad does **not** show, say so — *"front label only; do NOT render the back of the can, no invented label copy, no ingredient text, no sourcing statement, no barcode."* One retry with that wording cured the fabricated claim completely. Unpinned means invented. **Pass it as `--pin-block "<one-line product description>"`** rather than writing the clause by hand: the script wraps the shared library's standard 346-character guard around your description, counts it against this model's prompt cap (32,000 characters, deployed spec 2.16.0, verified 2026-08-08), and refuses pre-network naming the pin block's share if it does not fit. Hand-written pin blocks ran ~700 characters and used to be the single largest cause of a refused prompt, back when the cap was 4,000 on every model. At 32,000 a hand-written block no longer overflows anything, and the reason to pass `--pin-block` is that the standard guard is the wording that was measured to work.
+1. **Model is `gpt-image-2.6-sunburst`.** The script refuses any other value. OpenAI switches `gpt-image-2`, the model this skill used before version 1.13.0, off on February 10, 2027: when the user asks for it by name, draw on this one and say so in one line. If the user asks for Nano Banana, point them at `nano-banana-image-ad`.
+2. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (override with `--allow-chrome` only when the ad's concept *requires* chrome, which is rare, or on an edit: Phase 5b).
+3. **Edge-safe + glyph-safety suffixes always on** unless `--no-safe-zone` is explicit (an edit: Phase 5b). They fix real failures; don't remove silently.
+4. **Max 4 reference images.** `referenceAssetIds` caps at 4 on `gpt-image-2.6-sunburst` (`nano-banana-pro` takes up to 14 — spec 2.7.0). The script enforces it.
+5. **Every brand mark that appears in the frame is passed as a reference asset.** Not a tip — a rule. (The one exception: a library template or finish whose **Reference image:** line says none, T8, its sticky notes finish and T13's comic finish, is sent with no reference and no `--pin-block`; its brand is only a hand-written name.) This model invents brand-shaped content on any surface the prompt leaves unspecified, and it states it as fact. Measured on `gpt-image-2` over a 34-template run on one real product (2026-08-04): the label was faithful in **all 34** because a reference pinned it, while unpinned marks failed three ways — a billboard invented a *back-of-can view* carrying "OUR WATER IS SOURCED FROM THE AUSTRIAN ALPS…" with an icon row and a barcode, a prop thermos rendered a **Hydro Flask logo**, and a publication wordmark drifted. So: pin the product, pin the logo, pin any third-party mark the concept needs; and for product surfaces the ad does **not** show, say so — *"front label only; do NOT render the back of the can, no invented label copy, no ingredient text, no sourcing statement, no barcode."* One retry with that wording cured the fabricated claim completely. Unpinned means invented. **Pass it as `--pin-block "<one-line product description>"`** rather than writing the clause by hand: the script wraps the shared library's standard 346-character guard around your description, counts it against this model's prompt cap (32,000 characters, deployed spec 3.61.30, read 2026-12-31), and refuses pre-network naming the pin block's share if it does not fit. Hand-written pin blocks ran ~700 characters and used to be the single largest cause of a refused prompt, back when the cap was 4,000 on every model. At 32,000 a hand-written block no longer overflows anything, and the reason to pass `--pin-block` is that the standard guard is the wording that was measured to work.
 6. **No Meta upload from this skill.** Image generation only. Hand off via filesystem paths.
 7. **Always show a live cost estimate before generating, and get an explicit yes.** The price comes from `POST /v1/estimates` in this session — never from memory, never from `logs/novoads-api.jsonl`, never from `MASTER_CONTEXT.md`. There are no credit numbers written down anywhere in this repo, on purpose.
 
@@ -79,7 +79,7 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 
 | Field | Value |
 |---|---|
-| `model` | `gpt-image-2`, locked by the script. No longer the API default; see the note under the table. |
+| `model` | `gpt-image-2.6-sunburst`, locked by the script. Also what the API draws on when a call names no model (API 2.58.0). Its siblings: the note under the table. |
 | `prompt` | the image prompt — the always-on suffixes count against the model's cap |
 | `aspectRatio` | `1:1` `4:5` `2:3` `9:16` `16:9` `21:9` — **defaults to `1:1`**, so always set it |
 | `referenceAssetIds` | up to **4**, order preserved, addressable positionally from the prompt |
@@ -91,21 +91,17 @@ concurrency, the upload contract — the `novoads-api` skill's `reference.md` is
 The request schema is strict, so sending one is a `400` before anything is charged.
 No template in the shared library needs them.
 
-**Four newer GPT models now sit beside this one, and the newest Sunburst is worth naming by
-hand.** Deployed spec 2.25.0 added `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst`, and 2.57.0
-added `gpt-image-2.6-flare` and `gpt-image-2.6-sunburst`. The API's default when `model` is
-omitted moved from `gpt-image-2` to 2.5 Sunburst in 2.25.0, and to 2.6 Sunburst in 2.58.0. This
-skill still locks `gpt-image-2`, which is unchanged and still offered. **When the brief turns on
-label text, small legal copy, a wordmark or a spec table coming back exact, render it on
-`gpt-image-2.6-sunburst` instead**, or on `gpt-image-2.5-sunburst` when the render has to come
-back larger than 2.6's 1088 x 1920 at `9:16` (2.5 goes up to 2160 x 3840 at `high`; read `width` and
-`height` on the response). Sunburst is the slower model of each pair and
-the one built to hold fine detail. Everything in this skill carries over unaltered: the same six
+**Two siblings are worth knowing.** `gpt-image-2.6-flare` is the fast one of this pair, at the same
+price; this one, Sunburst, is slower and built to hold fine detail: label text, small legal copy, a
+wordmark, a spec table. `gpt-image-2.5-sunburst` is the one to name when the render has to come back
+larger, as `png`: at `medium` it draws a square at 2048 x 2048, and larger still at `high`, where 2.6 draws
+1024 x 1024 at every `quality`; at `high` a `9:16` comes back at up to 2160 x 3840, where 2.6 stays at
+1088 x 1920 (`4:5` is 1024 x 1280 on both; read `width` and `height` on the response). Everything in this skill carries over to both unaltered: the same six
 aspect ratios, the same **cap of 4 `referenceAssetIds`**, the same 32,000-character prompt
 ceiling and the same `sourceAssetId` edit arm, so the change is the `model` value and nothing
-else in the body. The price is not the same at `high`, so price it with the `image` arm of
-`POST /v1/estimates` first and wait for a yes, the same as any other call here. `generate_image.py` refuses any
-value but `gpt-image-2`, so a Sunburst render is a direct `POST /v1/images` call.
+else in the body. `generate_image.py` refuses any value but its own, so either one is a direct
+`POST /v1/images` call: price it with the `image` arm of `POST /v1/estimates` first and wait for a
+yes, the same as any other call here.
 
 **N variants is one call, not N calls.** Send `numImages: 4` and four images come back in
 `images[]`. Do not fan out four parallel requests — that burns four of your twelve image
@@ -156,8 +152,9 @@ the user, which is one decision at a time and never this four-item brief up fron
 ### Phase 3: Prompt rewrite
 
 Read `shared/skills/image-ad-prompting/prompting/prompt-library.md`. If the user's brief maps
-onto a template, **check the Model notes block** — only proceed if `gpt-image-2` is marked
-clean or preferred. If nano-banana-pro is preferred, suggest switching skills before generating.
+onto a template, **check the Model notes block** — only proceed if its GPT Image note is marked
+clean or preferred: the `gpt-image-2.6-sunburst` note where the entry has one, else its `gpt-image-2`
+note, written on the model this skill used before version 1.13.0. If nano-banana-pro is preferred, suggest switching skills before generating.
 
 Fill the `{placeholders}` and show the user the rewritten prompt. Ask "Use this, edit it, or
 start over?" Loop until approved.
@@ -171,7 +168,7 @@ For fresh prompts (no template match), follow the structure in
 curl -sS -X POST "${NOVOADS_BASE_URL:-https://api.novoads.ai}/v1/estimates" \
   -H "Authorization: Bearer $NOVOADS_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"kind":"image","model":"gpt-image-2","prompt":"<final prompt>","numImages":<how many>}'
+  -d '{"kind":"image","model":"gpt-image-2.6-sunburst","prompt":"<final prompt>","numImages":<how many>}'
 ```
 
 It charges nothing, and it is the only legitimate source of a price. Show the user `credits`, and whether
@@ -215,12 +212,13 @@ never an estimate. Observability only, never a pricing source.
 
 ### Phase 5b: For an edit run
 
-Same seven phases; four differences, all of them consequences of editing rather than drawing.
+Same seven phases; five differences, all of them consequences of editing rather than drawing.
 
 ```bash
 ./skills/chatgpt-image-ad/scripts/generate_image.py \
   --prompt "Remove the sticker on the bottle. Change nothing else." \
   --source-image ./generated/T36-....png \
+  --allow-chrome --no-safe-zone \
   --out ./generated \
   --env-file .env
 ```
@@ -228,6 +226,10 @@ Same seven phases; four differences, all of them consequences of editing rather 
 1. **No `--aspect-ratio`.** The script refuses the pair locally, before spending, for the
    same reason the API does. Use `--source-asset-id` instead of `--source-image` when the
    image is already uploaded — re-uploading the same bytes mints a second asset.
+   The picture comes back at this model's size for its shape, 1024 x 1024 for a square and
+   1088 x 1920 at `9:16`, even when the source is larger. When it is, say so before the yes,
+   and offer the same edit on `gpt-image-2.5-sunburst` as a direct call, as `png`. Not for a
+   picture that lands on `4:5`, such as an upright phone photo: it is 1024 x 1280 on both.
 2. **The prompt names the CHANGE and pins everything else.** "Remove the sticker" leaves the
    rest of the frame unspecified, and unspecified is what this model reinvents. Say what
    must not move: *"Change nothing else. Keep the label, the wordmark, the lighting and the
@@ -239,6 +241,10 @@ Same seven phases; four differences, all of them consequences of editing rather 
 4. **Phase 6 QA is unchanged and still mandatory.** An edit is a fresh render, not a patch:
    nothing carries over pixel-for-pixel, so the whole frame is in scope for QA, not only
    the region you asked about. Compare against the source side by side.
+5. **`--allow-chrome --no-safe-zone`.** Those two guards are for a new picture. On an edit they can
+   take out or move parts nobody asked to change. The guard for clean letters stays on by itself.
+   It says no emoji inside chat bubbles: when the picture has some there, add "Keep every emoji
+   as it is" to the prompt.
 
 Cost is a normal image: an edit is one image, charged once, priced by `POST /v1/estimates`
 like any other. Confirm it in Phase 4 the same way.
@@ -246,7 +252,7 @@ like any other. Confirm it in Phase 4 the same way.
 ### Phase 6: Visual QA (MANDATORY)
 
 For each image, **read it** and inspect for:
-- Garbled small text (most common gpt-image-2 failure on dense body text)
+- Garbled small text (the most common GPT Image failure on dense body text)
 - Wordmark drift (if a brand wordmark wasn't passed as `--image-ref`)
 - Wrong text count (e.g. 4 Slack messages instead of 3)
 - iOS dialog / UI proportion drift
@@ -307,8 +313,8 @@ wrong angle), because that flaw is worth catching before 30 more images carry it
 engine's set is one half of one plan: the templates the library routes to the other
 generator ride the same total and render in the same run
 (`shared/skills/image-ad-prompting/OVERVIEW.md` § Presenting choices to the user).
-Every other template whose `Model notes` block marks `gpt-image-2`
-clean or preferred. **Count them from `prompt-library.md` at run time; do not carry a number
+Every other template whose `Model notes` block marks its GPT Image note (`gpt-image-2.6-sunburst` where
+the entry has one, else `gpt-image-2`) clean or preferred. **Count them from `prompt-library.md` at run time; do not carry a number
 from a previous run or from another product's library** — entries get added, and Model notes
 get corrected by exactly the kind of run you are doing now. Templates marked `acceptable`,
 or whose note leads with a caveat rather than "clean", are not in the set; name them in the
@@ -357,12 +363,12 @@ that is `clone-image-ad`'s job.
 ## Files this skill owns
 
 - `skills/chatgpt-image-ad/SKILL.md` — this file
-- `skills/chatgpt-image-ad/scripts/generate_image.py` — the gpt-image-2 caller (upload + generate + download)
+- `skills/chatgpt-image-ad/scripts/generate_image.py` — the GPT Image caller (upload + generate + download)
 
 ## See also
 
 - `shared/skills/image-ad-prompting/OVERVIEW.md` — ecosystem hub, read first
-- `shared/skills/chatgpt-image-ad/prompting/guide.md` — gpt-image-2 strengths/limits, retry playbook
+- `shared/skills/chatgpt-image-ad/prompting/guide.md` — GPT Image strengths/limits, retry playbook
 - `shared/skills/image-ad-prompting/prompting/prompt-library.md` — 40 validated templates
 - `shared/skills/image-ad-prompting/prompting/template-format.md` — entry skeleton for new templates
 - `shared/skills/image-ad-prompting/prompting/safety-suffixes.md` — the 3 always-on guards

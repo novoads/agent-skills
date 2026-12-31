@@ -30,7 +30,7 @@ ROOT = Path(sys.argv[1])
 PY_SCRIPTS = [
     ("chatgpt", ROOT / "skills/chatgpt-image-ad/scripts/generate_image.py", []),
     ("nano", ROOT / "skills/nano-banana-image-ad/scripts/generate_image.py", []),
-    ("validate", ROOT / "skills/clone-image-ad/scripts/validate_image.py", ["--model", "gpt-image-2"]),
+    ("validate", ROOT / "skills/clone-image-ad/scripts/validate_image.py", ["--model", "gpt-image-2.6-sunburst"]),
 ]
 BATCH = ROOT / "skills/generate-youtube-thumbnail/scripts/generate-batch.sh"
 PROMPT = "a plain prompt for a stand-in server"
@@ -575,6 +575,18 @@ try:
     check("nano:model-refused", run[0] == 2 and not run[2] and "brand contract" in run[1],
           "--model nano-banana-2 is refused before any call (exit %s, %d POSTs)" % (run[0], len(run[2])))
 
+    # gpt-image-2 ends on February 10, 2027: chatgpt-image-ad sends gpt-image-2.6-sunburst, and both
+    # scripts that take --model stop a run that still names the old id, before any call.
+    chatgpt = ROOT / "skills/chatgpt-image-ad/scripts/generate_image.py"
+    run = py_run(chatgpt, [], [OK])
+    sent = [b.get("model") if isinstance(b, dict) else None for b in bodies(run[2])]
+    check("chatgpt:model-default", run[0] == 0 and sent == ["gpt-image-2.6-sunburst"],
+          "no --model sends gpt-image-2.6-sunburst (sent %s, exit %s)" % (sent, run[0]))
+    for name, path in (("chatgpt", chatgpt), ("validate", ROOT / "skills/clone-image-ad/scripts/validate_image.py")):
+        run = py_run(path, [], [OK], extra=["--model", "gpt-image-2"])
+        check("%s:model-ended" % name, run[0] == 2 and not run[2] and "February 10, 2027" in run[1] and "gpt-image-2.6-sunburst" in run[1],
+              "--model gpt-image-2 is refused before any call, with the model to use (exit %s, %d POSTs)" % (run[0], len(run[2])))
+
     # --- generate-batch.sh: its own functions, under its own shell options ---------------
     runner = WORK / "run_batch.sh"
     runner.write_text(r'''#!/usr/bin/env bash
@@ -702,7 +714,7 @@ esac
     ref.write_bytes(PNG)
     check("batch:keys-shape-model-refs",
           all(not set(keys(["first prompt", "second prompt", "first prompt"], **env)) & set(a)
-              for env in ({"T_ASPECT": "9:16"}, {"T_MODEL": "gpt-image-2"}, {"T_REFS": str(ref)})),
+              for env in ({"T_ASPECT": "9:16"}, {"T_MODEL": "gpt-image-2.6-sunburst"}, {"T_REFS": str(ref)})),
           "another shape, model or reference list draws new keys")
     c = keys(["one prompt\nwith a second line", "  first prompt  "])
     check("batch:keys-multiline", len(c) == 2 and c[1] == a[0],

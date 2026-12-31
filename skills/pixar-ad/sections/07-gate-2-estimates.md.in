@@ -13,7 +13,7 @@ H="Authorization: Bearer $NOVOADS_API_KEY"
 J='Content-Type: application/json'
 
 curl -sS -X POST $E -H "$H" -H "$J" \
-  -d '{"kind":"image","model":"gpt-image-2","prompt":"<a beat still prompt>"}'
+  -d '{"kind":"image","model":"gpt-image-2.6-sunburst","prompt":"<a beat still prompt>"}'
 curl -sS -X POST $E -H "$H" -H "$J" \
   -d '{"kind":"video","model":"seedance-2.0","durationSeconds":5,"prompt":"<a beat prompt>"}'
 for B in '{"kind":"voiceover","script":"<the longest VO line>"}' '{"kind":"music"}' \

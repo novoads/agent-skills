@@ -9,7 +9,7 @@ one from the 34-template measurement this skill's hard rule 5 cites, and two fro
 
 The shared library owns template *content* — see
 [`shared/skills/image-ad-prompting/evals.md`](../../shared/skills/image-ad-prompting/evals.md).
-This file owns what happens when the caller is pointed at `gpt-image-2`: this model's
+This file owns what happens when the caller is pointed at `gpt-image-2.6-sunburst`: this model's
 caps, its edit arm, and the two ways a library run loses images it has already paid for.
 
 **GI1, GI2 and GI3 are text assertions against the prompt and the request body**,

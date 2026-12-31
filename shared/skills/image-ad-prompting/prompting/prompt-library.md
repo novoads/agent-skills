@@ -15,12 +15,14 @@ Together: ~1,575 chars of always-on guard, leaving headroom under each model's p
 
 **Model portability:** every entry includes a `Model notes` block explaining how each template renders on the models the image-ad skills target:
 
-- **`gpt-image-2`** (ChatGPT Image 2) — strong text fidelity, dense small-text rendering, faithful UI mimicry (iOS, Slack, Google search, comparison tables). Best for typography-heavy templates. Not the API default (a call naming no `model` renders `gpt-image-2.6-sunburst`, API 2.58.0), so name it. At `low` and `medium` it is on the cheapest tier of image model on this API; at `high` it costs more than `nano-banana-pro` at its default resolution, so price both when the choice is close.
+- **`gpt-image-2.6-sunburst`** (GPT Image 2.6) — strong text fidelity, dense small-text rendering, faithful UI mimicry (iOS, Slack, Google search, comparison tables). Best for typography-heavy templates. At `low` and `medium` it is on the cheapest tier of image model on this API; `high` costs more, so price it.
 - **`nano-banana-pro`** (Nano Banana Pro) — strong photorealism, multi-image reference blending, character continuity across runs. Weaker on dense small text.
+
+**A note marked `gpt-image-2` is the note for GPT Image 2.6 too, until the entry has a `gpt-image-2.6-sunburst` note of its own.** Most entries were validated on `gpt-image-2`, which OpenAI switches off on February 10, 2027, and `chatgpt-image-ad` now draws on 2.6. The note is the best guide there is, not a promise: look at the render, and when 2.6 comes back another way, write what you saw under its own name. Two finishes were tested on 2.6 directly, T8's sticky notes and T13's comic.
 
 `reve-2.1`, once the third opinion here, was retired in API 2.48.0 and is refused before any charge. A second opinion on a template now means rendering it on the other model of these two.
 
-**The reference cap is per model, not one number**: `gpt-image-2` takes 4,
+**The reference cap is per model, not one number**: `gpt-image-2.6-sunburst` takes 4,
 `nano-banana-pro` 14 (spec 2.7.0; `./scripts/verify-image-caps.sh` is the standing check).
 Every template's own **Reference image:** line fits inside the smallest of those. One case
 does not: T4 with its four publication wordmarks pinned beside the product is five references,
@@ -115,7 +117,7 @@ struggles, the note tells the consuming skill which model to prefer.
 Each template recommends an aspect ratio in its **Aspect ratio:** field. Two grids, sourced
 from the live request schemas (`GET /v1/openapi.json` is the authority):
 
-| Ratio | `gpt-image-2` | `nano-banana-pro` |
+| Ratio | `gpt-image-2.6-sunburst` | `nano-banana-pro` |
 |---|---|---|
 | `1:1` (API default) | ✅ | ✅ |
 | `2:3` | ✅ | ✅ |
@@ -179,14 +181,14 @@ together, so each model's room for a template body is its own cap minus that.
 
 | model | prompt cap | − suffixes = body room | − pin block = pinned room |
 |---|---|---|---|
-| `gpt-image-2` | 32,000 | **30,425** | 30,025 |
+| `gpt-image-2.6-sunburst` | 32,000 | **30,425** | 30,025 |
 | `nano-banana-pro` | 50,000 | **48,425** | 48,025 |
 
-On `gpt-image-2` and `nano-banana-pro` the budget is no longer a real constraint on this
+On `gpt-image-2.6-sunburst` and `nano-banana-pro` the budget is no longer a real constraint on this
 library: the longest template here is 2,909 characters, which leaves over 27,000 spare on the
 tighter of the two. Write the fill the concept needs.
 
-**40 of the 40 templates** have room for the standard pin block on `gpt-image-2`, the tighter
+**40 of the 40 templates** have room for the standard pin block on `gpt-image-2.6-sunburst`, the tighter
 of the two. The old arithmetic bit only on one model: `reve-2.1`, retired in API 2.48.0, which
 had kept the old 4,000. There, 23 of the 40 had room for the pin block, and T8, T11 and T14
 were refused before any brand fill. If a filled prompt ever outgrows a model's room, the
@@ -249,7 +251,7 @@ The composition reads as a calm, honest personal note — like a real customer's
 
 **Model notes:**
 - **gpt-image-2:** clean. Renders SF Pro feel + emoji in checklist items reliably. Preferred backend for this template.
-- **nano-banana-pro:** mixed. Header chrome (orange "Notes" chevron, toolbar icons) sometimes drifts; emoji rendering inside list items is less faithful. Use only if gpt-image-2 unavailable.
+- **nano-banana-pro:** mixed. Header chrome (orange "Notes" chevron, toolbar icons) sometimes drifts; emoji rendering inside list items is less faithful. Use only if GPT Image is unavailable.
 
 ---
 
@@ -338,7 +340,7 @@ The composition is the static Story ad creative ONLY. No iOS device chrome, no S
 
 **Model notes:**
 - **gpt-image-2:** clean for the tweet card text + handle. Strong here.
-- **nano-banana-pro:** mixed — the UGC photo block looks great, but tweet text legibility drops. Consider hybrid: nano-banana to generate UGC photo asset separately, then composite via gpt-image-2 for final assembly.
+- **nano-banana-pro:** mixed — the UGC photo block looks great, but tweet text legibility drops. Consider hybrid: nano-banana to generate UGC photo asset separately, then composite via GPT Image for final assembly.
 
 ---
 
@@ -816,7 +818,7 @@ CRITICAL: keep text density LOW. The response is intentionally three short numbe
 
 **Model notes:**
 - **gpt-image-2:** clean. Mimics its own ancestor's UI faithfully — ChatGPT logo + response card render reliably.
-- **nano-banana-pro:** mixed — ChatGPT logo can drift, response body text legibility drops. **gpt-image-2 strongly preferred for this template.**
+- **nano-banana-pro:** mixed — ChatGPT logo can drift, response body text legibility drops. **GPT Image strongly preferred for this template.**
 
 ---
 
@@ -858,7 +860,7 @@ No additional text, no logos overlay, no UI chrome.
 ```
 
 **Model notes:**
-- **both: clean.** Tone contrast renders cleanly on both. nano-banana edges ahead for photoreal before-after; gpt-image-2 edges ahead if both halves contain rendered text.
+- **both: clean.** Tone contrast renders cleanly on both. nano-banana edges ahead for photoreal before-after; GPT Image edges ahead if both halves contain rendered text.
 
 ### T13, second finish — a stick-figure comic (no product photo)
 
@@ -961,7 +963,7 @@ EXACTLY three messages — do not invent a fourth. Plain text only — no emoji 
 
 **Model notes:**
 - **gpt-image-2:** clean. Slack UI mimicry is strong. **Preferred backend.**
-- **nano-banana-pro:** weaker on the channel header + message body text. Use only if gpt-image-2 unavailable.
+- **nano-banana-pro:** weaker on the channel header + message body text. Use only if GPT Image is unavailable.
 
 ---
 
@@ -1160,7 +1162,7 @@ No additional text, no logos overlay, no iOS status bar / chrome around the dial
 
 **Model notes:**
 - **gpt-image-2:** clean. iOS dialog UI mimicry is strong. **Preferred backend.**
-- **nano-banana-pro:** the buttons can drift in color/position; iOS-modal proportions slip. Use gpt-image-2 unless unavailable.
+- **nano-banana-pro:** the buttons can drift in color/position; iOS-modal proportions slip. Use GPT Image unless unavailable.
 
 ---
 
@@ -1314,7 +1316,7 @@ No additional text, no logos overlay, no UI chrome.
 
 **Model notes:**
 - **gpt-image-2:** clean. Calendar UI mimicry + small block labels are reliably legible.
-- **nano-banana-pro:** block labels at small size blur; time-axis labels can repeat. **gpt-image-2 strongly preferred.**
+- **nano-banana-pro:** block labels at small size blur; time-axis labels can repeat. **GPT Image strongly preferred.**
 
 ---
 
@@ -1402,7 +1404,7 @@ Photographic style: warm editorial, real newsprint texture, "good morning, coffe
 
 **Model notes:**
 - **gpt-image-2:** acceptable. Strict 5x5 grid with big letters still requires explicit prompting; even then expect 10-15% iteration to land clean.
-- **nano-banana-pro:** weaker — letters in grid cells reliably scramble. Use gpt-image-2 unless you accept iteration cost.
+- **nano-banana-pro:** weaker — letters in grid cells reliably scramble. Use GPT Image unless you accept iteration cost.
 
 ---
 
@@ -1593,7 +1595,7 @@ The composition reads as an organic TikTok creator post — but rendered as a st
 
 **Model notes:**
 - **nano-banana-pro:** strong on the creator photograph (mid-action, natural lighting). **Preferred backend** for the photo half.
-- **gpt-image-2:** clean for the caption rectangles + comments overlay. Hybrid approach: generate the creator photo with nano-banana, then composite captions with gpt-image-2 if you want both.
+- **gpt-image-2:** clean for the caption rectangles + comments overlay. Hybrid approach: generate the creator photo with nano-banana, then composite captions with GPT Image if you want both.
 
 ---
 
@@ -1753,7 +1755,7 @@ Modern, brutalist-meets-premium typography aesthetic. The type makes the joke; t
 
 **Model notes:**
 - **gpt-image-2:** clean. Type-led layouts are its strength. **Preferred backend.**
-- **nano-banana-pro:** condensed-sans letterforms drift; tight letter-spacing slips. Use gpt-image-2 for this template.
+- **nano-banana-pro:** condensed-sans letterforms drift; tight letter-spacing slips. Use GPT Image for this template.
 
 ---
 
@@ -1810,7 +1812,7 @@ The composition reads like a real iPhone Messages screenshot — but rendered as
 
 **Model notes:**
 - **gpt-image-2:** clean. iOS Messages UI mimicry is strong, rich-link card renders faithfully. **Preferred backend.**
-- **nano-banana-pro:** the rich-link card and iMessage chrome can drift in proportion. Use gpt-image-2.
+- **nano-banana-pro:** the rich-link card and iMessage chrome can drift in proportion. Use GPT Image.
 
 ---
 
@@ -2200,7 +2202,7 @@ When a new ad reference is worth turning into a template, use the `clone-image-a
 
 ## Known rendering limits (mitigated by always-on suffixes)
 
-- **Dense small text still garbles** even with the glyph-safety suffix — true on both gpt-image-2 and nano-banana, especially in chat bubbles, table rows, calendar blocks, ChatGPT responses. Keep body-text blocks SPARSE — 3-4 short lines max for chat/response bubbles, large readable size. The fix is fewer words, not more rules.
+- **Dense small text still garbles** even with the glyph-safety suffix — true on both GPT Image and nano-banana, especially in chat bubbles, table rows, calendar blocks, ChatGPT responses. Keep body-text blocks SPARSE — 3-4 short lines max for chat/response bubbles, large readable size. The fix is fewer words, not more rules.
 - **Reference image bleeds.** When the reference is a product hero, the model sometimes draws extra product shots into negative space even when not requested. Usually harmless; constrain with "NO additional product shots beyond the one described" if it's a problem.
 - **Tall content + 1:1 canvas = clipping.** Even with `SAFE_ZONE_SUFFIX`, a held-up board / letter sign / portrait product really benefits from a tall aspect ratio (`2:3` or `9:16`). Pick the canvas to match the focal subject's proportions.
 

@@ -23,13 +23,13 @@ promises a better or the same result on 3 without a render to show it.
 
 Pick this skill (over `chatgpt-image-ad`) when the ad's success depends on any of these:
 
-- **Photoreal handheld objects** — held-up whiteboard signs, hand-lettered cardboard, handwritten napkin notes, sticky-note + product flatlays, letter-board signs. It renders held-paper texture, marker bleed, and hand-shadow naturalism better than gpt-image-2.
+- **Photoreal handheld objects** — held-up whiteboard signs, hand-lettered cardboard, handwritten napkin notes, sticky-note + product flatlays, letter-board signs. It renders held-paper texture, marker bleed, and hand-shadow naturalism better than GPT Image.
 - **Aspirational lifestyle photography** — full-bleed scenic backgrounds (sunset coastline, mountain trail, kitchen at golden hour) with naturalistic lighting and shallow DOF.
-- **Multi-image reference blending** — Nano Banana Pro takes up to **14** references on this API (gpt-image-2 caps at 4), and it blends logo + product + style board + character more cleanly. The headroom is real, but 2-4 well-chosen references still usually beat many: extra style refs dilute subject identity.
+- **Multi-image reference blending** — Nano Banana Pro takes up to **14** references on this API (GPT Image caps at 4), and it blends logo + product + style board + character more cleanly. The headroom is real, but 2-4 well-chosen references still usually beat many: extra style refs dilute subject identity.
 - **Subject continuity across multiple runs** — pass the same hero portrait `assetId` across N generations and the character stays consistent.
 - **Rich material rendering** — leather, metal, fabric, foil, glass, liquid, plasticine. Anywhere the brief says "photoreal" or "tactile".
-- **Stop-motion / claymation / Pixar-adjacent aesthetics** — material-based realism that gpt-image-2 flattens.
-- **The four extra aspect ratios** — `3:2`, `3:4`, `4:3`, `5:4` exist here and not on gpt-image-2. That alone can decide the route for a bespoke canvas.
+- **Stop-motion / claymation / Pixar-adjacent aesthetics** — material-based realism that GPT Image flattens.
+- **The four extra aspect ratios** — `3:2`, `3:4`, `4:3`, `5:4` exist here and not on GPT Image. That alone can decide the route for a bespoke canvas.
 
 ## What Nano Banana Pro struggles with
 
@@ -49,8 +49,8 @@ between the two models, that is a real tiebreaker — but confirm the actual fig
 
 These come from the live API contract (`GET /v1/openapi.json` is the authority):
 
-1. **Model is `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3** (`--model nano-banana-3`). The script refuses everything else, including the retired `nano-banana-2` / `nano-banana-edit` strings and `gpt-image-2`.
-2. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0) and on `nano-banana-3` (`gpt-image-2` takes 4). The script enforces it. Headroom is not a goal: 2-4 well-chosen references usually beat many.
+1. **Model is `nano-banana-pro`, or `nano-banana-3` when the user names Nano Banana 3** (`--model nano-banana-3`). The script refuses everything else, including the retired `nano-banana-2` / `nano-banana-edit` strings and every GPT Image id.
+2. **Max 14 reference images.** `referenceAssetIds` caps at 14 on `nano-banana-pro` (spec 2.7.0) and on `nano-banana-3` (the GPT Image models take 4). The script enforces it. Headroom is not a goal: 2-4 well-chosen references usually beat many.
 3. **Prompts are capped**, and the three always-on suffixes count against it (roughly 1,500 together). The script checks the assembled prompt and fails locally, before spending anything.
 4. **No platform/screenshot chrome in output.** `NO_CHROME_SUFFIX` is always on (unless `--allow-chrome`).
 5. **Edge-safe rule always on.** Text and focal subjects must sit inside the central 84% of the canvas.
@@ -61,7 +61,7 @@ These come from the live API contract (`GET /v1/openapi.json` is the authority):
 
 Two models, one enum (`nano-banana-3` takes exactly `nano-banana-pro`'s ratios):
 
-| Ratio | `nano-banana-pro` | `gpt-image-2` |
+| Ratio | `nano-banana-pro` | `gpt-image-2.6-sunburst` |
 |---|---|---|
 | `1:1` (default) | ✅ | ✅ |
 | `2:3` | ✅ | ✅ |
@@ -116,7 +116,7 @@ Verify in this exact order; bail on the first failure with a fix-it message.
 #### 3a — Check the prompt library
 
 If the user's seed prompt or brief maps onto an existing template:
-1. Read the matching template's `Model notes` block — **only proceed if it says nano-banana is clean, preferred, or strong**. If gpt-image-2 is strongly preferred, suggest switching skills.
+1. Read the matching template's `Model notes` block — **only proceed if it says nano-banana is clean, preferred, or strong**. If GPT Image is strongly preferred, suggest switching skills.
 2. Fill in the `{placeholder}` variables.
 3. Use that as the rewritten prompt.
 
@@ -207,6 +207,6 @@ proceed.
 - **Meta upload** — the `meta-ad-builder` skill. This skill produces images only.
 - **Ad copy writing** — different skill.
 - **Video, carousel, DCO ads** — image only; video lives in the `novoads-api` skill.
-- **ChatGPT Image 2 / gpt-image-2 generation** — use `chatgpt-image-ad` instead.
+- **ChatGPT Image / GPT Image generation** — use `chatgpt-image-ad` instead.
 - **Editing or retouching an existing image** — not on this model. The five GPT models take `sourceAssetId`; send it to `chatgpt-image-ad`.
 - **Editing the prompt library** — use `clone-image-ad` to add new validated templates.

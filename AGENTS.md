@@ -174,7 +174,7 @@ been fixed in the skill it was ported from.
 
 ## Image-ad skill ecosystem (cross-API)
 
-This repo ships a 3-skill ecosystem for generating standalone Meta image-ad creatives. **Read [shared/skills/image-ad-prompting/OVERVIEW.md](shared/skills/image-ad-prompting/OVERVIEW.md) before invoking any of these skills** — it explains the decision tree (gpt-image-2 vs Nano Banana), the shared 40-template library, the hand-off to the separate `meta-ad-builder` skill, and what's out of scope.
+This repo ships a 3-skill ecosystem for generating standalone Meta image-ad creatives. **Read [shared/skills/image-ad-prompting/OVERVIEW.md](shared/skills/image-ad-prompting/OVERVIEW.md) before invoking any of these skills** — it explains the decision tree (GPT Image vs Nano Banana), the shared 40-template library, the hand-off to the separate `meta-ad-builder` skill, and what's out of scope.
 
 Quick map:
 - **Generate from a brief** → `chatgpt-image-ad` (typography / UI mimicry) or `nano-banana-image-ad` (photoreal / lifestyle / multi-ref).
@@ -192,7 +192,7 @@ Quick map:
   - `novoads-api` — the spine: endpoints, auth, the two gates, uploads, polling, error branching, and the prompt libraries.
   - `generate-youtube-thumbnail` — YouTube thumbnail batch workflow on top of the image endpoint.
   - **Image-ad ecosystem** (3 skills + shared 40-template library) — see [shared/skills/image-ad-prompting/OVERVIEW.md](shared/skills/image-ad-prompting/OVERVIEW.md):
-    - `chatgpt-image-ad` — generate via `gpt-image-2` (typography / UI-mimicry creatives)
+    - `chatgpt-image-ad` — generate via `gpt-image-2.6-sunburst` (typography / UI-mimicry creatives)
     - `nano-banana-image-ad` — generate via `nano-banana-pro`, or `nano-banana-3` when the user names it (photoreal / lifestyle creatives)
     - `clone-image-ad` — single backend-agnostic skill that reverse-engineers existing ads into reusable templates (asks which backend to validate against at Phase 1; optionally cross-validates at Phase 8)
 - **Two SKILL.md files are GENERATED, and must not be edited.** `skills/pixar-ad/SKILL.md` and `skills/claymation-ad/SKILL.md` are build artifacts of their own `sections/*.md.in` files, concatenated in `sections/manifest.json` order by `scripts/build-skill-md.py`. They carry an AUTO-GENERATED banner under the frontmatter saying so. To change one: edit the section, then run `python3 scripts/build-skill-md.py`, and commit the section and the rebuilt `SKILL.md` together. Typing the change into the generated file instead is not a style violation, it is a change that ships nothing — the next build silently reverts it. The `generated` job in `.github/workflows/guard.yml` catches both bypasses, the direct edit and the section edited but never rebuilt; the second is the quiet one, because the section diff reads correctly in review and reaches no reader. Every other skill here is hand-authored and deliberately not wired through the generator — this is the escape hatch for a file that outgrew hand authorship, not a house style.

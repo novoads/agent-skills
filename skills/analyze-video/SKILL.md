@@ -500,7 +500,7 @@ skills/novoads-api/
         ├── product-showcase.md               ← image formulas (product showcase)
         ├── influencer-recreation.md          ← image formulas (likeness)
         ├── character-sheet.md                ← image formulas (character consistency)
-        ├── character-sheet-gpt-image-2.md    ← the same on gpt-image-2
+        ├── character-sheet-gpt-image-2.md    ← the same on GPT Image
         ├── nano-banana.md                    ← image formulas (Nano Banana Pro)
         ├── veo-3-1.md · sora-2.md            ← Veo's grid; Sora's, kept as history (removed 2026-09)
         └── kling-3.md · ugc-selfie-style.md  ← Kling 3.0 is on the API as `kling-v3-pro` (2.38.0); the selfie guide is cross-model

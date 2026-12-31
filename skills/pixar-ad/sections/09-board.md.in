@@ -9,7 +9,7 @@ and it is cheaper to argue with than any render.
 
 ### Cast sheet — one image, referenced by every still
 
-`POST /v1/images` on `gpt-image-2`, `aspectRatio: "1:1"`, the product photo in
+`POST /v1/images` on `gpt-image-2.6-sunburst`, `aspectRatio: "1:1"`, the product photo in
 `referenceAssetIds`. On one canvas: the lead in three emotional states readable
 in the eyes, any secondary character, the product in 2 to 3 views, and a scale
 line-up at true relative size. The call usually answers with the board; one still going after about 105 seconds answers `status: "running"` with no images (API 2.39.0): poll `GET /v1/generations/{jobId}` to a terminal status and read `outputUrl` and `outputAssetId` there, never resubmit, because a resubmit is a second charge.

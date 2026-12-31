@@ -12,6 +12,28 @@ as Added / Changed / Fixed, or as dated `###` subsections like the ones below.
 
 ## Unreleased
 
+### Changed
+
+**The picture skills draw on GPT Image 2.6 (`gpt-image-2.6-sunburst`).** OpenAI switches `gpt-image-2`
+off on February 10, 2027. `chatgpt-image-ad`, `clone-image-ad`, `pixar-ad`, and the text-heavy ads and
+character sheets of `novoads-api` asked for it by name; now they ask for 2.6. The request is the same:
+six shapes, four reference pictures, the same prompt length, and a finished picture changed with words.
+The price is the same, and lower at `high`. The picture comes back smaller, also at `medium`, which is
+what the scripts here draw at: a square is 1024 x 1024, where the older model came back at 2048 x 2048,
+and a `9:16` is 1088 x 1920, where it was often 1440 x 2560 (2160 x 3840 at `high`). `4:5` keeps its
+1024 x 1280. For a larger picture, name `gpt-image-2.5-sunburst` in a direct call: a square comes back at
+2048 x 2048, for the same price.
+
+A script that is given `--model gpt-image-2` stops before it uploads anything and says which model to use.
+The template library keeps the notes that were written on the older model and says how to read them:
+two finishes were tested on 2.6 directly, the rest were not run again.
+
+### Fixed
+
+**The main skill knows where a picture edit goes.** "Fix the word on this ad" had no row in `novoads-api`,
+and its rule about files the user already has could be read as a no. Now a row sends it to the edit run
+of `chatgpt-image-ad`, and that skill's description names it.
+
 ## v1.12.0 — 2026-12-29
 
 ### Added

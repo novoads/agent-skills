@@ -59,7 +59,7 @@ mkdir -p "$TMP_DIR"
 # Use absolute paths (any file name works: spaces, &, parentheses and quotes included).
 #
 # Aim for 5+ face references for good likeness alignment. nano-banana-pro and
-# nano-banana-3 take up to 14; gpt-image-2 is capped at 4.
+# nano-banana-3 take up to 14; the GPT Image models are capped at 4.
 # You may UPLOAD more than a call cites (an assetId can be reused across calls) and
 # pick the best per prompt: a single call may reference at most REF_CAP.
 # For likeness work, start with one straight-on headshot, one 3/4 angle, one
@@ -76,7 +76,8 @@ declare -a COMMON_REFS=(
 )
 
 # nano-banana-pro takes 14 (the maker's published ceiling for the /edit arm, probed
-# 2026-08-03), and so does nano-banana-3 (the live spec, 2026-12-09). gpt-image-2 is still 4, so this guard tracks the model this
+# 2026-08-03), and so does nano-banana-3 (the live spec, 2026-12-09). The GPT Image
+# models are still 4, so this guard tracks the model this
 # script actually calls.
 REF_CAP=14
 if [ "${#COMMON_REFS[@]}" -gt "$REF_CAP" ]; then

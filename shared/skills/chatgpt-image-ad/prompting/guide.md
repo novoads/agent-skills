@@ -1,6 +1,8 @@
 # chatgpt-image-ad — model-specific prompting guide
 
-This guide is the brain for the **`chatgpt-image-ad`** skill — generating standalone Meta ad creatives with **ChatGPT Image 2** (`gpt-image-2`) on the Novoads API.
+This guide is the brain for the **`chatgpt-image-ad`** skill — generating standalone Meta ad creatives with **ChatGPT Image** (GPT Image 2.6, `gpt-image-2.6-sunburst`) on the Novoads API.
+
+Most of the craft below was learned on `gpt-image-2`, the model this skill used before version 1.13.0, which OpenAI switches off on February 10, 2027. The two take the same request. Where 2.6 comes back another way than a note here says, trust the render.
 
 For the shared template library and entry format, see:
 - [prompt-library.md](../../image-ad-prompting/prompting/prompt-library.md) — 40 validated templates
@@ -8,43 +10,42 @@ For the shared template library and entry format, see:
 - [safety-suffixes.md](../../image-ad-prompting/prompting/safety-suffixes.md) — the 3 always-on prompt guards
 - [OVERVIEW.md](../../image-ad-prompting/OVERVIEW.md) — the ecosystem hub
 
-## What `gpt-image-2` is good at
+## What GPT Image is good at
 
 Pick this skill (over `nano-banana-image-ad`) when the ad's success depends on any of these:
 
 - **Dense text fidelity** — table rows, chat bubbles, ChatGPT-response panels, comment threads, Slack messages, comparison tables, Apple Notes lists, weather/forecast UI, fake search results pages.
-- **UI mimicry** — iOS dialogs, iMessage threads, AirDrop modals, Google search pages, Slack conversations, Apple Notes / Calendar / Weather, dating-app cards. ChatGPT Image 2 was trained extensively on these patterns and reproduces them faithfully.
+- **UI mimicry** — iOS dialogs, iMessage threads, AirDrop modals, Google search pages, Slack conversations, Apple Notes / Calendar / Weather, dating-app cards. GPT Image reproduces these patterns faithfully.
 - **Logo and wordmark legibility** — publication wordmarks (FORBES, WIRED, Vogue), brand wordmarks, small-caps subheads, monospace numbers.
 - **Typography-led layouts** — brutalist big-statement hero quotes, magazine mastheads, editorial article heros, condensed-sans hero stats.
 - **Diagrammatic layouts** — flowcharts, stacked-bar comparisons, calendar timelines, annotated callouts with arrows.
 
 At `low` and `medium` it is also on the **cheapest tier of image model on this API**, which
-matters when a run asks for four variants or a clone workflow burns six generations. The four newer GPT models,
-`gpt-image-2.6-sunburst` (the API default since 2.58.0), `gpt-image-2.6-flare`,
-`gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, share this model's whole grid: six ratios,
-4 references, a 32,000-character ceiling, the edit arm. They charge the same as each other, and the
-same as this model except at `high`, where the schedules differ. Sunburst is the one to name when labels and fine
-detail have to survive; Flare is the fast one. Confirm the actual
+matters when a run asks for four variants or a clone workflow burns six generations. Its siblings,
+`gpt-image-2.6-flare`, `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, share this model's whole
+grid: six ratios, 4 references, a 32,000-character ceiling, the edit arm. They charge the same as
+this one at each `quality`. Sunburst is the one to name when labels and fine detail have to
+survive; Flare is the fast one. Confirm the actual
 figure with a live `POST /v1/estimates`. Never quote one from memory.
 
-## What `gpt-image-2` struggles with
+## What GPT Image struggles with
 
 If any of these are core to the ad, **prefer `nano-banana-image-ad` instead**:
 
 - **Photoreal handheld objects** — held-up whiteboard signs, handwritten napkin testimonials, flatlay product photography with rich material rendering (leather + metal + fabric textures next to each other).
 - **Aspirational lifestyle photography** — full-bleed scenic backgrounds (sunset coastline, mountain trail, kitchen at golden hour) with naturalistic lighting.
 - **Stop-motion / claymation / Pixar / clay textures** — anything that needs material-based realism.
-- **Blending several references into one subject** — gpt-image-2 caps at 4 references on this API while Nano Banana Pro takes up to 14, and Nano Banana Pro also merges them more smoothly. When the composition needs more than four sources, the route is decided.
+- **Blending several references into one subject** — GPT Image caps at 4 references on this API while Nano Banana Pro takes up to 14, and Nano Banana Pro also merges them more smoothly. When the composition needs more than four sources, the route is decided.
 
 ## Hard limits
 
 These come from the live API contract (`GET /v1/openapi.json` is the authority):
 
-1. **Model is `gpt-image-2`.** The script refuses other model strings (`dall-e-3`, `gpt-image-1`, etc.). Predictable model means predictable cost and behavior per run.
-2. **Max 4 reference images.** `referenceAssetIds` caps at 4 on `gpt-image-2`. The script enforces it. When a composition genuinely needs more sources, `nano-banana-pro` takes up to 14 (spec 2.7.0) — switching skill is the escalation path.
+1. **Model is `gpt-image-2.6-sunburst`.** The script refuses other model strings (`gpt-image-2`, `dall-e-3`, `gpt-image-1`, etc.). Predictable model means predictable cost and behavior per run.
+2. **Max 4 reference images.** `referenceAssetIds` caps at 4 on `gpt-image-2.6-sunburst`. The script enforces it. When a composition genuinely needs more sources, `nano-banana-pro` takes up to 14 (spec 2.7.0) — switching skill is the escalation path.
 3. **Prompts are capped**, and the three always-on suffixes count against it (they run to roughly 1,500 together). The script checks the assembled prompt and fails locally, before spending anything.
 4. **No platform/screenshot chrome in output.** The `NO_CHROME_SUFFIX` is always on (unless you explicitly `--allow-chrome` for the rare UGC screen-recording aesthetic). Output is the standalone ad creative — the static image that gets uploaded.
-5. **Edge-safe rule always on.** Text and focal subjects must sit inside the central 84% of the canvas. Backgrounds may bleed.
+5. **Edge-safe rule always on.** Text and focal subjects must sit inside the central 84% of the canvas. Backgrounds may bleed. Rules 4 and 5 are for a new picture: an edit passes both flags, Phase 5b of the skill.
 6. **Glyph-safety rule always on.** Plain words inside body-text blocks. Emoji OK in headlines.
 7. **Edit mode exists in the GPT family, and only there.** `sourceAssetId` on `POST /v1/images` (spec `2.10.0`; since `2.25.0` on `gpt-image-2`, `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst`, and since `2.57.0` on `gpt-image-2.6-flare` and `gpt-image-2.6-sunburst`) edits an existing image from a prompt, so "change the background of this image" is an edit, not a re-draw. What does NOT exist is masking, region selection or an img2img strength dial: the change is described in words. `sourceAssetId` and `aspectRatio` are mutually exclusive, because an edit's output tracks the source's shape.
 
@@ -52,7 +53,7 @@ These come from the live API contract (`GET /v1/openapi.json` is the authority):
 
 One model, one enum — no per-broker matrix any more:
 
-| Ratio | `gpt-image-2` | `nano-banana-pro` |
+| Ratio | `gpt-image-2.6-sunburst` | `nano-banana-pro` |
 |---|---|---|
 | `1:1` (default) | ✅ | ✅ |
 | `2:3` | ✅ | ✅ |
@@ -100,7 +101,7 @@ Verify in this exact order; bail on the first failure with a fix-it message.
 #### 3a — Check the prompt library
 
 If the user's seed prompt or brief maps onto an existing template, use it:
-1. Read the matching template's `Model notes` block — **only proceed if it says `gpt-image-2: clean` or "preferred"**. If it says nano-banana-pro is preferred, suggest switching skills.
+1. Read the matching template's `Model notes` block — **only proceed if its GPT Image note says clean or "preferred"** (the `gpt-image-2.6-sunburst` note where the entry has one, else its `gpt-image-2` note). If it says nano-banana-pro is preferred, suggest switching skills.
 2. Fill in the `{placeholder}` variables for the user's brand.
 3. Use that as the rewritten prompt.
 
@@ -118,7 +119,7 @@ When writing or completing a prompt, anchor on:
 - **Negative space for text overlay** if the ad has body/headline copy
 - **Reference roles** — if `--image-ref` is being used, name each reference's role explicitly in the prompt (e.g. "the product in the first reference image", "the lighting from the second"). Order is preserved, so positional language works. Multi-reference quality improves when each reference is labeled.
 - **Standalone-creative scope** — never describe iOS chrome, Sponsored badges, engagement counts, or platform UI. The script's no-chrome guard catches violations, but write the prompt as if the rule is on you.
-- **gpt-image-2 strengths to lean on** — explicit typography (font weight + size feel), UI proportions ("iOS dialog with rounded corners ~24px"), small-text body content (treat lines as exact strings).
+- **GPT Image strengths to lean on** — explicit typography (font weight + size feel), UI proportions ("iOS dialog with rounded corners ~24px"), small-text body content (treat lines as exact strings).
 - **Concrete over polished.** Words like "cinematic", "ultra-detailed" and "hyperrealistic" produce the plastic look this format exists to avoid. The estimate's `warnings` name `cinematic` and not the other two, and nothing refuses a call, so describe the real thing instead: the light source, the surface, the flaw.
 
 Show the rewritten prompt to the user as one block. Tell them which template (if any) it's
@@ -126,7 +127,7 @@ based on. Ask: "Use this, edit it, or start over?" Loop until approved.
 
 ### Phase 4: Price it
 
-`POST /v1/estimates` with `{"kind":"image","model":"gpt-image-2","prompt":"<final>","numImages":<how many>}`.
+`POST /v1/estimates` with `{"kind":"image","model":"gpt-image-2.6-sunburst","prompt":"<final>","numImages":<how many>}`.
 Free. Show the user `credits` and whether it fits their `balance`, end the line with "If a picture comes out wrong I make it again, twice at most, so the most this can cost is N credits."
 (N is three times the quote), and wait for an explicit yes.
 
@@ -179,7 +180,7 @@ If an image has obvious defects (extra fingers, garbled text, wrong UI proportio
 wordmark), regenerate with a **revised prompt** that explicitly corrects the issue. Do NOT
 resend the same payload and expect a different outcome.
 
-Common gpt-image-2 defects + their fix prompts:
+Common GPT Image defects + their fix prompts:
 - **Garbled small text** → "Render <specific text block> at LARGE size, occupying at least 25% of the canvas height. Plain English words only, no glyph artifacts."
 - **Wrong text count** (e.g. asked for 3 Slack messages, got 4) → Explicit count, e.g. "EXACTLY THREE message rows, no fourth row, no scroll cutoff at the bottom."
 - **Wordmark drift** → Pass the actual wordmark file as `--image-ref` AND name it in the prompt ("the brand wordmark from the first reference image").

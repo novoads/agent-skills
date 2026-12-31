@@ -267,7 +267,7 @@ done
     for s in "${image_ad_skills[@]}"; do
       case "$s" in
         chatgpt-image-ad)
-          printf '  • %-30s — gpt-image-2 / typography / UI mimicry\n' "$s"
+          printf '  • %-30s — GPT Image 2.6 / typography / UI mimicry\n' "$s"
           ;;
         nano-banana-image-ad)
           printf '  • %-30s — Nano Banana / photoreal / lifestyle\n' "$s"

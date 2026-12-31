@@ -6,7 +6,7 @@ names it.
 
 Brand contract: this script REFUSES any model other than `nano-banana-pro` (the default)
 and `nano-banana-3` (`--model nano-banana-3`).
-The sibling `chatgpt-image-ad/scripts/generate_image.py` handles ChatGPT Image 2.
+The sibling `chatgpt-image-ad/scripts/generate_image.py` handles ChatGPT Image.
 
 There are two Nano Banana models on this API, and they take the same request: the same
 ratios, references and prompt room. The older nano-banana-2, nano-banana-edit and legacy
@@ -55,7 +55,7 @@ from pathlib import Path
 
 BASE_URL_DEFAULT = "https://api.novoads.ai"  # host only; this script appends /v1/...
 # Nano Banana Pro's aspect-ratio grid — the full set, and Nano Banana 3's, the same ten.
-# It accepts four ratios gpt-image-2 does not: 3:2, 3:4, 4:3, 5:4.
+# It accepts four ratios GPT Image does not: 3:2, 3:4, 4:3, 5:4.
 ALLOWED_RATIOS = {"1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"}
 DEFAULT_MODEL = "nano-banana-pro"
 # The one other model this skill sends, and only when the user names Nano Banana 3
@@ -68,7 +68,7 @@ ALLOWED_MODELS = (DEFAULT_MODEL, "nano-banana-3")
 # re-checks against the live spec for all three scripts at once:
 #
 #   model             referenceAssetIds   prompt chars
-#   gpt-image-2                       4         32,000
+#   gpt-image-2.6-sunburst            4         32,000
 #   nano-banana-pro                  14         50,000
 #   nano-banana-3                    14         50,000
 #
@@ -787,7 +787,7 @@ def main() -> int:
         log(
             f"error: brand contract violation — model must be one of "
             f"{', '.join(repr(m) for m in ALLOWED_MODELS)}, got '{args.model}'. "
-            f"This skill is locked to Nano Banana Pro and Nano Banana 3. For ChatGPT Image 2, "
+            f"This skill is locked to Nano Banana Pro and Nano Banana 3. For ChatGPT Image, "
             f"use the chatgpt-image-ad skill instead."
         )
         return 2

@@ -6,7 +6,7 @@ names it.
 
 Brand contract: this script REFUSES any model other than `nano-banana-pro` (the default)
 and `nano-banana-3` (`--model nano-banana-3`).
-The sibling `chatgpt-image-ad/scripts/generate_image.py` handles ChatGPT Image 2.
+The sibling `chatgpt-image-ad/scripts/generate_image.py` handles ChatGPT Image.
 
 There are two Nano Banana models on this API, and they take the same request: the same
 ratios, references and prompt room. The older nano-banana-2, nano-banana-edit and legacy

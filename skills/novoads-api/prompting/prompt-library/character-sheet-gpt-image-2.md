@@ -102,7 +102,7 @@ Once the hero is approved:
    - The window is one slot narrower than it used to be, which puts more weight on step 3's text anchor. Write it in full every time.
 3. Strengthen the textual prompt for each angle (GPT Image leans on text more than Nano Banana does):
    - Start with the angle description (see the table below).
-   - **Re-state the full character description verbatim** — don't shortcut with "the same person from the reference." Include hair / skin / eye / build / outfit. Yes it's verbose; this is what holds identity on gpt-image-2.
+   - **Re-state the full character description verbatim** — don't shortcut with "the same person from the reference." Include hair / skin / eye / build / outfit. Yes it's verbose; this is what holds identity on GPT Image.
    - Add: `"The exact same person — same face, hair, body, and clothing as the reference images. Photorealistic, visible skin texture."`
    - Specify white studio background.
    - Include angle-specific lighting and pose.

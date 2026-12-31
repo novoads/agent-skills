@@ -962,8 +962,8 @@ POST /v1/images       { model: "gpt-image-2.6-sunburst", prompt, aspectRatio: "1
                       → 200 { jobId, images: [{ url, expiresInSeconds, assetId }] }
                         the finished image is in the response (or `running`: poll the job), and
                         the call blocks ~60-90s. `assetId` chains straight into
-                        the next call. Max 4 references on gpt-image-2. 12 run
-                        at once, 36 more wait in line.
+                        the next call. Max 4 references. 12 run at once,
+                        36 more wait in line.
 
 POST /v1/videos       { model: "seedance-2.0", prompt, durationSeconds: 4-15,
                         aspectRatio: "9:16", startImageAssetId: <this beat's still>,

@@ -23,13 +23,13 @@ promises a better or the same result on 3 without a render to show it.
 
 Pick this skill (over `chatgpt-image-ad`) when the ad's success depends on any of these:
 
-- **Photoreal handheld objects** — held-up whiteboard signs, hand-lettered cardboard, handwritten napkin notes, sticky-note + product flatlays, letter-board signs. It renders held-paper texture, marker bleed, and hand-shadow naturalism better than gpt-image-2.
+- **Photoreal handheld objects** — held-up whiteboard signs, hand-lettered cardboard, handwritten napkin notes, sticky-note + product flatlays, letter-board signs. It renders held-paper texture, marker bleed, and hand-shadow naturalism better than GPT Image.
 - **Aspirational lifestyle photography** — full-bleed scenic backgrounds (sunset coastline, mountain trail, kitchen at golden hour) with naturalistic lighting and shallow DOF.
 - **Multi-image reference blending** — Nano Banana Pro takes up to **14** references on this API (GPT Image caps at 4), and it blends logo + product + style board + character more cleanly. The headroom is real, but 2-4 well-chosen references still usually beat many: extra style refs dilute subject identity.
 - **Subject continuity across multiple runs** — pass the same hero portrait `assetId` across N generations and the character stays consistent.
 - **Rich material rendering** — leather, metal, fabric, foil, glass, liquid, plasticine. Anywhere the brief says "photoreal" or "tactile".
 - **Stop-motion / claymation / Pixar-adjacent aesthetics** — material-based realism that GPT Image flattens.
-- **The four extra aspect ratios** — `3:2`, `3:4`, `4:3`, `5:4` exist here and not on gpt-image-2. That alone can decide the route for a bespoke canvas.
+- **The four extra aspect ratios** — `3:2`, `3:4`, `4:3`, `5:4` exist here and not on GPT Image. That alone can decide the route for a bespoke canvas.
 
 ## What Nano Banana Pro struggles with
 

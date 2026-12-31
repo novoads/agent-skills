@@ -61,7 +61,7 @@ Up to 4 pictures a call on every model.
 
 | Model | Good for | Pictures in | Sizes |
 |---|---|---|---|
-| `gpt-image-2.6-sunburst` | Heavy text, screens and chats that look real, small detail and labels. What the skills ask for, and what the API uses when you name none | 4 | set by shape |
+| `gpt-image-2.6-sunburst` | Heavy text, small detail and labels, and the one to ask for a screen or a chat. What the skills ask for, and what the API uses when you name none | 4 | set by shape |
 | `gpt-image-2.6-flare` | The fast one, for most pictures | 4 | set by shape |
 | `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare` | The pair before those two | 4 | set by shape |
 | `gpt-image-2` | The first one. OpenAI switches it off on February 10, 2027: use `gpt-image-2.6-sunburst` | 4 | set by shape |

@@ -1595,7 +1595,7 @@ The composition reads as an organic TikTok creator post — but rendered as a st
 
 **Model notes:**
 - **nano-banana-pro:** strong on the creator photograph (mid-action, natural lighting). **Preferred backend** for the photo half.
-- **gpt-image-2:** clean for the caption rectangles + comments overlay. Hybrid approach: generate the creator photo with nano-banana, then composite captions with gpt-image-2 if you want both.
+- **gpt-image-2:** clean for the caption rectangles + comments overlay. Hybrid approach: generate the creator photo with nano-banana, then composite captions with GPT Image if you want both.
 
 ---
 
@@ -1812,7 +1812,7 @@ The composition reads like a real iPhone Messages screenshot — but rendered as
 
 **Model notes:**
 - **gpt-image-2:** clean. iOS Messages UI mimicry is strong, rich-link card renders faithfully. **Preferred backend.**
-- **nano-banana-pro:** the rich-link card and iMessage chrome can drift in proportion. Use gpt-image-2.
+- **nano-banana-pro:** the rich-link card and iMessage chrome can drift in proportion. Use GPT Image.
 
 ---
 
@@ -2202,7 +2202,7 @@ When a new ad reference is worth turning into a template, use the `clone-image-a
 
 ## Known rendering limits (mitigated by always-on suffixes)
 
-- **Dense small text still garbles** even with the glyph-safety suffix — true on both gpt-image-2 and nano-banana, especially in chat bubbles, table rows, calendar blocks, ChatGPT responses. Keep body-text blocks SPARSE — 3-4 short lines max for chat/response bubbles, large readable size. The fix is fewer words, not more rules.
+- **Dense small text still garbles** even with the glyph-safety suffix — true on both GPT Image and nano-banana, especially in chat bubbles, table rows, calendar blocks, ChatGPT responses. Keep body-text blocks SPARSE — 3-4 short lines max for chat/response bubbles, large readable size. The fix is fewer words, not more rules.
 - **Reference image bleeds.** When the reference is a product hero, the model sometimes draws extra product shots into negative space even when not requested. Usually harmless; constrain with "NO additional product shots beyond the one described" if it's a problem.
 - **Tall content + 1:1 canvas = clipping.** Even with `SAFE_ZONE_SUFFIX`, a held-up board / letter sign / portrait product really benefits from a tall aspect ratio (`2:3` or `9:16`). Pick the canvas to match the focal subject's proportions.
 

@@ -4,6 +4,10 @@ Press one to play it. Then ask your agent for one like it, by its name:
 *"Make one like Croissant Hair, for my hair mask."* It keeps the idea, writes a new script for what you sell, and
 films it.
 
+**How one is made, and what goes wrong:** [six funny ads, opened up](https://novoads.ai/en/blog/funny-ai-ads?utm_source=github&utm_medium=recipe&utm_campaign=funny-ai-ads).
+Three of these twelve and three more, each with its whole prompt and what went wrong in it. Four of them are
+there twice, made again for another product.
+
 ## UGC
 
 <p>
